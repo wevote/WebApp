@@ -3,7 +3,6 @@ import withStyles from '@mui/styles/withStyles';
 import withTheme from '@mui/styles/withTheme';
 import PropTypes from 'prop-types';
 import React, { Component, Suspense } from 'react';
-import styled from 'styled-components';
 import DesignTokenColors from '../../common/components/Style/DesignTokenColors';
 import OfficeActions from '../../actions/OfficeActions';
 import BallotScrollingContainer from './BallotScrollingContainer';
@@ -15,7 +14,10 @@ import BallotStore from '../../stores/BallotStore';
 import CandidateStore from '../../stores/CandidateStore';
 import SupportStore from '../../stores/SupportStore';
 import { sortCandidateList } from '../../utils/positionFunctions';
-import { OfficeItemCompressedWrapper, OfficeNameH2 } from '../Style/BallotStyles';
+import {
+  DisplayNameWrapper, OfficeHeaderIcons, OfficeItemCompressedWrapper,
+  OfficeNameH2, OfficeNamePortion, PrimaryPartyWrapper, VerticalLine,
+} from '../Style/BallotStyles';
 import OfficeHeaderTripleDotMenu from '../BallotItem/OfficeHeaderTripleDotMenu';
 
 const ShowMoreButtons = React.lazy(() => import(/* webpackChunkName: 'ShowMoreButtons' */ '../Widgets/ShowMoreButtons'));
@@ -309,32 +311,5 @@ const styles = (theme) => ({
     },
   },
 });
-
-const DisplayNameWrapper = styled('div')`
-  padding-bottom: 0;
-`;
-
-const OfficeHeaderIcons = styled('div')`
-  display: inline-flex;
-  align-items: center;
-`;
-
-const OfficeNamePortion = styled('div')`
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-`;
-
-const PrimaryPartyWrapper = styled('div')`
-  font-size: 18px;
-  margin-left: 3px;
-`;
-
-const VerticalLine = styled('div')`
-  border-left: 1px solid ${DesignTokenColors.neutral200};
-  height: 24px;
-  align-self: center;
-  margin: 0 4px;
-`;
 
 export default withTheme(withStyles(styles)(OfficeItemCompressed));

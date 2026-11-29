@@ -359,7 +359,7 @@ export function isIPhoneDuo () {
       return true;
     }
   }
-return false;
+  return false;
 }
 
 export function isIPhoneDuoFolded () {

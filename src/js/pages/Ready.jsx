@@ -10,6 +10,7 @@ import AnalyticsActions from '../actions/AnalyticsActions';
 import BallotActions from '../actions/BallotActions';
 import FriendActions from '../actions/FriendActions';
 import ReadyActions from '../actions/ReadyActions';
+import RepresentativeActions from '../actions/RepresentativeActions';
 import SnackNotifier, { openSnackbar } from '../common/components/Widgets/SnackNotifier';
 import AppObservableStore, { messageService } from '../common/stores/AppObservableStore';
 import apiCalming from '../common/utils/apiCalming';
@@ -26,6 +27,7 @@ import { ElectionCountdownInnerWrapper, ElectionCountdownOuterWrapper, PrepareFo
 import BrowserPushMessage from '../components/Widgets/BrowserPushMessage';
 import webAppConfig from '../config';
 import BallotStore from '../stores/BallotStore';
+import RepresentativeStore from '../stores/RepresentativeStore';
 import VoterStore from '../stores/VoterStore';
 import { cordovaSimplePageContainerTopOffset } from '../utils/cordovaCalculatedOffsets';
 // Lint is not smart enough to know that lazyPreloadPages will not attempt to preload/reload this page
@@ -61,7 +63,7 @@ class Ready extends Component {
     this.voterStoreListener = VoterStore.addListener(this.onVoterStoreChange.bind(this));
     this.onAppObservableStoreChange();
     this.onVoterStoreChange();
-    this.positionItemTimer = setTimeout(() => {
+    this.ballotItemTimer = setTimeout(() => {
       // This is a performance killer, so let's delay it for a few seconds
       if (!BallotStore.ballotFound) {
         // console.log('WebApp doesn't know the election or have ballot data, so ask the API server to return best guess');
@@ -70,6 +72,15 @@ class Ready extends Component {
         }
       }
     }, 5000);  // April 19, 2021: Tuned to keep performance above 83.  LCP at 597ms
+    this.representativesTimer = setTimeout(() => {
+      // This is a performance killer, so let's delay it for a few seconds
+      if (!RepresentativeStore.voterOfficeHeldWeVoteIdList || RepresentativeStore.voterOfficeHeldWeVoteIdList.length === 0) {
+        // console.log('WebApp doesn't have the voter's representatives, so ask the API server to return best guess');
+        if (apiCalming('voterRepresentativesRetrieve', 60000)) {
+          RepresentativeActions.voterRepresentativesRetrieve();
+        }
+      }
+    }, 10000);
 
     let modalToShow = '';
     let sharedItemCode = '';
@@ -130,9 +141,10 @@ class Ready extends Component {
     this.appStateSubscription.unsubscribe();
     this.voterStoreListener.remove();
     clearTimeout(this.analyticsTimer);
+    clearTimeout(this.ballotItemTimer);
     clearTimeout(this.modalOpenTimer);
-    clearTimeout(this.positionItemTimer);
     clearTimeout(this.preloadTimer);
+    clearTimeout(this.representativesTimer);
     clearTimeout(this.voterPlansTimer);
   }
 

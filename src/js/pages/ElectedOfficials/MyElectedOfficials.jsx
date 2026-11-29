@@ -35,6 +35,9 @@ import { outerHeightOfDualHeaderContainer } from '../../utils/cordovaCalculatedO
 // import historyPush from '../../common/utils/historyPush';
 // import apiCalming from '../../common/utils/apiCalming';
 import BallotActions from '../../actions/BallotActions';
+import RepresentativeStore from '../../stores/RepresentativeStore';
+import apiCalming from '../../common/utils/apiCalming';
+import RepresentativeActions from '../../actions/RepresentativeActions';
 
 const TYPES = require('keymirror')({
   OFFICE: null,
@@ -47,18 +50,16 @@ const DelayedLoad = React.lazy(() => import(/* webpackChunkName: 'DelayedLoad' *
 const ShowMoreItems = React.lazy(() => import(/* webpackChunkName: 'ShowMoreItems' */ '../../components/Widgets/ShowMoreItems'));
 
 function MyElectedOfficials ({ classes, location, match }) {
-  const [ballotSearchResults, setBallotSearchResults] = useState([]);
-  const [ballotWithAllItems, setBallotWithAllItems] = useState([]);
-  const [ballotWithItemsFromCompletionFilterType, setBallotWithItemsFromCompletionFilterType] = useState([]);
+  const [searchResults, setSearchResults] = useState([]);
   const ballotItemTimer = useRef(null); // Initialize a ref to store the timer ID
-  const [doubleFilteredBallotItemsLength, setDoubleFilteredBallotItemsLength] = useState(0);
+  const [numberOfOfficeHeldsFilteredByRaceLevel, setNumberOfOfficeHeldsFilteredByRaceLevel] = useState(0);
   const [dummyVariable, setDummyVariable] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const listModeFiltersAvailable = useMemo(() => ([]), []);
   const listModeFiltersTimeStampOfChange = 0;
   const [loadingMoreItems, setLoadingMoreItems] = useState(false);
   const [mounted, setMounted] = useState(true);
-  const [numberOfBallotItemsToDisplay, setNumberOfBallotItemsToDisplay] = useState(5);
+  const [numberOfOfficeHeldsToDisplay, setNumberOfOfficeHeldsToDisplay] = useState(5);
   const [numberOfPoliticiansResults, setNumberOfPoliticiansResults] = useState(0);
   const [politicianListToShow, setPoliticianListToShow] = useState([]);
   const [politicianListTimeStampOfChange, setPoliticianListTimeStampOfChange] = useState(0);
@@ -68,7 +69,8 @@ function MyElectedOfficials ({ classes, location, match }) {
   const [showFilterTabs, setShowFilterTabs] = useState(false);
   const [stateCode, setStateCode] = useState(VoterStore.getStateCode() || VoterStore.getStateCodeFromIPAddress());
   const [textForMapSearch, setTextForMapSearch] = useState(VoterStore.getTextForMapSearch());
-  const [totalNumberOfBallotItems, setTotalNumberOfBallotItems] = useState(0);
+  const [totalNumberOfItems, setTotalNumberOfItems] = useState(0);
+  const [voterRepresentatives, setVoterRepresentatives] = useState([]);
 
   const onAppObservableStoreChange = useCallback(() => {
     // console.log('MyElectedOfficials onAppObservableStoreChange');
@@ -87,48 +89,7 @@ function MyElectedOfficials ({ classes, location, match }) {
   // Convert to something like onRepresentativesChange
   const onBallotStoreChange = () => {
     // console.log('MyElectedOfficials onBallotStoreChange');
-    const completionLevelFilterType = BallotStore.getCompletionLevelFilterTypeSaved() || '';
-    const { ballot, ballotProperties } = BallotStore;
-    // console.log('Ballot.jsx onBallotStorechange, ballotProperties: ', ballotProperties);
-    // console.log('MyElectedOfficials.jsx onBallotStorechange, mounted: ', mounted);
-    if (mounted) {
-      if (ballotProperties && ballotProperties.ballot_found && ballot && ballot.length === 0) {
-        // Ballot is found but ballot is empty. We want to stay put.
-        console.log('onBallotStoreChange: ballotWithItemsFromCompletionFilterType is empty');
-      } else {
-        const ballotWithAllItemsTemp = BallotStore.getBallotByCompletionLevelFilterType('all') || [];
-        let raceLevelFilterItems = [];
-        // console.log('onBallotStoreChange completionLevelFilterType: ', completionLevelFilterType);
-        let ballotWithItemsFromCompletionFilterTypeTemp = BallotStore.getBallotByCompletionLevelFilterType(completionLevelFilterType);
-        if (ballotWithItemsFromCompletionFilterTypeTemp && ballotWithItemsFromCompletionFilterTypeTemp.length) {
-          raceLevelFilterItems = ballotWithItemsFromCompletionFilterTypeTemp.filter((item) => item.race_office_level === raceLevelFilterType ||
-            item.kind_of_ballot_item === raceLevelFilterType.toUpperCase());
-          setDoubleFilteredBallotItemsLength(raceLevelFilterItems.length);
-        } else {
-          // If here, the 'completionLevelFilterType' has been made obsolete.
-          // Unfortunately we can't reset it without creating a dispatch loop
-          // BallotActions.completionLevelFilterTypeSave('all');
-          ballotWithItemsFromCompletionFilterTypeTemp = ballotWithAllItems;
-        }
-        setBallotWithItemsFromCompletionFilterType(ballotWithItemsFromCompletionFilterTypeTemp);
-        setBallotWithAllItems(ballotWithAllItemsTemp);
-
-        // Calculate totalNumberOfBallotItems given filters set
-        if (!isSearching) {
-          let totalNumberOfBallotItemsTemp;
-          if (raceLevelFilterItems && raceLevelFilterItems.length) {
-            totalNumberOfBallotItemsTemp = raceLevelFilterItems.length;
-          } else if (completionLevelFilterType !== '') {
-            const list = BallotStore.getBallotByCompletionLevelFilterType(completionLevelFilterType);
-            totalNumberOfBallotItemsTemp = list ? list.length : 0;
-          } else {
-            totalNumberOfBallotItemsTemp = BallotStore.ballotLength;
-          }
-          // console.log('totalNumberOfBallotItemsTemp:', totalNumberOfBallotItemsTemp);
-          setTotalNumberOfBallotItems(totalNumberOfBallotItemsTemp);
-        }
-      }
-    }
+    // console.log('MyElectedOfficials.jsx onBallotStoreChange, mounted: ', mounted);
   };
 
   const onPoliticianStoreChange = () => {
@@ -136,6 +97,38 @@ function MyElectedOfficials ({ classes, location, match }) {
     const politicianList = PoliticianStore.getPoliticianList();
     // setPoliticianListToShow(politicianList || []);
     // setPoliticianListTimeStampOfChange(Date.now());
+  };
+
+  const onRepresentativeStoreChange = () => {
+    // console.log('MyElectedOfficials onRepresentativeStoreChange');
+    const voterRepresentativesTemp = RepresentativeStore.getVoterRepresentatives();
+    // console.log('voterRepresentativesTemp: ', voterRepresentativesTemp);
+    if (voterRepresentativesTemp && voterRepresentativesTemp.length === 0) {
+      // Ballot is found but ballot is empty. We want to stay put.
+      console.log('onRepresentativeStoreChange: voterRepresentativesTemp is empty');
+      setShowFilterTabs(false);
+    } else {
+      let raceLevelFilterItems = [];
+      raceLevelFilterItems = voterRepresentativesTemp.filter((item) => item.race_office_level === raceLevelFilterType ||
+        item.kind_of_ballot_item === raceLevelFilterType.toUpperCase());
+      setNumberOfOfficeHeldsFilteredByRaceLevel(raceLevelFilterItems.length);
+
+      // Calculate totalNumberOfItems given filters set
+      if (isSearching) {
+        setShowFilterTabs(false);
+      } else {
+        let totalNumberOfItemsTemp;
+        if (raceLevelFilterItems && raceLevelFilterItems.length) {
+          totalNumberOfItemsTemp = raceLevelFilterItems.length;
+        } else {
+          totalNumberOfItemsTemp = voterRepresentativesTemp.length;
+        }
+        // console.log('totalNumberOfItemsTemp:', totalNumberOfItemsTemp);
+        setShowFilterTabs(true);
+        setTotalNumberOfItems(totalNumberOfItemsTemp);
+      }
+    }
+    setVoterRepresentatives(voterRepresentativesTemp);
   };
 
   const onVoterStoreChange = () => {
@@ -169,6 +162,14 @@ function MyElectedOfficials ({ classes, location, match }) {
   }, []);
 
   useEffect(() => {
+    const representativeStoreListener = RepresentativeStore.addListener(onRepresentativeStoreChange);
+    onRepresentativeStoreChange();
+    return () => {
+      representativeStoreListener.remove();
+    };
+  }, []);
+
+  useEffect(() => {
     const voterStoreListener = VoterStore.addListener(onVoterStoreChange);
     onVoterStoreChange();
     return () => {
@@ -177,7 +178,6 @@ function MyElectedOfficials ({ classes, location, match }) {
   }, []);
 
   useEffect(() => {
-    console.log('searchText.length:', searchText.length);
     if (searchText.length <= 1) {
       setPoliticianListToShow([]);
       setPoliticianListTimeStampOfChange(Date.now());
@@ -185,11 +185,11 @@ function MyElectedOfficials ({ classes, location, match }) {
     }
   }, [searchText]);
 
-  const increaseNumberOfBallotItemsToDisplay = () => {
-    console.log('increaseNumberOfBallotItemsToDisplay');
+  const increaseNumberOfOfficeHeldsToDisplay = () => {
+    console.log('increaseNumberOfOfficeHeldsToDisplay');
     clearTimeout(ballotItemTimer.current);
     ballotItemTimer.current = setTimeout(() => {
-      setNumberOfBallotItemsToDisplay((prev) => prev + 5);
+      setNumberOfOfficeHeldsToDisplay((prev) => prev + 5);
     }, 500);
   };
 
@@ -198,10 +198,10 @@ function MyElectedOfficials ({ classes, location, match }) {
     // console.log('showMoreItemsElement: ', showMoreItemsElement);
     // console.log('Loading more: ', this.state.loadingMoreItems);
     if (showMoreItemsElement) {
-      if (numberOfBallotItemsToDisplay < totalNumberOfBallotItems) {
+      if (numberOfOfficeHeldsToDisplay < totalNumberOfItems) {
         if (showMoreItemsElement.getBoundingClientRect().bottom <= window.innerHeight) {
           setLoadingMoreItems(true);
-          increaseNumberOfBallotItemsToDisplay();
+          increaseNumberOfOfficeHeldsToDisplay();
         }
       } else {
         setLoadingMoreItems(false);
@@ -209,58 +209,46 @@ function MyElectedOfficials ({ classes, location, match }) {
     }
   };
 
-  const handleToggleSearchBallot = () => {
+  const handleToggleSearchRepresentatives = () => {
     setIsSearching(!isSearching);
     if (!isSearching) {
       // If here, we are now searching
-      setTotalNumberOfBallotItems(0);
+      setTotalNumberOfItems(0);
     } else {
-      // // If here, we are canceling a search
-      const completionLevelFilterType = BallotStore.getCompletionLevelFilterTypeSaved() || 'all';
-      const ballotWithItemsFromCompletionFilterTypeTemp = BallotStore.getBallotByCompletionLevelFilterType(completionLevelFilterType);
-      if (ballotWithItemsFromCompletionFilterTypeTemp !== undefined) {
-        // console.log('ballotWithItemsFromCompletionFilterTypeTemp !== undefined');
-        if (completionLevelFilterType === 'all') {
-          setBallotWithAllItems(ballotWithItemsFromCompletionFilterTypeTemp);
-          setBallotWithItemsFromCompletionFilterType(ballotWithItemsFromCompletionFilterTypeTemp);
-        } else {
-          const ballotWithAllItemsTemp = BallotStore.getBallotByCompletionLevelFilterType('all');
-          setBallotWithAllItems(ballotWithAllItemsTemp);
-          setBallotWithItemsFromCompletionFilterType(ballotWithItemsFromCompletionFilterTypeTemp);
-        }
-      }
+      // If here, we are canceling a search
+      setTotalNumberOfItems(voterRepresentatives.length);
     }
   };
 
   const onFilterBaseSearch = (searchTextIncoming, filteredItems) => {
     window.scrollTo(0, 0);
-    setBallotSearchResults(filteredItems);
+    setSearchResults(filteredItems);
     setSearchText(searchTextIncoming);
-    setTotalNumberOfBallotItems(filteredItems.length || 0);
+    setTotalNumberOfItems(filteredItems.length || 0);
   };
 
-  const setRaceLevelFilterTypePlus = (raceLevelFilterTypeIncoming, doubleFilteredBallotItemsLengthIncoming) => {
+  const setRaceLevelFilterTypePlus = (raceLevelFilterTypeIncoming, numberOfOfficeHeldsFilteredByRaceLevelIncoming) => {
     window.scrollTo(0, 0);
     BallotActions.raceLevelFilterTypeSave(raceLevelFilterTypeIncoming);
-    // Calculate totalNumberOfBallotItems given filters set
-    let totalNumberOfBallotItemsTemp = 0;
-    if (ballotWithItemsFromCompletionFilterType && ballotWithItemsFromCompletionFilterType.length) {
-      const raceLevelFilterItems = ballotWithItemsFromCompletionFilterType.filter((item) => item.race_office_level === raceLevelFilterTypeIncoming ||
+    // Calculate totalNumberOfItems given filters set
+    let totalNumberOfItemsTemp = 0;
+    if (voterRepresentatives && voterRepresentatives.length) {
+      const raceLevelFilterItems = voterRepresentatives.filter((item) => item.race_office_level === raceLevelFilterTypeIncoming ||
         item.kind_of_ballot_item === raceLevelFilterTypeIncoming.toUpperCase());
       if (raceLevelFilterItems && raceLevelFilterItems.length) {
-        totalNumberOfBallotItemsTemp = raceLevelFilterItems.length;
+        totalNumberOfItemsTemp = raceLevelFilterItems.length;
       } else {
-        totalNumberOfBallotItemsTemp = BallotStore.ballotLength;
+        totalNumberOfItemsTemp = voterRepresentatives.length;
       }
     }
-    // console.log('setRaceLevelFilterTypePlus totalNumberOfBallotItemsTemp:', totalNumberOfBallotItemsTemp);
-    setDoubleFilteredBallotItemsLength(doubleFilteredBallotItemsLengthIncoming);
+    // console.log('setRaceLevelFilterTypePlus totalNumberOfItemsTemp:', totalNumberOfItemsTemp);
+    setNumberOfOfficeHeldsFilteredByRaceLevel(numberOfOfficeHeldsFilteredByRaceLevelIncoming);
     setIsSearching(false);
     setRaceLevelFilterType(raceLevelFilterTypeIncoming);
-    setTotalNumberOfBallotItems(totalNumberOfBallotItemsTemp);
+    setTotalNumberOfItems(totalNumberOfItemsTemp);
   };
 
-  const showAllBallotItems = () => {
+  const showAllRepresentatives = () => {
     BallotActions.raceLevelFilterTypeSave('All');
     setRaceLevelFilterType('All');
   };
@@ -291,8 +279,8 @@ function MyElectedOfficials ({ classes, location, match }) {
     }
   }
 
-  let hasRenderedFirstBallotItem = false;
-  let numberOfBallotItemsDisplayed = 0;
+  let hasRenderedFirstOfficeHeld = false;
+  let numberOfOfficeHeldsDisplayed = 0;
   let showLoadingText = true;
   let searchTextString = '';
   let paddingTop = '';
@@ -302,9 +290,14 @@ function MyElectedOfficials ({ classes, location, match }) {
 
   useEffect(() => {
     // This is called on initial load
-    console.log('MyElectedOfficials initial load');
     setMounted(true);
     window.addEventListener('scroll', onScroll);
+    if (!RepresentativeStore.voterOfficeHeldWeVoteIdList || RepresentativeStore.voterOfficeHeldWeVoteIdList.length === 0) {
+      // console.log("WebApp doesn't have the voter's representatives, so ask the API server to return best guess");
+      if (apiCalming('voterRepresentativesRetrieve', 60000)) {
+        RepresentativeActions.voterRepresentativesRetrieve();
+      }
+    }
   }, []);
 
   return (
@@ -330,19 +323,21 @@ function MyElectedOfficials ({ classes, location, match }) {
                     </BallotHeaderGroup>
                     <BallotHeaderBottomWrapper scrolledDown={scrolledDown}>
                       TEXT_FOR_MAP_SEARCH:
+                      {' '}
                       {textForMapSearch}
                       <br />
-                      ballotWithItemsFromCompletionFilterType.length:
-                      {ballotWithItemsFromCompletionFilterType.length}
+                      voterRepresentatives.length:
+                      {' '}
+                      {voterRepresentatives.length}
                       <br />
-                      { textForMapSearch || ballotWithItemsFromCompletionFilterType.length > 0 ? (
+                      { textForMapSearch || voterRepresentatives.length > 0 ? (
                         <BallotFilterContainer>
                           <BallotFilterRow
-                            ballotWithAllItems={ballotWithAllItems}
-                            ballotWithItemsFromCompletionFilterType={ballotWithItemsFromCompletionFilterType}
+                            ballotWithAllItems={voterRepresentatives}
+                            ballotWithItemsFromCompletionFilterType={voterRepresentatives}
                             classes={classes}
                             chipLabelText={chipLabelText}
-                            handleToggleSearchBallot={handleToggleSearchBallot}
+                            handleToggleSearchBallot={handleToggleSearchRepresentatives}
                             isSearching={isSearching}
                             onFilterBaseSearch={onFilterBaseSearch}
                             raceLevelFilterType={raceLevelFilterType}
@@ -392,33 +387,31 @@ function MyElectedOfficials ({ classes, location, match }) {
                   <OfficeHeldListWrapper>
                     {/* The rest of the ballot items */}
                     <OfficeHeldListInternalWrapper id="OfficeHeldListId">
-                      {(isSearching && ballotSearchResults && ballotSearchResults.length === 0) && (
+                      {(isSearching && searchResults && searchResults.length === 0) && (
                         <SearchResultsEmpty>
                           Please enter new search terms to find results.
                         </SearchResultsEmpty>
                       )}
-                      {(isSearching ? ballotSearchResults : ballotWithItemsFromCompletionFilterType).map((item, index) => {
-                        // Ballot limited by items by race_office_level = (Federal, State, Local) or kind_of_ballot_item = (Measure)
-                        // console.log('raceLevelFilterType:', raceLevelFilterType, ', item:', item);
-                        if ((raceLevelFilterType === 'All' || isSearching ||
-                          (item.kind_of_ballot_item === raceLevelFilterType.toUpperCase()) ||
-                          raceLevelFilterType === item.race_office_level)) {
-                          // console.log('Ballot item for BallotItemCompressed:', item);
-                          // {...item}
-                          // Determine if this is the first valid item
-                          const isFirstBallotItem = !hasRenderedFirstBallotItem;
-                          if (isFirstBallotItem) {
-                            hasRenderedFirstBallotItem = true; // Mark the first valid item as rendered
+                      {(isSearching ? searchResults : voterRepresentatives).map((officeHeld, index) => {
+                        // List limited by officeHelds by race_office_level = (Federal, State, Local) or kind_of_ballot_officeHeld = (Measure)
+                        // console.log('raceLevelFilterType:', raceLevelFilterType, ', officeHeld:', officeHeld);
+                        if (raceLevelFilterType === 'All' || isSearching || raceLevelFilterType === officeHeld.race_office_level) {
+                          // console.log('Ballot officeHeld for OfficeHeldCompressed:', officeHeld);
+                          // {...officeHeld}
+                          // Determine if this is the first valid officeHeld
+                          const isFirstOfficeHeld = !hasRenderedFirstOfficeHeld;
+                          if (isFirstOfficeHeld) {
+                            hasRenderedFirstOfficeHeld = true; // Mark the first valid officeHeld as rendered
                           }
-                          const key = item.we_vote_id;
-                          // console.log('numberOfBallotItemsDisplayed:', numberOfBallotItemsDisplayed, ', numberOfBallotItemsToDisplay:', numberOfBallotItemsToDisplay);
-                          if (numberOfBallotItemsDisplayed >= numberOfBallotItemsToDisplay) {
+                          const key = officeHeld.we_vote_id;
+                          // console.log('numberOfOfficeHeldsDisplayed:', numberOfOfficeHeldsDisplayed, ', numberOfOfficeHeldsToDisplay:', numberOfOfficeHeldsToDisplay);
+                          if (numberOfOfficeHeldsDisplayed >= numberOfOfficeHeldsToDisplay) {
                             return null;
                           }
-                          numberOfBallotItemsDisplayed += 1;
-                          // console.log('numberOfBallotItemsDisplayed: ', numberOfBallotItemsDisplayed);
-                          showLoadingText = numberOfBallotItemsDisplayed === 1;
-                          // console.log('foundInArray:', item.foundInArray);
+                          numberOfOfficeHeldsDisplayed += 1;
+                          // console.log('numberOfOfficeHeldsDisplayed: ', numberOfOfficeHeldsDisplayed);
+                          showLoadingText = numberOfOfficeHeldsDisplayed === 1;
+                          // console.log('foundInArray:', officeHeld.foundInArray);
                           let foundInItemsAlreadyShown = 0;
                           let searchWordAlreadyShown = 0;
                           if (searchText) {
@@ -429,19 +422,19 @@ function MyElectedOfficials ({ classes, location, match }) {
                               return foundInStringItem;
                             });
                           }
-                          // console.log('-------- Ballot --------- numberOfBallotItemsDisplayed', numberOfBallotItemsDisplayed, item.we_vote_id);
+                          // console.log('-------- MyElectedOfficials --------- numberOfOfficeHeldsDisplayed', numberOfOfficeHeldsDisplayed, officeHeld.we_vote_id);
                           return (
                             <OfficeHeldWrapper className="keyInsertionDiv" key={key}>
                               <Suspense fallback={<></>}>
                                 <DelayedLoad showLoadingText={showLoadingText} waitBeforeShow={500}>
                                   <>
-                                    {!!(isSearching && searchTextString && item.foundInArray && item.foundInArray.length) && (
+                                    {!!(isSearching && searchTextString && officeHeld.foundInArray && officeHeld.foundInArray.length) && (
                                       <SearchResultsFoundInExplanation>
                                         {searchTextString}
                                         {' '}
                                         found in
                                         {' '}
-                                        {item.foundInArray.map((oneItem) => {
+                                        {officeHeld.foundInArray.map((oneItem) => {
                                           const foundInStringItem = (
                                             <span key={foundInItemsAlreadyShown}>
                                               {foundInItemsAlreadyShown ? ', ' : ''}
@@ -453,21 +446,22 @@ function MyElectedOfficials ({ classes, location, match }) {
                                         })}
                                       </SearchResultsFoundInExplanation>
                                     )}
+                                    <>{officeHeld.office_held_name}</>
                                     <BallotItemCompressed
-                                      ballotItemDisplayName={item.ballot_item_display_name}
-                                      candidateList={item.candidate_list}
-                                      candidatesToShowForSearchResults={item.candidatesToShowForSearchResults}
-                                      foundInSearchWords={item.foundInSearchWords}
-                                      id={chipLabelText(item.ballot_item_display_name)}
-                                      isFirstBallotItem={isFirstBallotItem}
-                                      isMeasure={item.kind_of_ballot_item === TYPES.MEASURE}
-                                      officeExplanation={item.office_explanation_text}
-                                      primaryParty={item.primary_party}
-                                      totalNumberOfBallotItems={totalNumberOfBallotItems}
+                                      ballotItemDisplayName={officeHeld.ballot_item_display_name}
+                                      candidateList={officeHeld.candidate_list}
+                                      candidatesToShowForSearchResults={officeHeld.candidatesToShowForSearchResults}
+                                      foundInSearchWords={officeHeld.foundInSearchWords}
+                                      id={chipLabelText(officeHeld.ballot_item_display_name)}
+                                      isFirstBallotItem={isFirstOfficeHeld}
+                                      isMeasure={officeHeld.kind_of_ballot_item === TYPES.MEASURE}
+                                      officeExplanation={officeHeld.office_explanation_text}
+                                      primaryParty={officeHeld.primary_party}
+                                      totalNumberOfItems={totalNumberOfItems}
                                       useHelpDefeatOrHelpWin
-                                      videoUrlHorizontal={item.video_url_horizontal}
-                                      videoUrlVertical={item.video_url_vertical}
-                                      weVoteId={item.we_vote_id}
+                                      videoUrlHorizontal={officeHeld.video_url_horizontal}
+                                      videoUrlVertical={officeHeld.video_url_vertical}
+                                      weVoteId={officeHeld.we_vote_id}
                                       key={key}
                                     />
                                   </>
@@ -479,27 +473,31 @@ function MyElectedOfficials ({ classes, location, match }) {
                           return null;
                         }
                       })}
-                      {doubleFilteredBallotItemsLength === 0}
-                      {!!(totalNumberOfBallotItems) && (
+                      <div>
+                        numberOfOfficeHeldsFilteredByRaceLevel:
+                        &nbsp;
+                        {numberOfOfficeHeldsFilteredByRaceLevel}
+                      </div>
+                      {!!(totalNumberOfItems) && (
                         <ShowMoreItemsWrapper id="showMoreItemsId">
-                          {/*  onClick={() => increaseNumberOfBallotItemsToDisplay()} */}
+                          {/*  onClick={() => increaseNumberOfOfficeHeldsToDisplay()} */}
                           <Suspense fallback={<></>}>
                             <ShowMoreItems
                               loadingMoreItemsNow={loadingMoreItems}
-                              numberOfItemsDisplayed={numberOfBallotItemsDisplayed}
-                              numberOfItemsTotal={totalNumberOfBallotItems}
+                              numberOfItemsDisplayed={numberOfOfficeHeldsDisplayed}
+                              numberOfItemsTotal={totalNumberOfItems}
                             />
                           </Suspense>
                         </ShowMoreItemsWrapper>
                       )}
-                      {!!(loadingMoreItems && totalNumberOfBallotItems && (numberOfBallotItemsToDisplay < totalNumberOfBallotItems)) && (
+                      {!!(loadingMoreItems && totalNumberOfItems && (numberOfOfficeHeldsToDisplay < totalNumberOfItems)) && (
                         <LoadingItemsWheel>
                           <CircularProgress />
                         </LoadingItemsWheel>
                       )}
                       {(!isSearching && raceLevelFilterType !== 'All') && (
                         <BallotShowAllItemsFooter
-                          setActiveRaceItem={showAllBallotItems}
+                          setActiveRaceItem={showAllRepresentatives}
                         />
                       )}
                     </OfficeHeldListInternalWrapper>
