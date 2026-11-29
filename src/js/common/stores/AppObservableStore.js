@@ -102,6 +102,7 @@ const nonFluxState = {
   voterBallotItemsRetrieveHasBeenCalled: false,
   voterExternalIdHasBeenSavedOnce: {}, // Dict with externalVoterId and membershipOrganizationWeVoteId as keys, and true/false as value
   voterFirstRetrieveInitiated: false,
+  voterRepresentativesRetrieveHasBeenCalled: false,
 
   // Asynchronous negative feedback modal state:
   askedVoterToReviewApp: false,
@@ -910,6 +911,11 @@ export default {
     messageService.sendMessage('state updated voterFirstRetrieveInitiated');
   },
 
+  setVoterRepresentativesRetrieveHasBeenCalled (voterRepresentativesRetrieveHasBeenCalled) {
+    nonFluxState.voterRepresentativesRetrieveHasBeenCalled = voterRepresentativesRetrieveHasBeenCalled;
+    messageService.sendMessage('state updated voterRepresentativesRetrieveHasBeenCalled');
+  },
+
   setWhatAndHowMuchToShare (step) {
     // console.log('setWhatAndHowMuchToShare, step:', step);
     nonFluxState.whatAndHowMuchToShare = step;
@@ -1172,5 +1178,9 @@ export default {
   voterIsAdminForThisUrl () {
     const linkedOrganizationWeVoteId = VoterStore.getLinkedOrganizationWeVoteId();
     return nonFluxState.siteOwnerOrganizationWeVoteId === linkedOrganizationWeVoteId;
+  },
+
+  voterRepresentativesRetrieveHasBeenCalled () {
+    return nonFluxState.voterRepresentativesRetrieveHasBeenCalled;
   },
 };

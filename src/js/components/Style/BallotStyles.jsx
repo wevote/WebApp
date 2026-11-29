@@ -154,6 +154,24 @@ export const CandidateWrapper = styled('div')(({ theme }) => (`
   }
 `));
 
+export const DisplayNameWrapper = styled('div')`
+  padding-bottom: 0;
+`;
+
+export const OfficeHeaderIcons = styled('div')`
+  display: inline-flex;
+  align-items: center;
+`;
+
+export const OfficeItemCompressedWrapper = styled('div')`
+  display: flex;
+  border: 1px solid #fff;
+  flex-direction: column;
+  margin-bottom: 60px;
+  padding: 0 !important;
+  position: relative;
+`;
+
 export const OfficeNameH2 = styled('div')(({ theme }) => (`
   // For some reason if styled('h2') it breaks down
   align-items: center;
@@ -166,13 +184,22 @@ export const OfficeNameH2 = styled('div')(({ theme }) => (`
   }
 `));
 
-export const OfficeItemCompressedWrapper = styled('div')`
+export const OfficeNamePortion = styled('div')`
   display: flex;
-  border: 1px solid #fff;
-  flex-direction: column;
-  margin-bottom: 60px;
-  padding: 0 !important;
-  position: relative;
+  align-items: center;
+  justify-content: flex-start;
+`;
+
+export const PrimaryPartyWrapper = styled('div')`
+  font-size: 18px;
+  margin-left: 3px;
+`;
+
+export const VerticalLine = styled('div')`
+  border-left: 1px solid ${DesignTokenColors.neutral200};
+  height: 24px;
+  align-self: center;
+  margin: 0 4px;
 `;
 
 export const VoteAgainstCandidate = styled('span')`

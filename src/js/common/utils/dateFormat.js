@@ -112,6 +112,9 @@ export function formatDateMMMDoYYYY (date) {
 }
 
 const getNextUpcomingElectionDate = (upcomingElectionDates) => {
+  // Return the first 'YYYY-MM-DD' date text that is today or later. If all dates are past, return the last one.
+  // Parallel to get_next_upcoming_election_date in WeVoteServer
+
   const processDates = () => {
     const today = window.moment().startOf('day'); // Get today's date as midnight
     const futureDates = upcomingElectionDates.filter((date) => window.moment(date, 'YYYY-MM-DD').isSameOrAfter(today));
@@ -130,6 +133,8 @@ const getNextUpcomingElectionDate = (upcomingElectionDates) => {
 };
 
 export function nextNationalElectionYYYYMMDDText () {
+  // Parallel to next_national_election_yyyy_mm_dd_text in WeVoteServer
+
   // We could of course calculate this date so it is evergreen
   // (The rule is "the Tuesday after the first Monday of November")
   // but there is value in having a date that is searchable in the code...

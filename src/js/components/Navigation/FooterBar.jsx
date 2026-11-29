@@ -38,6 +38,7 @@ function MoreMenuOverlay ({ anchorRef, classes, friendInvitationsSentToMeCount, 
   const isAbout = pathname.includes('/more/faq');
   const isChallenges = pathname.includes('/challenges');
   const isDiscuss = pathname.includes('/news');
+  const isElectedOfficials = pathname.includes('/my-elected-officials');
   const isElectionFinder = pathname.includes('/election-finder');
   const isFriends = pathname.includes('/friends');
   const isManage = pathname.includes('/manage') || pathname.includes('/no-candidates-claimed');
@@ -92,6 +93,16 @@ function MoreMenuOverlay ({ anchorRef, classes, friendInvitationsSentToMeCount, 
           <CalendarMonth />
           Election finder
         </MenuItem>
+        {nextReleaseFeaturesEnabled && (
+          <MenuItem id="FooterBarElectedOfficials" $active={isElectedOfficials} onClick={() => { onClose(); historyPush('/my-elected-officials'); }}>
+            <img
+              alt=""
+              src={isManage ? '/img/global/svg-icons/representative-selected.svg' : '/img/global/svg-icons/representative.svg'}
+              style={{ width: 40, height: 40, marginBottom: 6 }}
+            />
+            Elected officials
+          </MenuItem>
+        )}
         <MenuItem id="FooterBarFriends" $active={isFriends} onClick={() => { onClose(); historyPush('/friends'); }}>
           {friendInvitationsSentToMeCount > 0 ? (
             <Badge
