@@ -27,7 +27,7 @@ import { chipLabelText, isIPad } from '../../common/utils/cordovaUtils';
 // import BallotStatusMessage from '../../components/Ballot/BallotStatusMessage';
 import { isCordova } from '../../common/utils/isCordovaOrWebApp';
 import { SearchTitle } from '../../common/components/Style/FilterStyles';
-import BallotItemCompressed from '../../components/Ballot/BallotItemCompressed';
+import OfficeHeldDisplay from '../../components/ElectedOfficials/OfficeHeldDisplay';
 import BallotShowAllItemsFooter from '../../components/Navigation/BallotShowAllItemsFooter';
 import AppObservableStore, { messageService } from '../../common/stores/AppObservableStore';
 import { outerHeightOfDualHeaderContainer } from '../../utils/cordovaCalculatedOffsets';
@@ -69,7 +69,8 @@ function MyElectedOfficials ({ classes, location, match }) {
   const [showFilterTabs, setShowFilterTabs] = useState(false);
   const [stateCode, setStateCode] = useState(VoterStore.getStateCode() || VoterStore.getStateCodeFromIPAddress());
   const [textForMapSearch, setTextForMapSearch] = useState(VoterStore.getTextForMapSearch());
-  const [totalNumberOfItems, setTotalNumberOfItems] = useState(0);
+  // TODO something is wrong setting totalNumberOfItems dynamically
+  const [totalNumberOfItems, setTotalNumberOfItems] = useState(101);
   const [voterRepresentatives, setVoterRepresentatives] = useState([]);
 
   const onAppObservableStoreChange = useCallback(() => {
@@ -104,13 +105,12 @@ function MyElectedOfficials ({ classes, location, match }) {
     const voterRepresentativesTemp = RepresentativeStore.getVoterRepresentatives();
     // console.log('voterRepresentativesTemp: ', voterRepresentativesTemp);
     if (voterRepresentativesTemp && voterRepresentativesTemp.length === 0) {
-      // Ballot is found but ballot is empty. We want to stay put.
-      console.log('onRepresentativeStoreChange: voterRepresentativesTemp is empty');
+      // console.log('onRepresentativeStoreChange: voterRepresentativesTemp is empty');
       setShowFilterTabs(false);
     } else {
       let raceLevelFilterItems = [];
-      raceLevelFilterItems = voterRepresentativesTemp.filter((item) => item.race_office_level === raceLevelFilterType ||
-        item.kind_of_ballot_item === raceLevelFilterType.toUpperCase());
+      raceLevelFilterItems = voterRepresentativesTemp.filter((officeHeld) => officeHeld.race_office_level === raceLevelFilterType ||
+        officeHeld.kind_of_ballot_item === raceLevelFilterType.toUpperCase());
       setNumberOfOfficeHeldsFilteredByRaceLevel(raceLevelFilterItems.length);
 
       // Calculate totalNumberOfItems given filters set
@@ -123,7 +123,7 @@ function MyElectedOfficials ({ classes, location, match }) {
         } else {
           totalNumberOfItemsTemp = voterRepresentativesTemp.length;
         }
-        // console.log('totalNumberOfItemsTemp:', totalNumberOfItemsTemp);
+        // console.log('onRepresentativeStoreChange totalNumberOfItemsTemp:', totalNumberOfItemsTemp);
         setShowFilterTabs(true);
         setTotalNumberOfItems(totalNumberOfItemsTemp);
       }
@@ -186,7 +186,7 @@ function MyElectedOfficials ({ classes, location, match }) {
   }, [searchText]);
 
   const increaseNumberOfOfficeHeldsToDisplay = () => {
-    console.log('increaseNumberOfOfficeHeldsToDisplay');
+    // console.log('increaseNumberOfOfficeHeldsToDisplay');
     clearTimeout(ballotItemTimer.current);
     ballotItemTimer.current = setTimeout(() => {
       setNumberOfOfficeHeldsToDisplay((prev) => prev + 5);
@@ -196,7 +196,7 @@ function MyElectedOfficials ({ classes, location, match }) {
   const onScroll = () => {
     const showMoreItemsElement =  document.querySelector('#showMoreItemsId');
     // console.log('showMoreItemsElement: ', showMoreItemsElement);
-    // console.log('Loading more: ', this.state.loadingMoreItems);
+    // console.log('onScroll numberOfOfficeHeldsToDisplay: ', numberOfOfficeHeldsToDisplay, ', totalNumberOfItems:', totalNumberOfItems);
     if (showMoreItemsElement) {
       if (numberOfOfficeHeldsToDisplay < totalNumberOfItems) {
         if (showMoreItemsElement.getBoundingClientRect().bottom <= window.innerHeight) {
@@ -213,9 +213,11 @@ function MyElectedOfficials ({ classes, location, match }) {
     setIsSearching(!isSearching);
     if (!isSearching) {
       // If here, we are now searching
-      setTotalNumberOfItems(0);
+      // console.log('handleToggleSearchRepresentatives !isSearching');
+      setTotalNumberOfItems(99);
     } else {
       // If here, we are canceling a search
+      // console.log('handleToggleSearchRepresentatives voterRepresentatives.length:', voterRepresentatives.length);
       setTotalNumberOfItems(voterRepresentatives.length);
     }
   };
@@ -224,17 +226,19 @@ function MyElectedOfficials ({ classes, location, match }) {
     window.scrollTo(0, 0);
     setSearchResults(filteredItems);
     setSearchText(searchTextIncoming);
+    // console.log('onFilterBaseSearch totalNumberOfItems: ', filteredItems.length);
     setTotalNumberOfItems(filteredItems.length || 0);
   };
 
   const setRaceLevelFilterTypePlus = (raceLevelFilterTypeIncoming, numberOfOfficeHeldsFilteredByRaceLevelIncoming) => {
+    // console.log('setRaceLevelFilterTypePlus raceLevelFilterTypeIncoming:', raceLevelFilterTypeIncoming, ', numberOfOfficeHeldsFilteredByRaceLevelIncoming:', numberOfOfficeHeldsFilteredByRaceLevelIncoming);
     window.scrollTo(0, 0);
     BallotActions.raceLevelFilterTypeSave(raceLevelFilterTypeIncoming);
     // Calculate totalNumberOfItems given filters set
     let totalNumberOfItemsTemp = 0;
     if (voterRepresentatives && voterRepresentatives.length) {
-      const raceLevelFilterItems = voterRepresentatives.filter((item) => item.race_office_level === raceLevelFilterTypeIncoming ||
-        item.kind_of_ballot_item === raceLevelFilterTypeIncoming.toUpperCase());
+      const raceLevelFilterItems = voterRepresentatives.filter((officeHeld) => officeHeld.race_office_level === raceLevelFilterTypeIncoming ||
+        officeHeld.kind_of_ballot_item === raceLevelFilterTypeIncoming.toUpperCase());
       if (raceLevelFilterItems && raceLevelFilterItems.length) {
         totalNumberOfItemsTemp = raceLevelFilterItems.length;
       } else {
@@ -300,6 +304,7 @@ function MyElectedOfficials ({ classes, location, match }) {
     }
   }, []);
 
+  // console.log('voterRepresentatives: ', voterRepresentatives);
   return (
     <div className="ballot_root">
       <Suspense fallback={<LoadingWheelComp />}>
@@ -385,7 +390,7 @@ function MyElectedOfficials ({ classes, location, match }) {
                     </SearchTitle>
                   )}
                   <OfficeHeldListWrapper>
-                    {/* The rest of the ballot items */}
+                    {/* The rest of the OfficeHeld items */}
                     <OfficeHeldListInternalWrapper id="OfficeHeldListId">
                       {(isSearching && searchResults && searchResults.length === 0) && (
                         <SearchResultsEmpty>
@@ -446,22 +451,20 @@ function MyElectedOfficials ({ classes, location, match }) {
                                         })}
                                       </SearchResultsFoundInExplanation>
                                     )}
-                                    <>{officeHeld.office_held_name}</>
-                                    <BallotItemCompressed
-                                      ballotItemDisplayName={officeHeld.ballot_item_display_name}
-                                      candidateList={officeHeld.candidate_list}
+                                    <OfficeHeldDisplay
                                       candidatesToShowForSearchResults={officeHeld.candidatesToShowForSearchResults}
                                       foundInSearchWords={officeHeld.foundInSearchWords}
-                                      id={chipLabelText(officeHeld.ballot_item_display_name)}
+                                      id={chipLabelText(officeHeld.office_held_name)}
                                       isFirstBallotItem={isFirstOfficeHeld}
-                                      isMeasure={officeHeld.kind_of_ballot_item === TYPES.MEASURE}
                                       officeExplanation={officeHeld.office_explanation_text}
-                                      primaryParty={officeHeld.primary_party}
+                                      officeHeldName={officeHeld.office_held_name}
+                                      officeHeldWeVoteId={officeHeld.we_vote_id}
+                                      // primaryParty={officeHeld.primary_party}
+                                      representativeList={officeHeld.representative_list}
                                       totalNumberOfItems={totalNumberOfItems}
-                                      useHelpDefeatOrHelpWin
+                                      // useHelpDefeatOrHelpWin
                                       videoUrlHorizontal={officeHeld.video_url_horizontal}
                                       videoUrlVertical={officeHeld.video_url_vertical}
-                                      weVoteId={officeHeld.we_vote_id}
                                       key={key}
                                     />
                                   </>
@@ -478,18 +481,20 @@ function MyElectedOfficials ({ classes, location, match }) {
                         &nbsp;
                         {numberOfOfficeHeldsFilteredByRaceLevel}
                       </div>
-                      {!!(totalNumberOfItems) && (
-                        <ShowMoreItemsWrapper id="showMoreItemsId">
-                          {/*  onClick={() => increaseNumberOfOfficeHeldsToDisplay()} */}
-                          <Suspense fallback={<></>}>
-                            <ShowMoreItems
-                              loadingMoreItemsNow={loadingMoreItems}
-                              numberOfItemsDisplayed={numberOfOfficeHeldsDisplayed}
-                              numberOfItemsTotal={totalNumberOfItems}
-                            />
-                          </Suspense>
-                        </ShowMoreItemsWrapper>
-                      )}
+                      {/*  onClick={() => increaseNumberOfOfficeHeldsToDisplay()} */}
+                      <ShowMoreItemsWrapper id="showMoreItemsId">
+                        <>
+                          {!!(totalNumberOfItems) && (
+                            <Suspense fallback={<></>}>
+                              <ShowMoreItems
+                                loadingMoreItemsNow={loadingMoreItems}
+                                numberOfItemsDisplayed={numberOfOfficeHeldsDisplayed}
+                                numberOfItemsTotal={totalNumberOfItems}
+                              />
+                            </Suspense>
+                          )}
+                        </>
+                      </ShowMoreItemsWrapper>
                       {!!(loadingMoreItems && totalNumberOfItems && (numberOfOfficeHeldsToDisplay < totalNumberOfItems)) && (
                         <LoadingItemsWheel>
                           <CircularProgress />

@@ -173,7 +173,7 @@ class RepresentativeStore extends ReduceStore {
 
       case 'voterRepresentativesRetrieve':
         officeHeldList = action.res.office_held_list || [];
-        console.log('RepresentativeStore voterRepresentativesRetrieve officeHeldList:', officeHeldList);
+        // console.log('RepresentativeStore voterRepresentativesRetrieve officeHeldList:', officeHeldList);
         if (!representativeListsByOfficeHeldWeVoteId) {
           representativeListsByOfficeHeldWeVoteId = {};
         }
