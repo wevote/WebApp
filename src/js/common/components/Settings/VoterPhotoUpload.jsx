@@ -249,6 +249,10 @@ class VoterPhotoUpload extends Component {
       userDetails: VoterStore.getAnalyticsUserDetails(),
       pageDetails: getPageDetails(),
     };
+    if (politicianWeVoteId) {
+      dataLayerObject.politicianDetails = PoliticianStore.getAnalyticsPoliticianDetails(politicianWeVoteId);  // current profile details
+      dataLayerObject.politicianDetails.image = '';  // photo was deleted, so image is empty
+    }
     TagManager.dataLayer({ dataLayer: dataLayerObject });
     this.setState({
       politicianProfileUploadedImageUrlLarge: '',
