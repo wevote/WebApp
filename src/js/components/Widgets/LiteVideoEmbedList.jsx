@@ -1,7 +1,7 @@
 import styled, { keyframes } from 'styled-components';
 import PropTypes from 'prop-types';
-// import 'lite-youtube-embed';
-// import 'lite-vimeo-embed';
+import 'lite-youtube-embed';
+import 'lite-vimeo-embed';
 import React, { useEffect, useState } from 'react';
 import getVideoIds from '../../common/utils/getVideoIds';
 
@@ -9,29 +9,28 @@ function LiteVideoEmbed ({ videoId, title, type, style }) {
   if (!videoId || videoId === '') {
     return null;
   }
-  // DALE 2026-11-21 Commenting out since this crashes the whole bundle
-  // if (type === 'youtube') {
-  //   return (
-  //     <lite-youtube
-  //       style={style}
-  //       key={videoId}
-  //       videoId={videoId}
-  //       title={title}
-  //       playlabel={title ? `Play ${title}` : 'Play Video'}
-  //     />
-  //   );
-  // }
-  // if (type === 'vimeo') {
-  //   return (
-  //     <lite-vimeo
-  //       style={style}
-  //       key={videoId}
-  //       videoId={videoId}
-  //       title={title}
-  //       playlabel={title ? `Play ${title}` : 'Play Video'}
-  //     />
-  //   );
-  // }
+  if (type === 'youtube') {
+    return (
+      <lite-youtube
+        style={style}
+        key={videoId}
+        videoId={videoId}
+        title={title}
+        playlabel={title ? `Play ${title}` : 'Play Video'}
+      />
+    );
+  }
+  if (type === 'vimeo') {
+    return (
+      <lite-vimeo
+        style={style}
+        key={videoId}
+        videoId={videoId}
+        title={title}
+        playlabel={title ? `Play ${title}` : 'Play Video'}
+      />
+    );
+  }
 
   return null;
 }
