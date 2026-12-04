@@ -31,6 +31,25 @@ async function getTextsfromElements (elements) {
   return text;
 }
 
+const mockBallotResponse = async (responses) => {
+  await browser.execute((mockResponses) => {
+    window.$.ajaxTransport('+*', (options) => {
+      const url = new URL(options.url, window.location.origin);
+      const endpoint = url.pathname.split('/').filter(Boolean).pop();
+      const response = mockResponses[endpoint];
+      if (!response) return undefined;
+
+      let responseTimer;
+      return {
+        send: (headers, complete) => {
+          responseTimer = setTimeout(() => complete(200, 'OK', { json: response }), 0);
+        },
+        abort: () => clearTimeout(responseTimer),
+      };
+    });
+  }, responses);
+};
+
 
 
 describe('Ballot PageBrowser', async () => {
@@ -261,23 +280,8 @@ describe('Ballot PageBrowser', async () => {
       office.candidate_list.map((candidate) => candidate.ballot_item_display_name)
     ));
 
-    const mockBallotResponse = async (ballotResponse) => {
-      await browser.execute((ballot) => {
-        window.$.ajaxTransport('+*', (options) => {
-          if (!options.url.includes('/voterBallotItemsRetrieve/')) return undefined;
-          let responseTimer;
-          return {
-            send: (headers, complete) => {
-              responseTimer = setTimeout(() => complete(200, 'OK', { json: ballot }), 0);
-            },
-            abort: () => clearTimeout(responseTimer),
-          };
-        });
-      }, ballotResponse);
-    };
-
     beforeEach(async () => {
-      await mockBallotResponse(searchBallot);
+      await mockBallotResponse({ voterBallotItemsRetrieve: searchBallot });
       await BallotPage.getBallotTopElement.click();
       await Promise.all(candidateNames.map(async (name) => (
         expect(await BallotPage.getCandidateByText(name)).toBeDisplayed()
@@ -308,6 +312,149 @@ describe('Ballot PageBrowser', async () => {
 
     it('verifyBallotSearchByCandidateName', async () => {
       await verifySearchResults('Glen Attorney', ['Glen Attorney']);
+    });
+  });
+
+  describe('Ballot candidate expansion', () => {
+    const candidates = [
+      { we_vote_id: 'wv01candexpansionneutral', ballot_item_display_name: 'Alex Brown', party: 'Independent' },
+      { we_vote_id: 'wv01candexpansionother', ballot_item_display_name: 'Blair Green', party: 'Independent' },
+      { we_vote_id: 'wv01candexpansionchosen', ballot_item_display_name: 'Henry Hunter', party: 'Democrat' },
+      { we_vote_id: 'wv01candexpansionopposed', ballot_item_display_name: 'Joyce Lee', party: 'Republican' },
+    ];
+    const savedOpinion = 'I support Henry because of his public service.';
+    const ballot = {
+      success: true,
+      ballot_found: true,
+      google_civic_election_id: 2999998,
+      election_name: 'Candidate expansion election',
+      ballot_item_list: [
+        {
+          kind_of_ballot_item: 'OFFICE',
+          we_vote_id: 'wv01offexpansionneutral',
+          ballot_item_display_name: 'Governor',
+          candidate_list: candidates.slice(0, 2),
+        },
+        {
+          kind_of_ballot_item: 'OFFICE',
+          we_vote_id: 'wv01offexpansionchosen',
+          ballot_item_display_name: 'Controller',
+          candidate_list: [candidates[2]],
+        },
+        {
+          kind_of_ballot_item: 'OFFICE',
+          we_vote_id: 'wv01offexpansionopposed',
+          ballot_item_display_name: 'Treasurer',
+          candidate_list: [candidates[3]],
+        },
+      ],
+    };
+    beforeEach(async () => {
+      await mockBallotResponse({
+        voterBallotItemsRetrieve: ballot,
+        voterAllPositionsRetrieve: {
+          success: true,
+          position_list: [
+            {
+              position_we_vote_id: 'wv01posexpansionchosen',
+              ballot_item_we_vote_id: candidates[2].we_vote_id,
+              is_support: true,
+              is_oppose: false,
+              statement_text: savedOpinion,
+            },
+            {
+              position_we_vote_id: 'wv01posexpansionopposed',
+              ballot_item_we_vote_id: candidates[3].we_vote_id,
+              is_support: false,
+              is_oppose: true,
+              statement_text: '',
+            },
+          ],
+        },
+      });
+      await BallotPage.getBallotTopElement.click();
+      await Promise.all(candidates.map(async (candidate) => (
+        expect(await BallotPage.getCandidateByText(candidate.ballot_item_display_name)).toBeDisplayed()
+      )));
+    });
+
+    [
+      { candidate: candidates[0], status: 'neutral', actionId: 'itemActionBarSupportButton-' },
+      { candidate: candidates[2], status: 'chosen', actionId: 'itemActionBarStopSupportButton-', opinion: savedOpinion },
+      { candidate: candidates[3], status: 'opposed', actionId: 'itemActionBarHelpDefeatButton-' },
+    ].forEach(({ candidate, status, actionId, opinion }) => {
+      it(`collapses and expands a ${status} candidate without changing the choice`, async () => {
+        const card = BallotPage.getCandidateCard(candidate.we_vote_id);
+        const toggle = await BallotPage.getCandidateDetailsToggle(candidate.we_vote_id);
+        const details = await BallotPage.getCandidateDetails(candidate.we_vote_id);
+        const detailsId = await toggle.getAttribute('aria-controls');
+        const opinionElement = opinion ?
+          card.$(`.//*[text()="${opinion}"]`) :
+          details.$('input[placeholder="What\'s your opinion?"]');
+
+        await expect(toggle).toHaveText('Show less');
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await expect(details).toBeDisplayed();
+        await expect(card.$(`button[id^="${actionId}"]`)).toExist();
+        await opinionElement.scrollIntoView();
+        await expect(opinionElement).toBeDisplayed();
+
+        await toggle.click();
+
+        await expect(toggle).toHaveText('Show more');
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await expect(toggle).toHaveAttribute('aria-controls', detailsId);
+        await expect(details).not.toBeDisplayed();
+        await expect(opinionElement).not.toBeDisplayed();
+        await expect(await BallotPage.getCandidateByText(candidate.ballot_item_display_name)).toBeDisplayed();
+        await expect(card.$('button[aria-label="Comments"]')).toBeDisplayed();
+        await expect(card.$(`button[id^="${actionId}"]`)).toExist();
+
+        await toggle.click();
+
+        await expect(toggle).toHaveText('Show less');
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await expect(toggle).toHaveAttribute('aria-controls', detailsId);
+        await expect(details).toBeDisplayed();
+        await opinionElement.scrollIntoView();
+        await expect(opinionElement).toBeDisplayed();
+      });
+    });
+
+    it('keeps candidate expansion independent and gives each details panel a distinct ID', async () => {
+      const toggles = await Promise.all(candidates.map((candidate) => BallotPage.getCandidateDetailsToggle(candidate.we_vote_id)));
+      const detailsIds = await Promise.all(toggles.map((toggle) => toggle.getAttribute('aria-controls')));
+      expect(new Set(detailsIds).size).toBe(candidates.length);
+      expect(detailsIds.every(Boolean)).toBe(true);
+
+      await toggles[0].click();
+
+      await expect(await BallotPage.getCandidateDetails(candidates[0].we_vote_id)).not.toBeDisplayed();
+      await Promise.all(candidates.slice(1).map(async (candidate, index) => {
+        await expect(toggles[index + 1]).toHaveText('Show less');
+        await expect(await BallotPage.getCandidateDetails(candidate.we_vote_id)).toBeDisplayed();
+      }));
+      expect(await Promise.all(toggles.map((toggle) => toggle.getAttribute('aria-controls')))).toEqual(detailsIds);
+    });
+
+    ['Enter', 'Space'].forEach((key) => {
+      it(`expands and collapses candidate details with ${key}`, async () => {
+        const toggle = await BallotPage.getCandidateDetailsToggle(candidates[0].we_vote_id);
+        const details = await BallotPage.getCandidateDetails(candidates[0].we_vote_id);
+
+        await toggle.click();
+        await expect(toggle).toBeFocused();
+        await expect(details).not.toBeDisplayed();
+
+        await browser.keys(key);
+        await expect(details).toBeDisplayed();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await expect(toggle).toBeFocused();
+
+        await browser.keys(key);
+        await expect(details).not.toBeDisplayed();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      });
     });
   });
 });

@@ -95,6 +95,22 @@ class BallotBrowser extends PageBrowser {
     const candidateText = await $(`//button[text() = "${name}"]`);
     return candidateText
   }
+
+  getCandidateCard (candidateWeVoteId) {
+    return $(`//div[@id="ballotItemScrollingArea-${candidateWeVoteId}"]/../..`);
+  }
+
+  async getCandidateDetailsToggle (candidateWeVoteId) {
+    const card = this.getCandidateCard(candidateWeVoteId);
+    return card.$('button[aria-controls^="candidateDetails-"]');
+  }
+
+  async getCandidateDetails (candidateWeVoteId) {
+    const toggle = await this.getCandidateDetailsToggle(candidateWeVoteId);
+    const detailsId = await toggle.getAttribute('aria-controls');
+    return $(`#${detailsId}`);
+  }
+
   //Added page object for tests in product demo
   async clickAnyCandidate() {
     await browser.pause(2000);
