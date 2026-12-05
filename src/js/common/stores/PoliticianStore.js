@@ -70,6 +70,8 @@ class PoliticianStore extends ReduceStore {
       image: politician ? politician.we_vote_hosted_profile_image_url_medium : '',
       politicalParty: politician ? politician.political_party : '',
       politicianName: politician ? this.getPoliticianName(politicianWeVoteId) : '',
+      politicianStatement: politician ? (politician.ballot_guide_official_statement || '').slice(0, 100) : '',  // GA4 cuts values at 100 chars
+      campaignWebsite: politician ? politician.politician_url || '' : '',
       politicianWeVoteId,
       stateCode: politician ? (politician.state_code || 'na').toUpperCase() : '',
       // voterCanEdit: useVoterCanEditPolitician(),

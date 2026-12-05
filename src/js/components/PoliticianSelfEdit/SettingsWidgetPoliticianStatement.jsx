@@ -69,6 +69,7 @@ class SettingsWidgetPoliticianStatement extends Component {
       };
       if (politicianWeVoteId) {
         dataLayerObject.politicianDetails = PoliticianStore.getAnalyticsPoliticianDetails(politicianWeVoteId);
+        dataLayerObject.politicianDetails.politicianStatement = (politicianStatement || '').slice(0, 100);  // send the statement just saved, max 100 chars
       }
       TagManager.dataLayer({ dataLayer: dataLayerObject });
     });

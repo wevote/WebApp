@@ -20,12 +20,28 @@ class BallotBrowser extends PageBrowser {
     return $('#ballotTabHeaderBar');
   }
 
+  get getBallotSearchIconElement () {
+    return $('#searchIcon');
+  }
+
+  get getBallotSearchInputElement () {
+    return $('#searchInput');
+  }
+
   get getBallotAddressElement () {
-    return $('  #ballotTitleBallotAddress span');
+    return $('#ballotTitleBallotAddress span');
+  }
+
+  get getBallotElectionNameElement () {
+    return $('#ballotTitleHeaderElectionName, #ballotTitleHeaderNationalElectionName');
   }
 
   get getBallotModalTitleElement () {
     return $('#SelectBallotModalTitleId');
+  }
+
+  get getBallotModalElement () {
+    return $('#SelectBallotModalId');
   }
 
   get getBallotModalCloseElement () {
@@ -36,16 +52,16 @@ class BallotBrowser extends PageBrowser {
     return $('#entryBox');
   }
 
+  get getBallotModalChangeAddressElement () {
+    return $('#editAddressInPlaceModalEditButton');
+  }
+
   get getBallotModalSaveElement () {
     return $('#addressBoxModalSaveButton');
   }
 
   get getBallotModalCancelElement () {
     return $('#addressBoxModalCancelButton');
-  }
-
-  get getBallotTitleAddress () {
-    return $('#ballotTitleBallotAddress span');
   }
 
   get getAutoCompleteAddressElements () {
@@ -79,6 +95,22 @@ class BallotBrowser extends PageBrowser {
     const candidateText = await $(`//button[text() = "${name}"]`);
     return candidateText
   }
+
+  getCandidateCard (candidateWeVoteId) {
+    return $(`//div[@id="ballotItemScrollingArea-${candidateWeVoteId}"]/../..`);
+  }
+
+  async getCandidateDetailsToggle (candidateWeVoteId) {
+    const card = this.getCandidateCard(candidateWeVoteId);
+    return card.$('button[aria-controls^="candidateDetails-"]');
+  }
+
+  async getCandidateDetails (candidateWeVoteId) {
+    const toggle = await this.getCandidateDetailsToggle(candidateWeVoteId);
+    const detailsId = await toggle.getAttribute('aria-controls');
+    return $(`#${detailsId}`);
+  }
+
   //Added page object for tests in product demo
   async clickAnyCandidate() {
     await browser.pause(2000);

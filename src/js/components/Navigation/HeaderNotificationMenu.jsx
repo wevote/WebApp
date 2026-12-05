@@ -17,7 +17,7 @@ import ActivityStore from '../../stores/ActivityStore';
 import VoterStore from '../../stores/VoterStore';
 import { createDescriptionOfFriendPosts } from '../../utils/activityUtils';
 import DesignTokenColors from '../../common/components/Style/DesignTokenColors';
-import lookupPageNameAndPageTypeDict, { getPageDetails } from '../../utils/lookupPageNameAndPageTypeDict';
+import lookupPageNameAndPageTypeDict, { drawerNames, getPageDetails } from '../../utils/lookupPageNameAndPageTypeDict';
 import AppObservableStore from '../../common/stores/AppObservableStore';
 
 const ImageHandler = React.lazy(() => import(/* webpackChunkName: 'ImageHandler' */ '../ImageHandler'));
@@ -47,6 +47,11 @@ class HeaderNotificationMenu extends Component {
       const firebaseEnabled = isWebApp();
       if (firebaseEnabled && !isIOSAppOnMac()) setIconBadgeMessageCount(0);
     }, 3000);
+  }
+
+  static getDerivedStateFromError (error) {
+    console.error(`${__filename} error derived state: ${error}`);
+    return { hasError: true };
   }
 
   componentDidCatch (error, info) {
@@ -111,6 +116,7 @@ class HeaderNotificationMenu extends Component {
         destinationPageName: destinationPage.pageName,
         destinationPageType: destinationPage.pageType,
         destinationPathname,
+        destinationPageDrawerName: drawerNames.headerProfileDrawer,
       },
       userDetails: VoterStore.getAnalyticsUserDetails(),
     };

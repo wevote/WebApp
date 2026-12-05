@@ -8,11 +8,10 @@ import React, { Component } from 'react';
 import styled from 'styled-components';
 import BallotActions from '../../actions/BallotActions';
 import OrganizationActions from '../../actions/OrganizationActions';
-import { blurTextFieldAndroid, focusTextFieldAndroid, isAndroidSizeWide } from '../../common/utils/cordovaUtils';
-import { isAndroid } from '../../common/utils/isCordovaOrWebApp';
 import BallotStore from '../../stores/BallotStore';
 import OrganizationStore from '../../stores/OrganizationStore';
 import ballotSearchPriority from '../../utils/ballotSearchPriority';
+import { measureMatchesSearch, normalizedSearchTokens } from '../../utils/measureSearch';
 import opinionsAndBallotItemsSearchPriority from '../../utils/opinionsAndBallotItemsSearchPriority';
 import positionSearchPriority from '../../utils/positionSearchPriority';
 import voterGuidePositionSearchPriority from '../../utils/voterGuidePositionSearchPriority';
@@ -86,7 +85,10 @@ class FilterBaseSearch extends Component {
       this.setState({ searchText });
     }
     // If search value is empty, exit
-    if (!searchText.length) return [];
+    if (!searchText.length) {
+      this.props.onFilterBaseSearch('', []);
+      return [];
+    }
 
     this.timer = setTimeout(() => {
       if (!searchText) {
@@ -131,22 +133,21 @@ class FilterBaseSearch extends Component {
       addVoterGuideMode,
     } = this.props;
 
-    const searchWords = search.toLowerCase().match(/\b(\w+)\b/g) || [];
+    const searchWords = normalizedSearchTokens(search);
 
     return this.props.allItems.map((item) => {
-      // If no candidate list, return item as-is. If removed creates filter error
-      if (!item.candidate_list || item.candidate_list.length === 0) {
-        return item;
-      }
-      const filteredCandidates = item.candidate_list.filter(
+      const candidateList = item.candidate_list || [];
+      const filteredCandidates = candidateList.filter(
         (candidate) => searchWords.every(
           (searchWord) => candidate.ballot_item_display_name.toLowerCase().includes(searchWord),
         ),
       );
       const candidateMatchFound = filteredCandidates.length > 0;
-      const ballotItemNameMatch = searchWords.every(
-        (searchWord) => item.ballot_item_display_name.toLowerCase().includes(searchWord),
-      );
+      const ballotItemNameMatch = item.kind_of_ballot_item === 'MEASURE' ?
+        measureMatchesSearch(search, item) :
+        searchWords.every(
+          (searchWord) => item.ballot_item_display_name.toLowerCase().includes(searchWord),
+        );
 
       let searchResults;
       if (opinionsAndBallotItemsSearchMode) {
@@ -162,7 +163,7 @@ class FilterBaseSearch extends Component {
       return {
         ...item,
         ...searchResults,
-        candidate_list: filteredCandidates,
+        candidate_list: ballotItemNameMatch ? candidateList : filteredCandidates,
         candidateMatchFound,
         foundInSearchWords: candidateMatchFound || ballotItemNameMatch,
       };
@@ -219,15 +220,8 @@ class FilterBaseSearch extends Component {
       searchTextAlreadyRetrieved.push(searchText);
       this.setState({ searchTextAlreadyRetrieved });
     }
-    // }
   };
 
-  bigAndroidClick = (isSearching, alwaysOpen) => {
-    // console.log('bigAndroidClick ------------------');
-    if (isAndroid() && !isSearching && !alwaysOpen) {
-      this.toggleSearch();
-    }
-  };
 
   sendSearchDataLayer (searchText, buttonId) {
     const dataLayerObject = {
@@ -255,7 +249,7 @@ class FilterBaseSearch extends Component {
     const searchIconClasses = searchTextLarge ? classes.iconRootLarge : classes.iconRoot;
     if (isSearching) {
       inputBaseInputClasses = searchTextLarge ? classes.inputSearchingLarge : classes.inputSearching;
-      inputBaseInputClasses = isAndroidSizeWide() ? classes.inputDefaultFold : inputBaseInputClasses;
+      inputBaseInputClasses = inputBaseInputClasses;
     } else if (alwaysOpen) {
       inputBaseInputClasses = searchTextLarge ? classes.inputDefaultLarge : classes.inputDefault;
     } else {
@@ -263,7 +257,7 @@ class FilterBaseSearch extends Component {
     }
     // console.log('FilterBaseSearch render');
     return (
-      <BigAndroidClickableTarget id="androidClickableTarget" onClick={() => this.bigAndroidClick(isSearching, alwaysOpen)}>
+
         <SearchWrapper
           brandBlue={theme.palette.primary.main}
           isSearching={isSearching}
@@ -273,7 +267,7 @@ class FilterBaseSearch extends Component {
           <IconButton
             classes={{ root: classes.iconButtonRoot }}
             id="searchIcon"
-            onClick={(!isAndroid() && !alwaysOpen) ? this.toggleSearch : undefined}
+            onClick={!alwaysOpen ? this.toggleSearch : undefined}
             size="large"
             aria-label="Search Button"
             tabIndex={0}
@@ -288,8 +282,6 @@ class FilterBaseSearch extends Component {
             inputRef={(input) => { this.searchInput = input; }}
             onChange={(event) => this.handleSearch(event, 'searchInput')}
             value={searchText}
-            onFocus={() => focusTextFieldAndroid('FilterBaseSearch')}
-            onBlur={blurTextFieldAndroid}
             placeholder="Search"
             tabIndex={isSearching ? 0 : -1}
           />
@@ -305,7 +297,6 @@ class FilterBaseSearch extends Component {
             </IconButton>
           </Closer>
         </SearchWrapper>
-      </BigAndroidClickableTarget>
     );
   }
 }

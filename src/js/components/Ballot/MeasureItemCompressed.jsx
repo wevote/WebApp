@@ -15,6 +15,7 @@ import { stripHtmlFromString } from '../../common/utils/textFormat';
 import toTitleCase from '../../common/utils/toTitleCase';
 import BallotStore from '../../stores/BallotStore';
 import MeasureStore from '../../stores/MeasureStore';
+import SupportStore from '../../stores/SupportStore';
 import { constrainedTextMobileStyles } from '../Style/BallotStyles';
 import MeasureInfoModal from './MeasureInfoModal';
 import MeasureOpinionsColumn from './MeasureOpinionsColumn';
@@ -93,9 +94,12 @@ class MeasureItemCompressed extends Component {
       measureUrl: measure.measure_url || '',
       measureWeVoteId,
       noVoteDescription: stripHtmlFromString(measure.no_vote_description),
+      referendumCon: stripHtmlFromString(measure.referendum_con),
+      referendumPro: stripHtmlFromString(measure.referendum_pro),
       yesVoteDescription: stripHtmlFromString(measure.yes_vote_description),
-    });
+    }, () => this.onSupportStoreChange());
     this.measureStoreListener = MeasureStore.addListener(this.onMeasureStoreChange.bind(this));
+    this.supportStoreListener = SupportStore.addListener(this.onSupportStoreChange.bind(this));
     this.resizeObserver = new ResizeObserver(() => {
       this.checkArrowVisibility();
     });
@@ -115,6 +119,7 @@ class MeasureItemCompressed extends Component {
 
   componentWillUnmount () {
     this.measureStoreListener.remove();
+    this.supportStoreListener.remove();
     if (this.resizeObserver) {
       this.resizeObserver.disconnect();
     }
@@ -154,8 +159,28 @@ class MeasureItemCompressed extends Component {
       measureText: stripHtmlFromString(measure.measure_text),
       measureUrl: measure.measure_url || '',
       noVoteDescription: stripHtmlFromString(measure.no_vote_description),
+      referendumCon: stripHtmlFromString(measure.referendum_con),
+      referendumPro: stripHtmlFromString(measure.referendum_pro),
       yesVoteDescription: stripHtmlFromString(measure.yes_vote_description),
     });
+    this.onSupportStoreChange();
+  }
+
+  onSupportStoreChange () {
+    const { ballotItemDisplayName, measureWeVoteId } = this.state;
+    const ballotItemStatSheet = SupportStore.getBallotItemStatSheet(measureWeVoteId, '');
+    // console.log('MeasureItemCompressed onSupportStoreChange, ballotItemDisplayName:', ballotItemDisplayName, ', measureWeVoteId: ', measureWeVoteId, ', ballotItemStatSheet:', ballotItemStatSheet);
+    if (ballotItemStatSheet) {
+      const {
+        voterOpposesBallotItem,
+        voterSupportsBallotItem,
+      } = ballotItemStatSheet;
+
+      this.setState({
+        voterOpposesBallotItem,
+        voterSupportsBallotItem,
+      });
+    }
   }
 
   onClickShowOrganizationModalWithBallotItemInfo () {
@@ -242,7 +267,7 @@ class MeasureItemCompressed extends Component {
       externalUniqueId, localUniqueId, measureSubtitle, measureText,
       measureUrl, measureWeVoteId, noVoteDescription, openOpinionModal,
       showInfoModal, infoModalActiveTab,
-      yesVoteDescription,
+      referendumCon, referendumPro, voterOpposesBallotItem, voterSupportsBallotItem, yesVoteDescription,
     } = this.state;
     let { ballotItemDisplayName } = this.state;
     if (!measureWeVoteId) {
@@ -254,9 +279,10 @@ class MeasureItemCompressed extends Component {
     }
     const measureSubtitleCapitalized = toTitleCase(measureSubtitle);
     ballotItemDisplayName = toTitleCase(ballotItemDisplayName);
+    // console.log('MeasureItemCompressed render, ballotItemDisplayName: ', ballotItemDisplayName, ', voterOpposesBallotItem:', voterOpposesBallotItem, ', voterSupportsBallotItem: ', voterSupportsBallotItem);
 
     return (
-      <MeasureItemCompressedWrapper>
+      <MeasureItemCompressedWrapper votingNo={voterOpposesBallotItem} votingYes={voterSupportsBallotItem}>
         <MeasureTitleItem onClick={this.onClickShowOrganizationModalWithBallotItemInfoAndPositions}>
           {ballotDisplay[0]}
         </MeasureTitleItem>
@@ -298,7 +324,7 @@ class MeasureItemCompressed extends Component {
               </MeasureText>
             </MeasureDescriptionColumn>
 
-            {/* Middle column: endorsements + FROM INDEPENDENT SOURCES */}
+            {/* Middle column: endorsements + WHAT YOUR VOTE MEANS */}
             <EndorsementsAndSourcesColumn>
               {/* Support and Oppose endorsements side by side */}
               <EndorsementRow>
@@ -320,11 +346,11 @@ class MeasureItemCompressed extends Component {
                 </EndorsementColumn>
               </EndorsementRow>
 
-              {/* FROM INDEPENDENT SOURCES section */}
-              <IndependentSourcesSection>
-                <IndependentSourcesHeader>FROM INDEPENDENT SOURCES</IndependentSourcesHeader>
-                <IndependentSourcesColumns>
-                  <YesMeansColumn>
+              {/* WHAT YOUR VOTE MEANS section */}
+              <WhatYourVoteMeansSection>
+                <WhatYourVoteMeansHeader>WHAT YOUR VOTE MEANS</WhatYourVoteMeansHeader>
+                <WhatYourVoteMeansColumns>
+                  <YesMeansColumn onClick={() => this.openInfoModal(1)}>
                     <YesMeansTitle>
                       <GreenBold>YES</GreenBold>
                       {' means:'}
@@ -337,12 +363,12 @@ class MeasureItemCompressed extends Component {
                       <SourceDescription>No description available.</SourceDescription>
                     )}
                     {!!(yesVoteDescription) && (
-                      <SeeMoreLink onClick={() => this.openInfoModal(1)}>
+                      <SeeMoreLink>
                         See more
                       </SeeMoreLink>
                     )}
                   </YesMeansColumn>
-                  <NoMeansColumn>
+                  <NoMeansColumn onClick={() => this.openInfoModal(2)}>
                     <NoMeansTitle>
                       <RedBold>NO</RedBold>
                       {' means:'}
@@ -355,13 +381,13 @@ class MeasureItemCompressed extends Component {
                       <SourceDescription>No description available.</SourceDescription>
                     )}
                     {!!(noVoteDescription) && (
-                      <SeeMoreLink onClick={() => this.openInfoModal(2)}>
+                      <SeeMoreLink>
                         See more
                       </SeeMoreLink>
                     )}
                   </NoMeansColumn>
-                </IndependentSourcesColumns>
-              </IndependentSourcesSection>
+                </WhatYourVoteMeansColumns>
+              </WhatYourVoteMeansSection>
             </EndorsementsAndSourcesColumn>
 
             {/* Opinions column */}
@@ -369,6 +395,7 @@ class MeasureItemCompressed extends Component {
               <MeasureOpinionsColumn
                 measureWeVoteId={measureWeVoteId}
                 onModalClose={this.handleOpinionModalClose}
+                openInfoModal={this.openInfoModal}
                 openEditModalOnLoad={openOpinionModal}
               />
             </OpinionsColumn>
@@ -405,6 +432,8 @@ class MeasureItemCompressed extends Component {
           noVoteDescription={noVoteDescription}
           onClose={this.toggleInfoModal}
           onTabChange={this.handleInfoModalTabChange}
+          referendumCon={referendumCon}
+          referendumPro={referendumPro}
           yesVoteDescription={yesVoteDescription}
         />
 
@@ -474,24 +503,6 @@ const GreenBold = styled('span')`
   font-weight: bold;
 `;
 
-const IndependentSourcesColumns = styled('div')`
-  display: flex;
-  flex-direction: row;
-  gap: 24px;
-`;
-
-const IndependentSourcesHeader = styled('div')`
-  color: #999;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  margin-bottom: 8px;
-  text-transform: uppercase;
-`;
-
-const IndependentSourcesSection = styled('div')`
-`;
-
 const ItemActionBarOutsideWrapper = styled('div')`
   align-items: center;
   box-sizing: border-box;
@@ -511,22 +522,30 @@ const MeasureDescriptionColumn = styled('div')`
   padding: 0 16px 8px 8px;
 `;
 
-const MeasureItemCompressedWrapper = styled('div')`
+const MeasureItemCompressedWrapper = styled('div', {
+  shouldForwardProp: (prop) => !['votingNo, votingYes'].includes(prop),
+})(({ votingNo, votingYes }) => `
+  ${votingNo ? `background-color: ${DesignTokenColors.alert50}` : ''};
+  ${votingYes ? `background-color: ${DesignTokenColors.confirmation50}` : ''};
   border: none;
   display: flex;
   flex-direction: column;
   margin-bottom: 60px;
+  ${votingNo ? `border-left: 5px solid ${DesignTokenColors.alert700}` : ''};
+  ${votingYes ? `border-left: 5px solid ${DesignTokenColors.confirmation900}` : ''};
+  padding-left: 8px;
+  padding-top: 8px;
   position: relative;
   transition: box-shadow 0.2s ease, background-color 0.3s ease;
   &:hover {
-    background-color: ${DesignTokenColors.neutral50};
+    ${(!votingNo && !votingYes) ? `background-color: ${DesignTokenColors.neutral50}` : ''};
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
   }
   ${LeftArrowOuterWrapper},
   ${RightArrowOuterWrapper} {
     background: transparent;
   }
-`;
+`);
 
 const MeasureText = styled('div')`
   color: #777;
@@ -551,6 +570,7 @@ const MeasureTitleItem = styled('h1')`
 `;
 
 const NoMeansColumn = styled('div')`
+  cursor: pointer;
   flex: 1 1 0;
   min-width: 0;
 `;
@@ -610,7 +630,26 @@ const SubTitle = styled('h3')`
   ${constrainedTextMobileStyles}
 `;
 
+const WhatYourVoteMeansColumns = styled('div')`
+  display: flex;
+  flex-direction: row;
+  gap: 24px;
+`;
+
+const WhatYourVoteMeansHeader = styled('div')`
+  color: #999;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+`;
+
+const WhatYourVoteMeansSection = styled('div')`
+`;
+
 const YesMeansColumn = styled('div')`
+  cursor: pointer;
   flex: 1 1 0;
   min-width: 0;
 `;

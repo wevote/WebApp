@@ -14,6 +14,7 @@ import standardBoxShadow from '../../common/components/Style/standardBoxShadow';
 import signInModalGlobalState from '../../common/components/Widgets/signInModalGlobalState';
 import AppObservableStore, { messageService } from '../../common/stores/AppObservableStore';
 import apiCalming from '../../common/utils/apiCalming';
+import { isIPhoneDuo } from '../../common/utils/cordovaUtils';
 // import { historyPush } from '../../common/utils/cordovaUtils';
 import { normalizedHrefPage } from '../../common/utils/hrefUtils';
 import { isCordova, isWebApp } from '../../common/utils/isCordovaOrWebApp';
@@ -33,10 +34,13 @@ import FriendsTabs from './FriendsTabs';
 import HeaderBarLogo from './HeaderBarLogo';
 import HeaderBarModals from './HeaderBarModals';
 import TabWithPushHistory from './TabWithPushHistory';
+import VolunteerActivismIcon from '@mui/icons-material/VolunteerActivism';
+import DesignTokenColors from '../../common/components/Style/DesignTokenColors';
 
 const HeaderNotificationMenu = React.lazy(() => import(/* webpackChunkName: 'HeaderNotificationMenu' */ './HeaderNotificationMenu'));
 const nextReleaseFeaturesEnabled = webAppConfig.ENABLE_NEXT_RELEASE_FEATURES === undefined ? false : webAppConfig.ENABLE_NEXT_RELEASE_FEATURES;
 const OpenExternalWebSite = React.lazy(() => import(/* webpackChunkName: 'OpenExternalWebSite' */ '../../common/components/Widgets/OpenExternalWebSite'));
+const weVoteHelpUrl = 'https://help.wevote.us/hc/en-us';
 
 /* global $ */
 
@@ -148,6 +152,11 @@ class HeaderBar extends Component {
     }
   }
 
+  static getDerivedStateFromError (error) {
+    console.error(`${__filename} error derived state: ${error}`);
+    return { hasError: true };
+  }
+
   componentDidCatch (error, info) {
     // We should get this information to Splunk!
     console.error('HeaderBar caught error: ', `${error} with info: `, info);
@@ -257,10 +266,11 @@ class HeaderBar extends Component {
       case 'more':
       case 'more/faq':
       case 'managecandidates':
+      case 'my-elected-officials':
       case 'no-candidates-claimed':
         return 4;
       default:
-        return 0;
+        return false; // MUI Tabs uses false for "no tab selected"
     }
   };
 
@@ -325,7 +335,7 @@ class HeaderBar extends Component {
       challenges.css(normal);   // Democracy Challenges
       friends.css(normal);      // Friends
       news.css(normal);         // Discuss
-      donate.css(normal);       // Donate
+      donate.css({ opacity: '', fontWeight: '', color: '' });       // Donate
       squads.css(normal);       // Squads
       more.css(normal);         // More
 
@@ -346,6 +356,7 @@ class HeaderBar extends Component {
         case 'more/faq':
         case 'friends':
         case 'managecandidates':
+        case 'my-elected-officials':
         case 'no-candidates-claimed':
         case 'more':
         case 'news':
@@ -412,14 +423,14 @@ class HeaderBar extends Component {
     const isFriends = normalizedHrefPage() === 'friends';  // The URL '/friends/request' yields 'friends'
     let avatarStyle = {};
     if (isCordova()) {
-      avatarStyle = { marginBottom: 2 };
+      avatarStyle = { marginBottom: 2, paddingTop: 3 };
     }
     if (isSmallTablet()) {
       avatarStyle = { ...avatarStyle, paddingRight: 10 };
     }
     // console.log('HeaderBar hasNotch, scrolledDown, hasSubmenu', hasCordovaNotch(), scrolledDown, displayTopMenuShadow());
-    const displayMenu = !isMobileScreenSize() || isTablet();
-    // console.log('HeaderBar isMobileScreenSize(), isTablet()', isMobileScreenSize(), isTablet());
+    const displayMenu = (!isMobileScreenSize() || isTablet()) && !isIPhoneDuo();
+    // console.log('HeaderBar isMobileScreenSize(), isTablet()', isMobileScreenSize(), isTablet(), isIPhoneDuo());
     let donateValue;
     let donateVisible;
     let moreValue;
@@ -441,14 +452,6 @@ class HeaderBar extends Component {
         hasSubmenu={displayTopMenuShadow()}
       >
         <TopOfPageHeader>
-          {/* <AppBar position="relative" */}
-          {/*        id="headerBarAppBar" */}
-          {/*        color="default" */}
-          {/*        className={`${appBarCname} ${showingBallot || showingFriendsTabs ? ' page-header__ballot' : ''}`} */}
-          {/*        style={pageLayoutStyles()} */}
-          {/*        elevation={0} */}
-          {/* > */}
-          {/* <Toolbar style={headerToolbarStyles()} disableGutters elevation={0}> */}
           <TopRowOneLeftContainer>
             {(showWeVoteLogo || chosenSiteLogoUrl) && (
               <HeaderBarLogo
@@ -481,19 +484,9 @@ class HeaderBar extends Component {
                       value={2}
                       change={this.handleTabChange}
                       id="candidatesTabHeaderBar"
-                      label="Candidates"
+                      label="Politicians"
                       to="/cs/"
                     />
-                    {donateVisible && (
-                      <TabWithPushHistory
-                        classes={isWebApp() ? { root: classes.tabRootDonateDesktop } : { root: classes.tabRootDonate }}
-                        value={donateValue}
-                        change={this.handleTabChange}
-                        id="donateTabHeaderBar"
-                        label="Donate"
-                        to="/donate"
-                      />
-                    )}
                     <Tab
                       tabIndex={0}
                       classes={isWebApp() ? { root: classes.tabRoot, selected: classes.tabSelected } : { root: classes.tabRootMore, selected: classes.tabSelected }}
@@ -507,19 +500,31 @@ class HeaderBar extends Component {
                       value={moreValue}
                       onClick={(event) => {
                         this.setState({ moreAnchorEl: event.currentTarget });
-                        this.handleTabChange(3); // Highlight the tab
+                        this.handleTabChange(moreValue); // Highlight the tab
                       }}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
                           this.setState({ moreAnchorEl: e.currentTarget });
-                          this.handleTabChange(3); // Highlight the tab
+                          this.handleTabChange(moreValue); // Highlight the tab
                         }
                       }}
                       aria-controls="more-menu"
                       aria-haspopup="true"
                       wrapped
                     />
+                    {donateVisible && (
+                      <TabWithPushHistory
+                        classes={isWebApp() ? { root: classes.tabRootDonateDesktop } : { root: classes.tabRootDonate }}
+                        icon={<VolunteerActivismIcon />}
+                        iconPosition="start"
+                        value={donateValue}
+                        change={this.handleTabChange}
+                        id="donateTabHeaderBar"
+                        label="Donate"
+                        to="/donate"
+                      />
+                    )}
                   </StyledHeaderMenuTabs>
                   <StyledMoreMenu
                     id="more-menu"
@@ -551,6 +556,19 @@ class HeaderBar extends Component {
                       How it works
                     </StyledMoreMenuItem>
 
+                    <Suspense fallback={<></>}>
+                      <OpenExternalWebSite
+                        linkIdAttribute="headerLinkWeVoteHelp"
+                        url={weVoteHelpUrl}
+                        target="_blank"
+                        trackingOn
+                        body={(
+                          <StyledMoreMenuItem>Help</StyledMoreMenuItem>
+                        )}
+                        className={classes.tabRootHelp}
+                      />
+                    </Suspense>
+
                     {nextReleaseFeaturesEnabled && (
                       <StyledMoreMenuItem
                         id="HeaderBarCandidatesManaging"
@@ -563,7 +581,7 @@ class HeaderBar extends Component {
                         to="/no-candidates-claimed"
                         disableRipple
                       >
-                        Candidates I&apos;m managing
+                        Candidate campaign tools
                       </StyledMoreMenuItem>
                     )}
 
@@ -580,6 +598,22 @@ class HeaderBar extends Component {
                     >
                       Election finder
                     </StyledMoreMenuItem>
+
+                    {nextReleaseFeaturesEnabled && (
+                      <StyledMoreMenuItem
+                        id="HeaderBarElectedOfficials"
+                        component={Link}
+                        onClick={() => {
+                          this.setState({ moreAnchorEl: null });
+                          this.handleTabChange(4);
+                        }}
+                        selected={['my-elected-officials'].includes(normalizedHrefPage())}
+                        to="/my-elected-officials"
+                        disableRipple
+                      >
+                        Elected officials
+                      </StyledMoreMenuItem>
+                    )}
 
                     <StyledMoreMenuItem
                       id="HeaderBarFriends"
@@ -648,16 +682,6 @@ class HeaderBar extends Component {
           <TopRowOneRightContainer className="u-cursor--pointer">
             {voterIsSignedIn && voterPhotoUrlMedium ? (
               <>
-                {/*
-                <div>
-                  {showEditAddressButton && editAddressButtonHtml}
-                </div>
-                */}
-                {/*
-                <div>
-                  {searchButtonHtml}
-                </div>
-                */}
                 <Suspense fallback={<></>}>
                   <HeaderNotificationMenu />
                 </Suspense>
@@ -854,6 +878,9 @@ const styles = (theme) => {
       minWidth: 90,
       paddingTop: 17,
     },
+    tabRootHelp: {
+      color: 'rgba(51, 51, 51, 0.7)',
+    },
     tabRootBlog: {
       color: 'rgba(51, 51, 51, 0.7)',
     },
@@ -894,8 +921,31 @@ const styles = (theme) => {
     },
     tabRootDonateDesktop: {
       fontSize: 18,
-      minWidth: 70,
-      paddingTop: 17,
+      minWidth: 'auto',
+      alignSelf: 'center',
+      border: `2px solid ${DesignTokenColors.primary500}`,
+      borderRadius: 4,
+      color: DesignTokenColors.primary500,
+      marginLeft: 8,
+      opacity: 1,
+      '&.MuiTab-root': {
+        minHeight: 36,
+        padding: '6px 6px',
+      },
+      '&:hover': {
+        backgroundColor: DesignTokenColors.primary500,
+        color: '#fff',
+        textDecoration: 'none',
+      },
+      '&.Mui-selected, &.Mui-selected:hover': {
+        backgroundColor: 'transparent',
+        borderColor: 'transparent',
+        color: '#2e3c5d',
+        fontWeight: 600,
+        minHeight: 48,
+        padding: '12px 16px',
+        textDecoration: 'none',
+      },
     },
     tabRootFriends: {
       minWidth: 90,
@@ -956,18 +1006,20 @@ const styles = (theme) => {
 };
 
 const HeaderBarWrapper = styled('div').withConfig({
-  shouldForwardProp: (prop) => !['scrolledDown', 'hasSubmenu'].includes(prop),
+  shouldForwardProp: (prop) => !['scrolledDown', 'hasSubmenu', 'isIPhoneDuoFolded'].includes(prop),
 }).attrs({
   className: 'HeaderBarWrapper',
-})(({ scrolledDown, hasSubmenu }) => (`
+})(({ scrolledDown, hasSubmenu, isIPhoneDuoFolded }) => (`
   box-shadow: ${(!scrolledDown || !hasSubmenu) ? '' : standardBoxShadow('wide')};
   border-bottom: ${(!scrolledDown || !hasSubmenu) ? '' : '1px solid #aaa'};
   padding-left: calc(100vw - 100%);
+  height: ${(isIPhoneDuoFolded ? 'height: 70px' : null)};
 `));
 
 const StyledHeaderMenuTabs = styled(Tabs)`
   // {() => (isIOSAppOnMac() ? '' : displayNoneIfSmallerThanDesktop())};
 `;
+
 const StyledMoreMenu = styled(Menu)`
   .MuiPaper-root {
     border-radius: 8px;

@@ -9,11 +9,14 @@ import Dispatcher from '../common/dispatcher/Dispatcher';
 class RepresentativeStore extends ReduceStore {
   getInitialState () {
     return {
+      allCachedOfficeHeld: {}, // Dictionary with office_held_we_vote_id as key and OfficeHeld as value
       allCachedRepresentatives: {}, // Dictionary with representative_we_vote_id as key and representative as value
       allCachedRepresentativeWeVoteIdsByCampaignXWeVoteId: {}, // key == campaignXWeVoteId, value = representativeWeVoteId
       allCachedRepresentativeWeVoteIdsByPolitician: {}, // Dictionary with politician_we_vote_id as key and list of representatives as value
       numberOfRepresentativesRetrievedByOfficeHeld: {}, // Dictionary with office_we_vote_id as key and number of representatives as value
       representativeListsByOfficeHeldWeVoteId: {}, // Dictionary with office_we_vote_id as key and list of representatives in the office as value
+      voterOfficeHeldWeVoteIdList: [], // List of the we_vote_ids of this voter's representatives (elected officials)
+      voterRepresentatives: [], // Dictionary from voterRepresentativesRetrieve
     };
   }
 
@@ -63,6 +66,10 @@ class RepresentativeStore extends ReduceStore {
     return false;
   }
 
+  getVoterRepresentatives () {
+    return this.getState().voterRepresentatives;
+  }
+
   isRepresentativeInStore (representativeId) {
     const representative = this.getState().allCachedRepresentatives[representativeId] || {};
     return !!(representative.we_vote_id);
@@ -70,7 +77,9 @@ class RepresentativeStore extends ReduceStore {
 
   reduce (state, action) {
     const {
-      allCachedRepresentatives, allCachedRepresentativeWeVoteIdsByCampaignXWeVoteId, allCachedRepresentativeWeVoteIdsByPolitician,
+      allCachedOfficeHeld,
+      allCachedRepresentatives, allCachedRepresentativeWeVoteIdsByCampaignXWeVoteId,
+      allCachedRepresentativeWeVoteIdsByPolitician,
       numberOfRepresentativesRetrievedByOfficeHeld,
     } = state;
     let {
@@ -79,11 +88,13 @@ class RepresentativeStore extends ReduceStore {
     // Exit if we don't have a successful response (since we expect certain variables in a successful response below)
     if (!action.res || !action.res.success) return state;
 
+    let officeHeldList;
     let politician;
     let revisedState;
     let representative;
     let representativeList;
     let representativeWeVoteIds;
+    let voterOfficeHeldWeVoteIdList;
 
     switch (action.type) {
       case 'politicianRetrieve':
@@ -158,6 +169,44 @@ class RepresentativeStore extends ReduceStore {
           allCachedRepresentativeWeVoteIdsByCampaignXWeVoteId,
           representativeListsByOfficeHeldWeVoteId,
           numberOfRepresentativesRetrievedByOfficeHeld,
+        };
+
+      case 'voterRepresentativesRetrieve':
+        officeHeldList = action.res.office_held_list || [];
+        // console.log('RepresentativeStore voterRepresentativesRetrieve officeHeldList:', officeHeldList);
+        if (!representativeListsByOfficeHeldWeVoteId) {
+          representativeListsByOfficeHeldWeVoteId = {};
+        }
+        voterOfficeHeldWeVoteIdList = []; // Clear out prior list
+        officeHeldList.forEach((oneOfficeHeld) => {
+          // console.log('oneOfficeHeld:', oneOfficeHeld);
+          voterOfficeHeldWeVoteIdList.push(oneOfficeHeld.we_vote_id);
+          allCachedOfficeHeld[oneOfficeHeld.we_vote_id] = oneOfficeHeld;
+          representativeList = oneOfficeHeld.representative_list || [];
+          representativeList.forEach((oneRepresentative) => {
+            // console.log('representative:', oneRepresentative);
+            allCachedRepresentatives[oneRepresentative.we_vote_id] = oneRepresentative;
+            if (oneRepresentative && oneRepresentative.linked_campaignx_we_vote_id) {
+              allCachedRepresentativeWeVoteIdsByCampaignXWeVoteId[oneRepresentative.linked_campaignx_we_vote_id] = oneRepresentative.we_vote_id;
+            }
+            if (oneRepresentative.office_held_we_vote_id) {
+              if (!(oneRepresentative.office_held_we_vote_id in representativeListsByOfficeHeldWeVoteId)) {
+                representativeListsByOfficeHeldWeVoteId[oneRepresentative.office_held_we_vote_id] = [];
+              }
+              representativeListsByOfficeHeldWeVoteId[oneRepresentative.office_held_we_vote_id].push(oneRepresentative);
+              numberOfRepresentativesRetrievedByOfficeHeld[oneRepresentative.office_held_we_vote_id] = representativeListsByOfficeHeldWeVoteId[oneRepresentative.office_held_we_vote_id].length;
+            }
+          });
+        });
+
+        return {
+          ...state,
+          allCachedRepresentatives,
+          allCachedRepresentativeWeVoteIdsByCampaignXWeVoteId,
+          numberOfRepresentativesRetrievedByOfficeHeld,
+          representativeListsByOfficeHeldWeVoteId,
+          voterOfficeHeldWeVoteIdList,
+          voterRepresentatives: officeHeldList,
         };
 
       default:

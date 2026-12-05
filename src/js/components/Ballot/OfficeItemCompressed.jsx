@@ -2,8 +2,7 @@ import { InfoOutlined } from '@mui/icons-material';
 import withStyles from '@mui/styles/withStyles';
 import withTheme from '@mui/styles/withTheme';
 import PropTypes from 'prop-types';
-import React, { Component, Suspense } from 'react';
-import styled from 'styled-components';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import DesignTokenColors from '../../common/components/Style/DesignTokenColors';
 import OfficeActions from '../../actions/OfficeActions';
 import BallotScrollingContainer from './BallotScrollingContainer';
@@ -15,7 +14,10 @@ import BallotStore from '../../stores/BallotStore';
 import CandidateStore from '../../stores/CandidateStore';
 import SupportStore from '../../stores/SupportStore';
 import { sortCandidateList } from '../../utils/positionFunctions';
-import { OfficeItemCompressedWrapper, OfficeNameH2 } from '../Style/BallotStyles';
+import {
+  DisplayNameWrapper, OfficeHeaderIcons, OfficeItemCompressedWrapper,
+  OfficeNameH2, OfficeNamePortion, PrimaryPartyWrapper, VerticalLine,
+} from '../Style/BallotStyles';
 import OfficeHeaderTripleDotMenu from '../BallotItem/OfficeHeaderTripleDotMenu';
 
 const ShowMoreButtons = React.lazy(() => import(/* webpackChunkName: 'ShowMoreButtons' */ '../Widgets/ShowMoreButtons'));
@@ -23,68 +25,61 @@ const OfficeInfoModal = React.lazy(() => import(/* webpackChunkName: 'OfficeInfo
 const NUMBER_OF_CANDIDATES_TO_DISPLAY = 4;
 
 // This is related to components/VoterGuide/VoterGuideOfficeItemCompressed
-class OfficeItemCompressed extends Component {
-  targetRef = React.createRef();
+function OfficeItemCompressed (props) {
+  const {
+    ballotItemDisplayName,
+    candidateList,
+    disableAutoRollUp,
+    hideOfficeHeader, isFirstBallotItem, officeWeVoteId, officeExplanation,
+    organizationWeVoteId,
+    primaryParty, useHelpDefeatOrHelpWin, videoUrlHorizontal, videoUrlVertical,
+  } = props;
 
-  constructor (props) {
-    super(props);
-    this.state = {
-      candidateListLength: 0,
-      showAllCandidates: false,
-      totalNumberOfCandidates: 0,
-      officeInfoModalOpen: false,
-      moreInfoIconHovered: false,
+  const [candidateListLength, setCandidateListLength] = useState(0);
+  // eslint-disable-next-line no-unused-vars
+  const [forceRerenderTrigger, setForceRerenderTrigger] = useState(0);
+  const [showAllCandidates, setShowAllCandidates] = useState(false);
+  const [totalNumberOfCandidates, setTotalNumberOfCandidates] = useState(0);
+  const [officeInfoModalOpen, setOfficeInfoModalOpen] = useState(false);
+  const [moreInfoIconHovered, setMoreInfoIconHovered] = useState(false);
+  const [voterChangedNumberOfCandidates, setVoterChangedNumberOfCandidates] = useState(false);
+  const targetRef = useRef(null);
+
+  useEffect(() => {
+    const onCandidateStoreChange = () => {
+      const totalCandidates = officeWeVoteId ? CandidateStore.getNumberOfCandidatesRetrievedByOffice(officeWeVoteId) : 0;
+      setTotalNumberOfCandidates(totalCandidates);
     };
-  }
 
-  componentDidMount () {
-    this.candidateStoreListener = CandidateStore.addListener(this.onCandidateStoreChange.bind(this));
-    this.supportStoreListener = SupportStore.addListener(this.onSupportStoreChange.bind(this)); // Add listener for SupportStore changes
-    this.onCandidateStoreChange();
-    const { candidateList, officeWeVoteId } = this.props;
-    this.setState({
-      candidateListLength: candidateList?.length || 0,
-      totalNumberOfCandidates: officeWeVoteId ? CandidateStore.getNumberOfCandidatesRetrievedByOffice(officeWeVoteId) : 0,
-    });
+    const onSupportStoreChange = () => {
+      // Trigger a re-render when support state changes so that the number of candidates shown can update when a candidate is Chosen or Un-Chosen
+      setForceRerenderTrigger((prev) => prev + 1);
+      onCandidateStoreChange();
+    };
+
+    // Add listeners when the component mounts
+    const candidateStoreListener = CandidateStore.addListener(onCandidateStoreChange);
+    const supportStoreListener = SupportStore.addListener(onSupportStoreChange);
+
+    // Initial setup
+    onCandidateStoreChange();
+    setCandidateListLength(candidateList?.length || 0);
+    // Why is this duplicated?
+    setTotalNumberOfCandidates(officeWeVoteId ? CandidateStore.getNumberOfCandidatesRetrievedByOffice(officeWeVoteId) : 0);
+
     if (officeWeVoteId && !BallotStore.positionListHasBeenRetrievedOnce(officeWeVoteId)) {
       OfficeActions.positionListForBallotItemPublic(officeWeVoteId);
     }
-  }
 
-  componentWillUnmount () {
-    this.candidateStoreListener.remove();
-    this.supportStoreListener.remove(); // Remove listener for SupportStore changes
-  }
+    // Cleanup listeners when the component unmounts
+    return () => {
+      candidateStoreListener.remove();
+      supportStoreListener.remove();
+    };
+  }, [candidateList, officeWeVoteId]);
 
-  onSupportStoreChange () {
-  // Trigger a re-render when the support state changes
-    this.onCandidateStoreChange();
-  }
-
-  onCandidateStoreChange () {
-    const { officeWeVoteId } = this.props;
-    const totalNumberOfCandidates = officeWeVoteId ? CandidateStore.getNumberOfCandidatesRetrievedByOffice(officeWeVoteId) : 0;
-    this.setState({
-      totalNumberOfCandidates,
-    });
-  }
-
-  getCandidatesToRender () {
-    const { showAllCandidates } = this.state;
-    const { disableAutoRollUp, candidateList } = this.props;
-    // uses candidateList from props of FilterBaseSearch instead of onCandidateStoreChange variable to render list
-    const sortedCandidateList = sortCandidateList(candidateList || []);
-    if (showAllCandidates || disableAutoRollUp) {
-      return sortedCandidateList;
-    }
-    const numberOfCandidatesToRender = this.getCandidatesToRenderCount();
-    // console.log('numberOfCandidatesToRender: ', numberOfCandidatesToRender);
-    return sortedCandidateList.slice(0, numberOfCandidatesToRender);
-  }
-
-  getCandidatesToRenderCount = () => {
+  const getCandidatesToRenderCount = () => {
     // How many candidates should we render? If voter has chosen or opposed 1+ candidates, only show those
-    const { candidateList, disableAutoRollUp } = this.props;
     if (!candidateList || candidateList.length === 0) {
       return 0;
     }
@@ -92,7 +87,6 @@ class OfficeItemCompressed extends Component {
     // let { candidatesToShowForSearchResults } = this.props;
     // candidatesToShowForSearchResults = candidatesToShowForSearchResults || [];
     const candidatesToShowForSearchResults = [];
-    const { showAllCandidates } = this.state;
     const supportedCandidatesList = candidateList.filter((candidate) => candidatesToShowForSearchResults.includes(candidate.we_vote_id) || (SupportStore.getVoterSupportsByBallotItemWeVoteId(candidate.we_vote_id) && !candidate.withdrawn_from_election));
     const opposedCandidatesList = candidateList.filter((candidate) => candidatesToShowForSearchResults.includes(candidate.we_vote_id) || (SupportStore.getVoterOpposesByBallotItemWeVoteId(candidate.we_vote_id) && !candidate.withdrawn_from_election));
     const supportedAndOpposedCandidatesList = supportedCandidatesList.concat(opposedCandidatesList);
@@ -111,66 +105,79 @@ class OfficeItemCompressed extends Component {
     }
   };
 
-  showAllCandidates = () => {
-    this.setState({ showAllCandidates: true });
+  const getCandidatesToRender = () => {
+    // uses candidateList from props of FilterBaseSearch instead of onCandidateStoreChange variable to render list
+    const sortedCandidateList = sortCandidateList(candidateList || []);
+    if (showAllCandidates || disableAutoRollUp) {
+      return sortedCandidateList;
+    }
+    const numberOfCandidatesToRender = getCandidatesToRenderCount();
+    return sortedCandidateList.slice(0, numberOfCandidatesToRender);
   };
 
-  showLessCandidates = () => {
-    this.setState({ showAllCandidates: false }, () => {
-      this.targetRef.scrollIntoView({ behavior: 'smooth' });
-    });
+  const showAllCandidatesFunction = () => {
+    setShowAllCandidates(true);
+    setVoterChangedNumberOfCandidates(true);
   };
 
-  openOfficeInfoModal = () => {
-    this.setState({ officeInfoModalOpen: true });
+  const showFewerCandidatesFunction = () => {
+    setShowAllCandidates(false);
+    setVoterChangedNumberOfCandidates(true);
   };
 
-  closeOfficeInfoModal = () => {
-    this.setState({ officeInfoModalOpen: false });
+  useEffect(() => {
+    // When rolling up the list of candidates, scroll to the top of the visible candidate
+    //  When unfurling more candidates, don't scroll
+    //  Gate this useEffect to only run when showAllCandidates is changed by the voter clicking
+    if (voterChangedNumberOfCandidates && !showAllCandidates && targetRef.current) {
+      targetRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    setVoterChangedNumberOfCandidates(false);
+  }, [showAllCandidates, voterChangedNumberOfCandidates]);
+
+  const openOfficeInfoModal = () => {
+    setOfficeInfoModalOpen(true);
   };
 
-  handleMoreInfoIconHover = () => {
-    this.setState({ moreInfoIconHovered: true });
+  const closeOfficeInfoModal = () => {
+    setOfficeInfoModalOpen(false);
   };
 
-  handleMoreInfoIconLeave = () => {
-    this.setState({ moreInfoIconHovered: false });
+  const handleMoreInfoIconHover = () => {
+    setMoreInfoIconHovered(true);
   };
 
-  goToCandidateLink (candidateWeVoteId) {
-    const { organizationWeVoteId } = this.props;
+  const handleMoreInfoIconLeave = () => {
+    setMoreInfoIconHovered(false);
+  };
+
+  const goToCandidateLink = (candidateWeVoteId) => {
     const candidateLink = organizationWeVoteId ?
       `/candidate/${candidateWeVoteId}/btvg/${organizationWeVoteId}` :
       `/candidate/${candidateWeVoteId}/b/btdb`;
     historyPush(candidateLink);
-  }
+  };
 
-  render () {
-    renderLog('OfficeItemCompressed');  // Set LOG_RENDER_EVENTS to log all renders
-    // console.log('OfficeItemCompressed render');
+  renderLog('OfficeItemCompressed');  // Set LOG_RENDER_EVENTS to log all renders
 
-    let { ballotItemDisplayName } = this.props;
-    const { hideOfficeHeader, isFirstBallotItem, officeWeVoteId, primaryParty, useHelpDefeatOrHelpWin } = this.props;
-    const { candidateListLength, showAllCandidates, totalNumberOfCandidates, moreInfoIconHovered } = this.state;
-    ballotItemDisplayName = toTitleCase(ballotItemDisplayName).replace('(Unexpired)', '(Remainder)');
-    const candidatesToRenderCount = this.getCandidatesToRenderCount();
-    const moreCandidatesToDisplay = candidatesToRenderCount < totalNumberOfCandidates;
-    const officeExplanationExists = false; // TODO: Add logic to check if officeExplanation exists
+  const ballotItemDisplayNameModified = toTitleCase(ballotItemDisplayName).replace('(Unexpired)', '(Remainder)');
+  const candidatesToRenderCount = getCandidatesToRenderCount();
+  const moreCandidatesToDisplay = candidatesToRenderCount < totalNumberOfCandidates;
+  const officeExplanationExists = !!officeExplanation;
 
-    return (
+  return (
+    <div>
       <OfficeItemCompressedWrapper>
         <div
           id={`anchor-${officeWeVoteId}`}
-          ref={(ref) => {
-            this.targetRef = ref;
-          }}
+          ref={targetRef}
           style={isFirstBallotItem ? { position: 'absolute', top: '-325px', left: 0 } : { position: 'absolute', top: '-260px', left: 0 }}
         />
         {!hideOfficeHeader && (
           <OfficeNameH2>
             <OfficeNamePortion>
               <DisplayNameWrapper>
-                {ballotItemDisplayName}
+                {ballotItemDisplayNameModified}
               </DisplayNameWrapper>
               {!!primaryParty && (
                 <PrimaryPartyWrapper>
@@ -186,9 +193,9 @@ class OfficeItemCompressed extends Component {
               {officeExplanationExists && (
                 <InfoOutlined
                   style={{ color: moreInfoIconHovered ? DesignTokenColors.primary500 : DesignTokenColors.neutral600, cursor: 'pointer', marginLeft: '8px', marginRight: '6px' }}
-                  onMouseEnter={this.handleMoreInfoIconHover}
-                  onMouseLeave={this.handleMoreInfoIconLeave}
-                  onClick={this.openOfficeInfoModal}
+                  onMouseEnter={handleMoreInfoIconHover}
+                  onMouseLeave={handleMoreInfoIconLeave}
+                  onClick={openOfficeInfoModal}
                 />
               )}
               {(officeExplanationExists && officeWeVoteId) && (
@@ -202,15 +209,15 @@ class OfficeItemCompressed extends Component {
           Display either a) the candidates the voter supports, or b) the first few candidates running for this office
           ************************* */}
         <OneOfficeCandidateList
-          candidates={this.getCandidatesToRender()}
-          goToCandidateLink={(candidateWeVoteId) => this.goToCandidateLink(candidateWeVoteId)}
+          candidates={getCandidatesToRender()}
+          goToCandidateLink={(candidateWeVoteId) => goToCandidateLink(candidateWeVoteId)}
           useHelpDefeatOrHelpWin={useHelpDefeatOrHelpWin}
         />
         {(moreCandidatesToDisplay) ? (
           <Suspense fallback={<></>}>
             <ShowMoreButtons
               showMoreId={`officeItemCompressedShowMoreFooter-${officeWeVoteId}`}
-              showMoreButtonsLink={showAllCandidates ? this.showLessCandidates : this.showAllCandidates}
+              showMoreButtonsLink={showAllCandidates ? showFewerCandidatesFunction : showAllCandidatesFunction}
               showMoreCustomText={showAllCandidates ? 'show fewer candidates' : `show all ${totalNumberOfCandidates} candidates`}
               officeWeVoteId={officeWeVoteId}
             />
@@ -221,7 +228,7 @@ class OfficeItemCompressed extends Component {
               <Suspense fallback={<></>}>
                 <ShowMoreButtons
                   showMoreId={`officeItemCompressedShowLessFooter-${officeWeVoteId}`}
-                  showMoreButtonsLink={() => this.showLessCandidates()}
+                  showMoreButtonsLink={() => showFewerCandidatesFunction()}
                   showMoreButtonWasClicked
                   showLessCustomText="show fewer candidates"
                 />
@@ -229,19 +236,22 @@ class OfficeItemCompressed extends Component {
             )}
           </>
         )}
-        {this.state.officeInfoModalOpen && (
+        {officeInfoModalOpen && (
           <Suspense fallback={<div>Loading...</div>}>
             <OfficeInfoModal
-              isOpen={this.state.officeInfoModalOpen}
-              onClose={this.closeOfficeInfoModal}
-              officeName={ballotItemDisplayName}
+              isOpen={officeInfoModalOpen}
+              onClose={closeOfficeInfoModal}
+              officeExplanation={officeExplanation}
+              officeName={ballotItemDisplayNameModified}
               officeWeVoteId={officeWeVoteId}
+              videoUrlHorizontal={videoUrlHorizontal}
+              videoUrlVertical={videoUrlVertical}
             />
           </Suspense>
         )}
       </OfficeItemCompressedWrapper>
-    );
-  }
+    </div>
+  );
 }
 OfficeItemCompressed.propTypes = {
   officeWeVoteId: PropTypes.string.isRequired,
@@ -250,9 +260,12 @@ OfficeItemCompressed.propTypes = {
   disableAutoRollUp: PropTypes.bool,
   hideOfficeHeader: PropTypes.bool,
   isFirstBallotItem: PropTypes.bool,
+  officeExplanation: PropTypes.string,
   organizationWeVoteId: PropTypes.string,
   primaryParty: PropTypes.string,
   useHelpDefeatOrHelpWin: PropTypes.bool,
+  videoUrlHorizontal: PropTypes.string,
+  videoUrlVertical: PropTypes.string,
 };
 
 // OneOfficeCandidateList takes the list of candidates from props, renders them.
@@ -300,32 +313,5 @@ const styles = (theme) => ({
     },
   },
 });
-
-const DisplayNameWrapper = styled('div')`
-  padding-bottom: 0;
-`;
-
-const OfficeHeaderIcons = styled('div')`
-  display: inline-flex;
-  align-items: center;
-`;
-
-const OfficeNamePortion = styled('div')`
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-`;
-
-const PrimaryPartyWrapper = styled('div')`
-  font-size: 18px;
-  margin-left: 3px;
-`;
-
-const VerticalLine = styled('div')`
-  border-left: 1px solid ${DesignTokenColors.neutral200};
-  height: 24px;
-  align-self: center;
-  margin: 0 4px;
-`;
 
 export default withTheme(withStyles(styles)(OfficeItemCompressed));

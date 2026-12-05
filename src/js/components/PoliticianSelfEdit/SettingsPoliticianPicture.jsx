@@ -89,8 +89,16 @@ class SettingsPoliticianPicture extends Component {
       politicianVoteUSAImageUrlLarge: politician.we_vote_hosted_profile_vote_usa_image_url_large,
       politicianWikipediaImageUrlLarge: politician.we_vote_hosted_profile_wikipedia_image_url_large,
     };
+    if (this.pendingPhotoGTMSwitch && politician.profile_image_type_currently_active === this.pendingPhotoGTMSwitch.imageType) {
+      this.sendPhotoGTM(this.pendingPhotoGTMSwitch.buttonId);  // fire with the new source's image URL
+      this.pendingPhotoGTMSwitch = null;                       // only fire once
+    }
     if (photoUploadInProgress) {
       // politicianSave returned — clear the in-flight loader
+      if (this.pendingPhotoGTMButtonId) {
+        this.sendPhotoGTM(this.pendingPhotoGTMButtonId);  // fire with the saved image URL
+        this.pendingPhotoGTMButtonId = null;               // only fire once
+      }
       this.clearPhotoUploadSafetyTimeout();
       nextState.photoUploadInProgress = false;
       nextState.photoUploadErrorMessage = PoliticianStore.getPoliticianPhotoTooBig() ? PHOTO_UPLOAD_TOO_BIG_MESSAGE : '';
@@ -120,6 +128,20 @@ class SettingsPoliticianPicture extends Component {
     });
   };
 
+  sendPhotoGTM = (buttonId) => {
+    const { politicianWeVoteId } = this.props;
+    const dataLayerObject = {
+      event: 'action',
+      actionDetails: { actionType: 'upload', buttonId },
+      userDetails: VoterStore.getAnalyticsUserDetails(),
+      pageDetails: getPageDetails(),
+    };
+    if (politicianWeVoteId) {
+      dataLayerObject.politicianDetails = PoliticianStore.getAnalyticsPoliticianDetails(politicianWeVoteId);  // store now has the new image URL
+    }
+    TagManager.dataLayer({ dataLayer: dataLayerObject });
+  };
+
   submitPoliticianPhotoSave = (buttonId) => {
     const { politicianWeVoteId } = this.props;
     const { photoUploadInProgress, profileImageTypeCurrentlyActive } = this.state;
@@ -136,19 +158,16 @@ class SettingsPoliticianPicture extends Component {
       PoliticianActions.politicianPhotoQueuedToSave(undefined);
 
       // Adding event data to dataLayer for Google Tag Manager
-      const dataLayerObject = {
-        event: 'action',
-        actionDetails: {
-          actionType: 'upload',
-          buttonId,
-        },
-        userDetails: VoterStore.getAnalyticsUserDetails(),
-        pageDetails: getPageDetails(),
-      };
-      if (politicianWeVoteId) {
-        dataLayerObject.politicianDetails = PoliticianStore.getAnalyticsPoliticianDetails(politicianWeVoteId);
+      if (uploadingPhoto) {
+        this.pendingPhotoGTMButtonId = buttonId;  // wait for the server to return the new URL
+      } else {
+        const politicianNow = PoliticianStore.getPoliticianByWeVoteId(politicianWeVoteId) || {};
+        if (politicianNow.profile_image_type_currently_active === profileImageTypeCurrentlyActive) {
+          this.sendPhotoGTM(buttonId);  // source did not change, store is already current
+        } else {
+          this.pendingPhotoGTMSwitch = { buttonId, imageType: profileImageTypeCurrentlyActive };  // wait for the server to confirm the new source
+        }
       }
-      TagManager.dataLayer({ dataLayer: dataLayerObject });
     }
 
     if (uploadingPhoto) {

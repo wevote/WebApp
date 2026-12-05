@@ -1,4 +1,4 @@
-import { Article, CalendarMonth, Groups, Home, HowToVote, Info, MoreHoriz, People, QuestionAnswer, VerifiedUser } from '@mui/icons-material';
+import { Article, CalendarMonth, Groups, Home, HowToVote, Info, MoreHoriz, People, QuestionAnswer, Support, VolunteerActivism } from '@mui/icons-material';
 import { Badge, BottomNavigation, BottomNavigationAction, ClickAwayListener } from '@mui/material';
 import withStyles from '@mui/styles/withStyles';
 import PropTypes from 'prop-types';
@@ -30,6 +30,7 @@ const capitalBuilding = '/img/global/svg-icons/capital-building.svg';
 const capitalBuildingSelected = '/img/global/svg-icons/capital-building-selected.svg';
 const weVoteIcon = '/img/global/svg-icons/we-vote-icon-square-color-grey.svg';
 const weVoteIconSelected = '/img/global/svg-icons/we-vote-icon-square-color-dark.svg';
+const weVoteHelpUrl = 'https://help.wevote.us/hc/en-us';
 
 
 function MoreMenuOverlay ({ anchorRef, classes, friendInvitationsSentToMeCount, onClose }) {
@@ -37,6 +38,7 @@ function MoreMenuOverlay ({ anchorRef, classes, friendInvitationsSentToMeCount, 
   const isAbout = pathname.includes('/more/faq');
   const isChallenges = pathname.includes('/challenges');
   const isDiscuss = pathname.includes('/news');
+  const isElectedOfficials = pathname.includes('/my-elected-officials');
   const isElectionFinder = pathname.includes('/election-finder');
   const isFriends = pathname.includes('/friends');
   const isManage = pathname.includes('/manage') || pathname.includes('/no-candidates-claimed');
@@ -62,6 +64,19 @@ function MoreMenuOverlay ({ anchorRef, classes, friendInvitationsSentToMeCount, 
           <Info />
           How it works
         </MenuItem>
+        <Suspense fallback={<></>}>
+          <OpenExternalWebSite
+            linkIdAttribute="footerLinkHelp"
+            url={weVoteHelpUrl}
+            target="_blank"
+            body={(
+              <MenuItem id="FooterBarHelp">
+                <Support />
+                Help
+              </MenuItem>
+            )}
+          />
+        </Suspense>
         {nextReleaseFeaturesEnabled && (
           <MenuItem id="FooterBarCandidatesManaging" $active={isManage} onClick={() => { onClose(); historyPush('/no-candidates-claimed'); }}>
             <img
@@ -69,15 +84,25 @@ function MoreMenuOverlay ({ anchorRef, classes, friendInvitationsSentToMeCount, 
               src={isManage ? '/img/global/svg-icons/capital-building-selected.svg' : '/img/global/svg-icons/capital-building.svg'}
               style={{ width: 40, height: 40, marginBottom: 6 }}
             />
-            Candidates
+            Candidate
             <br />
-            I&apos;m managing
+            campaign tools
           </MenuItem>
         )}
         <MenuItem id="FooterBarElectionFinder" $active={isElectionFinder} onClick={() => { onClose(); historyPush('/election-finder'); }}>
           <CalendarMonth />
-          Election Finder
+          Election finder
         </MenuItem>
+        {nextReleaseFeaturesEnabled && (
+          <MenuItem id="FooterBarElectedOfficials" $active={isElectedOfficials} onClick={() => { onClose(); historyPush('/my-elected-officials'); }}>
+            <img
+              alt=""
+              src={isManage ? '/img/global/svg-icons/representative-selected.svg' : '/img/global/svg-icons/representative.svg'}
+              style={{ width: 40, height: 40, marginBottom: 6 }}
+            />
+            Elected officials
+          </MenuItem>
+        )}
         <MenuItem id="FooterBarFriends" $active={isFriends} onClick={() => { onClose(); historyPush('/friends'); }}>
           {friendInvitationsSentToMeCount > 0 ? (
             <Badge
@@ -384,7 +409,7 @@ class FooterBar extends React.Component {
                   height={36}
                 />
               )}
-              label="Candidates"
+              label="Politicians"
               style={{
                 marginLeft: '-4px',
               }}
@@ -397,7 +422,7 @@ class FooterBar extends React.Component {
                 id="donateTabFooterBar"
                 label="Donate"
                 showLabel
-                icon={<VerifiedUser />}
+                icon={<VolunteerActivism />}
                 sx={donateIconStyles}
               />
             )}
@@ -470,6 +495,8 @@ const FooterContainer = styled('div')`
   ${!isAndroid() ? 'padding-bottom: env(safe-area-inset-bottom)' : ''};
 `;
 
+// The icons should take up, at most, 3 columns on mobile
+
 const Overlay = styled.div`
   align-items: stretch;
   background: ${DesignTokenColors.whiteUI};
@@ -485,6 +512,11 @@ const Overlay = styled.div`
   right: 8px;
   transition: opacity .2s ease;
   z-index: 9999;
+
+  @media (320px <= width <= 480px) {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
 `;
 
 const MenuItem = styled.div`

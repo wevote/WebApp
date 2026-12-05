@@ -72,7 +72,7 @@ export default {
     //     ballot_location_shortcut,
     //   });
     // }
-    AppObservableStore.voterBallotItemsRetrieveHasBeenCalled(true);
+    AppObservableStore.setVoterBallotItemsRetrieveHasBeenCalled(true);
     Dispatcher.loadEndpoint('voterBallotItemsRetrieve', {
       use_test_election: false,
       google_civic_election_id: googleCivicElectionId,

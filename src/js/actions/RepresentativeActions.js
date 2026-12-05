@@ -1,4 +1,5 @@
 import Dispatcher from '../common/dispatcher/Dispatcher';
+import AppObservableStore from '../common/stores/AppObservableStore';
 
 export default {
   representativeRetrieve (representativeWeVoteId) {
@@ -31,5 +32,11 @@ export default {
         office_we_vote_id: officeWeVoteId,
       },
     );
+  },
+
+  voterRepresentativesRetrieve () {
+    AppObservableStore.setVoterRepresentativesRetrieveHasBeenCalled(true);
+    Dispatcher.loadEndpoint('voterRepresentativesRetrieve', {
+    });
   },
 };

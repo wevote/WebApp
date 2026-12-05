@@ -1,5 +1,5 @@
 // Be aware that this "Link" is the Material UI Component, and not the react-router-dom router
-import { Badge, Chip, CircularProgress, Link } from '@mui/material';
+import { CircularProgress, Link } from '@mui/material';
 import withStyles from '@mui/styles/withStyles';
 import withTheme from '@mui/styles/withTheme';
 import PropTypes from 'prop-types';
@@ -21,22 +21,30 @@ import SnackNotifier, { openSnackbar } from '../../common/components/Widgets/Sna
 import AppObservableStore, { messageService } from '../../common/stores/AppObservableStore';
 import CampaignStore from '../../common/stores/CampaignStore';
 import apiCalming from '../../common/utils/apiCalming';
-import { chipLabelText, isAndroidSizeWide, isIOSAppOnMac, isIPad, isIPadGiantSize, isIPhone6p1in } from '../../common/utils/cordovaUtils';
+import { chipLabelText, isIOSAppOnMac, isIPad, isIPadGiantSize, isIPhone6p1in } from '../../common/utils/cordovaUtils';
 import getBooleanValue from '../../common/utils/getBooleanValue';
 import historyPush from '../../common/utils/historyPush';
 import { isCordova, isWebApp } from '../../common/utils/isCordovaOrWebApp';
 import isMobileScreenSize from '../../common/utils/isMobileScreenSize';
 import Cookies from '../../common/utils/js-cookie/Cookies';
 import { renderLog } from '../../common/utils/logging';
+import BallotFilterRow from '../../components/Ballot/BallotFilterRow';
 import BallotItemCompressed from '../../components/Ballot/BallotItemCompressed';
 import BallotStatusMessage from '../../components/Ballot/BallotStatusMessage';
 import BallotTitleHeader from '../../components/Ballot/BallotTitleHeader';
 import BallotDecisionsTabs from '../../components/Navigation/BallotDecisionsTabs';
 import BallotShowAllItemsFooter from '../../components/Navigation/BallotShowAllItemsFooter';
 import { ballotWrapperBodyStyles } from '../../components/Style/BallotTitleHeaderStyles';
-import { DualHeaderContainer, getTopOffsetDueToHeadroomWrapper, HeaderContentContainer, HeaderContentOuterContainer, PageContentContainer } from '../../components/Style/pageLayoutStyles';
+import {
+  BallotDecisionsWrapper,
+  BallotFilterContainer, BallotHeaderBottomWrapper, BallotHeaderDivider,
+  BallotHeaderGroup, BallotTitleHeaderContainer,
+  DualHeaderContainer, getTopOffsetDueToHeadroomWrapper,
+  HeaderContentContainer, HeaderContentOuterContainer, LoadingItemsWheel,
+  PageContentContainer, SearchResultsFoundInExplanation,
+} from '../../components/Style/pageLayoutStyles';
 import webAppConfig from '../../config';
-import CordovaPageConstants from '../../constants/CordovaPageConstants';
+import BallotConstants from '../../constants/BallotConstants';
 import VoterConstants from '../../constants/VoterConstants';
 import BallotStore from '../../stores/BallotStore';
 import ElectionStore from '../../stores/ElectionStore';
@@ -47,7 +55,6 @@ import VoterGuideStore from '../../stores/VoterGuideStore';
 import VoterStore from '../../stores/VoterStore';
 import { dumpCssFromId } from '../../utils/appleSiliconUtils';
 import { outerHeightOfDualHeaderContainer } from '../../utils/cordovaCalculatedOffsets';
-import { pageEnumeration } from '../../utils/cordovaUtilsPageEnumeration';
 // Lint is not smart enough to know that lazyPreloadPages will not attempt to preload/reload this page
 // eslint-disable-next-line import/no-cycle
 import lazyPreloadPages from '../../utils/lazyPreloadPages';
@@ -59,10 +66,8 @@ import { checkShouldUpdate, formatVoterBallotList } from './utils/ballotUtils';
 const CompleteYourProfileOnBallot = React.lazy(() => import(/* webpackChunkName: 'CompleteYourProfile' */ '../../components/CompleteYourProfile/CompleteYourProfileOnBallot'));
 const DelayedLoad = React.lazy(() => import(/* webpackChunkName: 'DelayedLoad' */ '../../common/components/Widgets/DelayedLoad'));
 const DisplayWhileRetrievingBallot = React.lazy(() => import(/* webpackChunkName: 'DisplayWhileRetrievingBallot' */ '../../components/Ballot/DisplayWhileRetrievingBallot'));
-const FilterBaseSearch = React.lazy(() => import(/* webpackChunkName: 'FilterBaseSearch' */ '../../components/Filter/FilterBaseSearch'));
 const OpenExternalWebSite = React.lazy(() => import(/* webpackChunkName: 'OpenExternalWebSite' */ '../../common/components/Widgets/OpenExternalWebSite'));
 const ShowMoreItems = React.lazy(() => import(/* webpackChunkName: 'ShowMoreItems' */ '../../components/Widgets/ShowMoreItems'));
-// const ViewUpcomingBallotButton = React.lazy(() => import(/* webpackChunkName: 'ViewUpcomingBallotButton' */ '../../components/Ready/ViewUpcomingBallotButton'));
 
 const TYPES = require('keymirror')({
   OFFICE: null,
@@ -72,7 +77,7 @@ const TYPES = require('keymirror')({
 const appleSiliconDebug = false;
 
 // Related to WebApp/src/js/components/VoterGuide/VoterGuideBallot.jsx
-const BALLOT_ITEM_FILTER_TYPES = ['All', 'Federal', 'State', 'Measure', 'Local'];
+const ballotItemFilterTypes = BallotConstants.BALLOT_ITEM_FILTER_TYPES || [];
 const delayBeforeVoterRefreshCall = 1000;
 
 
@@ -118,10 +123,9 @@ class Ballot extends Component {
 
     this.ballotItems = {};
     this.ballotItemLinkHasBeenClicked = this.ballotItemLinkHasBeenClicked.bind(this);
-    this.toggleSelectBallotModal = this.toggleSelectBallotModal.bind(this);
-    this.updateOfficeDisplayUnfurledTracker = this.updateOfficeDisplayUnfurledTracker.bind(this);
     this.onVoterAddressSave = this.onVoterAddressSave.bind(this);
     this.onScroll = this.onScroll.bind(this);
+    this.updateOfficeDisplayUnfurledTracker = this.updateOfficeDisplayUnfurledTracker.bind(this);
   }
 
   componentDidMount () {
@@ -138,7 +142,7 @@ class Ballot extends Component {
     this.voterGuideStoreListener = VoterGuideStore.addListener(this.onVoterGuideStoreChange.bind(this));
     this.voterStoreListener = VoterStore.addListener(this.onVoterStoreChange.bind(this));
     this.twitterStoreListener = TwitterStore.addListener(this.onTwitterStoreChange.bind(this));
-    AppObservableStore.setShowSelectBallotModal(false, false, false);
+    AppObservableStore.setShowSelectBallotModal(false, false);
     this.setState({
       componentDidMountFinished: true,
       mounted: true,
@@ -474,7 +478,7 @@ class Ballot extends Component {
             ballotItemKindOfOfficeItem = ballotItem.kind_of_ballot_item || '';
             raceLevelCapitalized = ballotItemKindOfOfficeItem.charAt(0).toUpperCase() + ballotItemKindOfOfficeItem.slice(1).toLowerCase();
           }
-          currentIndex = BALLOT_ITEM_FILTER_TYPES.indexOf(raceLevelCapitalized);
+          currentIndex = ballotItemFilterTypes.indexOf(raceLevelCapitalized);
           if (currentIndex > -1) {
             if (currentIndex < lowestIndexFound) {
               newRaceLevelFilterType = raceLevelCapitalized;
@@ -508,7 +512,7 @@ class Ballot extends Component {
         // We must have a raceLevelFilterType that matches this ballot
         const currentRaceLevelFilterTypeNotFoundInBallot = raceLevelFilterItemsInThisBallot.indexOf(raceLevelFilterType) === -1;
         if (!raceLevelFilterType || currentRaceLevelFilterTypeNotFoundInBallot) {
-          newRaceLevelFilterType = BALLOT_ITEM_FILTER_TYPES[lowestIndexFound];
+          newRaceLevelFilterType = ballotItemFilterTypes[lowestIndexFound];
           raceLevelFilterTypeChanged = true;
         }
       }
@@ -550,6 +554,7 @@ class Ballot extends Component {
 
     this.appStateSubscription.unsubscribe();
     this.ballotStoreListener.remove();
+    this.campaignStoreListener.remove();
     this.electionStoreListener.remove();
     this.issueStoreListener.remove();
     this.supportStoreListener.remove();
@@ -844,17 +849,20 @@ class Ballot extends Component {
     console.log('---------------------- onVoterAddressSave');
   }
 
-  setBallotItemFilterTypeToAll = () => {
-    const { ballotWithItemsFromCompletionFilterType } = this.state;
-    const ballotWithItemsFromCompletionFilterTypeLength = (ballotWithItemsFromCompletionFilterType) ? ballotWithItemsFromCompletionFilterType.length : 0;
-    this.setBallotItemFilterType('All', ballotWithItemsFromCompletionFilterTypeLength);
-  };
+  // This was being used by BallotDecisionsTabs to always reset the raceLevelFilterType to "All" instead of leaving it as is (i.e., Federal, State, Measure)
+  // setRaceLevelFilterTypeToAll = () => {
+  //   console.log('Ballot setRaceLevelFilterTypeToAll');
+  //   const { ballotWithItemsFromCompletionFilterType } = this.state;
+  //   const ballotWithItemsFromCompletionFilterTypeLength = (ballotWithItemsFromCompletionFilterType) ? ballotWithItemsFromCompletionFilterType.length : 0;
+  //   this.setRaceLevelFilterType('All', ballotWithItemsFromCompletionFilterTypeLength);
+  // };
 
-  setBallotItemFilterType (raceLevelFilterType, doubleFilteredBallotItemsLength) {
+  setRaceLevelFilterType = (raceLevelFilterType, doubleFilteredBallotItemsLength) => {
     window.scrollTo(0, 0);
     BallotActions.raceLevelFilterTypeSave(raceLevelFilterType);
     // Calculate totalNumberOfBallotItems given filters set
     const completionLevelFilterType = BallotStore.getCompletionLevelFilterTypeSaved() || '';
+    // console.log('raceLevelFilterType:', raceLevelFilterType, ', completionLevelFilterType:', completionLevelFilterType);
     const ballotWithItemsFromCompletionFilterType = BallotStore.getBallotByCompletionLevelFilterType(completionLevelFilterType);
     let totalNumberOfBallotItems;
     if (ballotWithItemsFromCompletionFilterType && ballotWithItemsFromCompletionFilterType.length) {
@@ -869,30 +877,25 @@ class Ballot extends Component {
         totalNumberOfBallotItems = BallotStore.ballotLength;
       }
     }
-    // console.log('setBallotItemFilterType totalNumberOfBallotItems:', totalNumberOfBallotItems);
+    // console.log('setRaceLevelFilterType totalNumberOfBallotItems:', totalNumberOfBallotItems);
     this.setState({
       doubleFilteredBallotItemsLength,
       isSearching: false,
       raceLevelFilterType,
       totalNumberOfBallotItems,
     });
-  }
+  };
 
-  getEmptyMessageByFilterType (completionLevelFilterType) {
-    switch (completionLevelFilterType) {
-      case 'filterRemaining':
-        return 'You have chosen a candidate for every office and decided on all measures.';
-      case 'filterDecided':
-        return 'You haven\'t chosen any candidates or decided on any measures yet.';
-      default:
-        return '';
-    }
-  }
-
-  setRaceLevelFilterType (raceLevelFilterType) {
-    BallotActions.raceLevelFilterTypeSave(raceLevelFilterType);
-    this.setState({ raceLevelFilterType });
-  }
+  // getEmptyMessageByFilterType (completionLevelFilterType) {
+  //   switch (completionLevelFilterType) {
+  //     case 'filterRemaining':
+  //       return 'You have chosen a candidate for every office and decided on all measures.';
+  //     case 'filterDecided':
+  //       return 'You haven\'t chosen any candidates or decided on any measures yet.';
+  //     default:
+  //       return '';
+  //   }
+  // }
 
   showAllBallotItems = () => {
     BallotActions.completionLevelFilterTypeSave('filterAllBallotItems');
@@ -967,9 +970,7 @@ class Ballot extends Component {
               &nbsp;ballot items to decide on.
               <br />
               <br />
-              Click on &quot;
-              {isMobileScreenSize() ? 'Decided' : 'Items Decided'}
-              &quot; to see the&nbsp;
+              Click on &quot;Chosen&quot; to see the&nbsp;
               {raceLevel}
               &nbsp;ballot items you&apos;ve decided on.
             </h3>
@@ -1051,7 +1052,7 @@ class Ballot extends Component {
     }, 500);
   };
 
-  toggleSelectBallotModal (destinationUrlForHistoryPush = '', showEditAddress = false) {
+  toggleSelectBallotModal = (destinationUrlForHistoryPush = '', showEditAddress = false) => {
     console.log('Ballot toggleSelectBallotModal');
     const showSelectBallotModal = AppObservableStore.showSelectBallotModal();
     // console.log('Ballot toggleSelectBallotModal, destinationUrlForHistoryPush:', destinationUrlForHistoryPush, ', showSelectBallotModal:', showSelectBallotModal);
@@ -1062,7 +1063,7 @@ class Ballot extends Component {
     } else if (apiCalming('voterBallotListRetrieve', 10000)) {
       BallotActions.voterBallotListRetrieve(); // Retrieve a list of ballots for the voter from other elections
     }
-  }
+  };
 
   // Needed to scroll to anchor tags based on hash in url (as done for bookmarks)
   hashLinkScroll () {
@@ -1185,6 +1186,7 @@ class Ballot extends Component {
       );
     }
 
+    // DALE 2026-11-15 I went back to look at the history of this file, and as far back as August 22, 2020 I can't find: class=Ballot__Wrapper
     let padBallotWindowBottomForCordova = '';
     if (isCordova()) {
       // If the previous render of the Ballot__Wrapper is less than the device height, pad it
@@ -1203,7 +1205,7 @@ class Ballot extends Component {
         <Suspense fallback={<></>}>
           <DelayedLoad showLoadingText waitBeforeShow={2000}>
             <div className="ballot container-fluid well u-stack--md u-inset--md" style={{ marginBottom: `${isIPhone6p1in() ? '800px' : '625px'}` }}>
-              <div className="ballot__header" style={{ marginTop: `${isCordova() ? '100px' : 'undefined'}` }}>
+              <div style={{ marginTop: `${isCordova() ? '100px' : 'undefined'}` }}>
                 <BallotLoadingWrapper>
                   If your ballot does not appear momentarily,
                   {' '}
@@ -1233,59 +1235,6 @@ class Ballot extends Component {
     const sourcePollingLocationWeVoteId = BallotStore.currentBallotPollingLocationSource;
     const ballotReturnedAdminEditUrl = `${webAppConfig.WE_VOTE_SERVER_ROOT_URL}b/${sourcePollingLocationWeVoteId}/list_edit_by_polling_location/?google_civic_election_id=${VoterStore.electionId()}&state_code=`;
     // console.log('electionName: ', electionName, ', electionDayText: ', electionDayText);
-
-    // const emptyBallotButton = completionLevelFilterType !== 'none' && !voterAddressMissing ? (
-    //   <EmptyBallotNotice>
-    //     <BallotEmptyTitle>
-    //       Ballot Not Released Yet
-    //     </BallotEmptyTitle>
-    //     <BallotEmptyExplanation>
-    //       Your next ballot isn&apos;t ready yet. Ballot data is usually available 45 days before each election.
-    //       You can also
-    //       {' '}
-    //       <span
-    //         className="u-cursor--pointer u-link-color u-link-color-on-hover"
-    //         onClick={() => AppObservableStore.setShowSelectBallotModalOnly(true)}
-    //       >
-    //         see what is on the ballot in other states
-    //       </span>
-    //       .
-    //       {!VoterStore.getVoterIsSignedIn() && (
-    //         <>
-    //           {' '}
-    //           Please sign in so we can notify you when your election data is available.
-    //         </>
-    //       )}
-    //       <br />
-    //       <br />
-    //       WeVote uses ballot data aggregated from government, nonpartisan, and partisan sources. WeVote strives to provide a balanced selection of clearly identified voting guides from newspapers and media. Partisan voter guides are also provided from a diversity of sources and points-of-view.
-    //       <br />
-    //       <br />
-    //       While you are waiting, connect with your friends who are already using WeVote.
-    //     </BallotEmptyExplanation>
-    //     <FindYourFriendsWrapper>
-    //       <Suspense fallback={<></>}>
-    //         <ViewUpcomingBallotButton onlyOfferViewYourBallot />
-    //       </Suspense>
-    //     </FindYourFriendsWrapper>
-    //   </EmptyBallotNotice>
-    // ) : (
-    //   <div className="container-fluid well u-stack--md u-inset--md">
-    //     <Helmet title="Enter Your Address - WeVote" />
-    //     <div>
-    //       <AddressBox
-    //         introductionHtml={(
-    //           <h3 className="h3 row">
-    //             Enter address where you are registered to vote
-    //           </h3>
-    //         )}
-    //         // classes={this.props.classes}
-    //         saveUrl={ballotBaseUrl}
-    //       />
-    //     </div>
-    //   </div>
-    // );
-
     // console.log('ballotWithItemsFromCompletionFilterType: ', ballotWithItemsFromCompletionFilterType);
 
     const inRemainingDecisionsMode = completionLevelFilterType === 'filterRemaining';
@@ -1294,14 +1243,6 @@ class Ballot extends Component {
     if (ballotWithItemsFromCompletionFilterType.length === 0 && inRemainingDecisionsMode) {
       // console.log('inRemainingDecisionsMode historyPush');
       historyPush(pathname);
-    }
-
-    let widthOverride = {};
-    if (isAndroidSizeWide()) {
-      widthOverride = { width: '96px' };
-    }
-    if (isSearching && isCordova()) {
-      widthOverride = { width: 'unset' };
     }
 
     const howItWorksWatched = VoterStore.getInterfaceFlagState(VoterConstants.HOW_IT_WORKS_WATCHED);
@@ -1349,138 +1290,50 @@ class Ballot extends Component {
                           </>
                         )}
                       </Helmet>
-                      <header className="ballot__header__group">
+                      <BallotHeaderGroup>
                         <BallotTitleHeaderContainer>
                           <BallotTitleHeader
                             showShareButton
                             toggleSelectBallotModal={this.toggleSelectBallotModal}
                           />
                         </BallotTitleHeaderContainer>
-                      </header>
-                      <BallotBottomWrapper scrolledDown={scrolledDown}>
+                      </BallotHeaderGroup>
+                      <BallotHeaderBottomWrapper scrolledDown={scrolledDown}>
                         { textForMapSearch || ballotWithItemsFromCompletionFilterType.length > 0 ? (
-                          <div className="ballot__filter__container">
+                          <BallotFilterContainer>
                             { showBallotDecisionsTabs() && (
                               <>
-                                <div className="ballot__filter d-print-none">
+                                <BallotDecisionsWrapper className="d-print-none">
                                   <BallotDecisionsTabs
                                     completionLevelFilterType={BallotStore.cleanCompletionLevelFilterType(completionLevelFilterType)}
                                     ballotLength={BallotStore.ballotLength}
                                     ballotLengthRemaining={BallotStore.ballotRemainingChoicesLength}
-                                    setBallotItemFilterTypeToAll={this.setBallotItemFilterTypeToAll}
                                   />
-                                </div>
-                                <hr className="ballot-header-divider" />
+                                </BallotDecisionsWrapper>
+                                <BallotHeaderDivider />
                               </>
                             )}
-                            <BallotFilterRow id="BallotFilterRow"/* showFilterTabs={showFilterTabs} */>
-                              <BallotFilterTabs ref={(chips) => { this.chipContainer = chips; }}>
-                                { ballotWithItemsFromCompletionFilterType.length ? (
-                                  <>
-                                    <Suspense fallback={<></>}>
-                                      <FilterBaseSearch
-                                        alwaysOpen={!showFilterTabs}
-                                        isSearching={isSearching}
-                                        allItems={ballotWithAllItems}
-                                        onFilterBaseSearch={this.onFilterBaseSearch}
-                                        onToggleSearch={this.handleToggleSearchBallot}
-                                      />
-                                    </Suspense>
-                                    { showFilterTabs && (
-                                      <div
-                                        className="ballot_filter_btns"
-                                        key="filterTypeAll"
-                                      >
-                                        <Chip variant="outlined"
-                                          color={(raceLevelFilterType === 'All' && !isSearching) ? 'primary' : 'default'}
-                                          className="btn_ballot_filter"
-                                          classes={{ root: classes.chipRootAll, label: classes.chipLabel, outlinedPrimary: (raceLevelFilterType === 'All' && !isSearching) ? classes.chipOutlined : null }}
-                                          id="ballotBadgeMobileAndDesktop-All"
-                                          label="All"
-                                          style={widthOverride}
-                                          onClick={() => this.setBallotItemFilterType('All', ballotWithItemsFromCompletionFilterType.length)}
-                                        />
-                                      </div>
-                                    )}
-                                    { showFilterTabs && (
-                                      BALLOT_ITEM_FILTER_TYPES.map((oneTypeOfBallotItem) => {
-                                        const allBallotItemsByFilterType = this.state.ballotWithAllItems.filter((item) => {
-                                          if (oneTypeOfBallotItem === 'Measure') {
-                                            return item.kind_of_ballot_item === 'MEASURE';
-                                          } else {
-                                            return oneTypeOfBallotItem === item.race_office_level;
-                                          }
-                                        });
-                                        if (allBallotItemsByFilterType.length) {
-                                          const ballotItemsByFilterType = ballotWithItemsFromCompletionFilterType.filter((item) => {
-                                            if (oneTypeOfBallotItem === 'Measure') {
-                                              return item.kind_of_ballot_item === 'MEASURE';
-                                            } else {
-                                              return oneTypeOfBallotItem === item.race_office_level;
-                                            }
-                                          });
-                                          const ballotChip = (
-                                            <Chip variant="outlined"
-                                              color={(oneTypeOfBallotItem === raceLevelFilterType && !isSearching) ? 'primary' : 'default'}
-                                              className="btn_ballot_filter"
-                                              classes={{ root: classes.chipRoot, label: classes.chipLabel, outlinedPrimary: (oneTypeOfBallotItem === raceLevelFilterType && !isSearching) ? classes.chipOutlined : null }}
-                                              id={chipLabelText(oneTypeOfBallotItem)}
-                                              label={chipLabelText(oneTypeOfBallotItem)}
-                                              style={widthOverride}
-                                              key={chipLabelText(oneTypeOfBallotItem)}
-                                              onClick={() => this.setBallotItemFilterType(oneTypeOfBallotItem, ballotItemsByFilterType.length)}
-                                            />
-                                          );
-                                          return (
-                                            <div id={`BallotButtonOuterWrapper-${window.performance.now()}`} key={oneTypeOfBallotItem + window.performance.now()}>
-                                              <div className="u-show-mobile">
-                                                <div
-                                                  className="ballot_filter_btns"
-                                                  id={`ballotBadgeMobile-${oneTypeOfBallotItem}`}
-                                                >
-                                                  {ballotChip}
-                                                </div>
-                                              </div>
-                                              <div className="u-show-desktop-tablet">
-                                                <div className="ballot_filter_btns">
-                                                  <Badge
-                                                    badgeContent={ballotItemsByFilterType.length}
-                                                    classes={{
-                                                      badge: classes.badge,
-                                                      colorPrimary: classes.badgeColorPrimary,
-                                                      root: classes.badgeRoot,
-                                                    }}
-                                                    color={(oneTypeOfBallotItem === raceLevelFilterType && !isSearching) ? 'primary' : 'default'}
-                                                    id={`ballotBadgeDesktop-${oneTypeOfBallotItem}`}
-                                                    invisible={ballotItemsByFilterType.length === 0}
-                                                    onFocus={(e) => {
-                                                      e.currentTarget.classList.add(classes.badgeFocused);
-                                                    }}
-                                                    onBlur={(e) => {
-                                                      e.currentTarget.classList.remove(classes.badgeFocused);
-                                                    }}
-                                                  >
-                                                    {ballotChip}
-                                                  </Badge>
-                                                </div>
-                                              </div>
-                                            </div>
-                                          );
-                                        } else {
-                                          return null;
-                                        }
-                                      })
-                                    )}
-                                  </>
-                                ) : null}
-                              </BallotFilterTabs>
-                            </BallotFilterRow>
-                          </div>
+                            <BallotFilterRow
+                              ballotWithAllItems={ballotWithAllItems}
+                              ballotWithItemsFromCompletionFilterType={ballotWithItemsFromCompletionFilterType}
+                              classes={classes}
+                              chipLabelText={chipLabelText}
+                              handleToggleSearchBallot={this.handleToggleSearchBallot}
+                              isSearching={isSearching}
+                              onFilterBaseSearch={this.onFilterBaseSearch}
+                              raceLevelFilterType={raceLevelFilterType}
+                              setRaceLevelFilterType={this.setRaceLevelFilterType}
+                              showFilterTabs={showFilterTabs}
+                            />
+                          </BallotFilterContainer>
                         ) : null}
-                      </BallotBottomWrapper>
+                      </BallotHeaderBottomWrapper>
                     </div>
+                    {/* ABOVE: div className="col-md-12" */}
                   </div>
+                  {/* ABOVE: div className="row" */}
                 </div>
+                {/* ABOVE: div className="container-fluid" */}
               </HeaderContentContainer>
             </HeaderContentOuterContainer>
             <div id="cordovaHeaderBottomDatum" />
@@ -1519,7 +1372,7 @@ class Ballot extends Component {
                     )}
                     <BallotListWrapper>
                       {/* The rest of the ballot items */}
-                      <div className="BallotList" id="BallotListId">
+                      <BallotListInternalWrapper id="BallotListId">
                         {(isSearching && ballotSearchResults && ballotSearchResults.length === 0) && (
                           <SearchResultsEmpty>
                             Please enter new search terms to find results.
@@ -1555,7 +1408,7 @@ class Ballot extends Component {
                             // console.log('-------- Ballot --------- numberOfBallotItemsDisplayed', numberOfBallotItemsDisplayed, item.we_vote_id);
                             isFirstBallotItem = numberOfBallotItemsDisplayed === 1;
                             return (
-                              <div className="keyInsertionDiv" key={key}>
+                              <BallotItemWrapper className="keyInsertionDiv" key={key}>
                                 <Suspense fallback={<></>}>
                                   <DelayedLoad showLoadingText={showLoadingText} waitBeforeShow={500}>
                                     <>
@@ -1585,16 +1438,19 @@ class Ballot extends Component {
                                         id={chipLabelText(item.ballot_item_display_name)}
                                         isFirstBallotItem={isFirstBallotItem}
                                         isMeasure={item.kind_of_ballot_item === TYPES.MEASURE}
+                                        officeExplanation={item.office_explanation_text}
                                         primaryParty={item.primary_party}
                                         totalNumberOfBallotItems={totalNumberOfBallotItems}
                                         useHelpDefeatOrHelpWin
+                                        videoUrlHorizontal={item.video_url_horizontal}
+                                        videoUrlVertical={item.video_url_vertical}
                                         weVoteId={item.we_vote_id}
                                         key={key}
                                       />
                                     </>
                                   </DelayedLoad>
                                 </Suspense>
-                              </div>
+                              </BallotItemWrapper>
                             );
                           } else {
                             return null;
@@ -1623,11 +1479,11 @@ class Ballot extends Component {
                             setActiveRaceItem={this.showAllBallotItems}
                           />
                         )}
-                      </div>
+                      </BallotListInternalWrapper>
                     </BallotListWrapper>
                     {/* Show links to this candidate in the admin tools */}
                     { (!twoColumnDisplay) && (this.state.voter && sourcePollingLocationWeVoteId) && (this.state.voter.is_admin || this.state.voter.is_verified_volunteer) ? (
-                      <span className="u-wrap-links d-print-none">
+                      <AdminLinkDisplay className="u-wrap-links d-print-none">
                         <span>Admin:</span>
                         <Suspense fallback={<></>}>
                           <OpenExternalWebSite
@@ -1643,14 +1499,16 @@ class Ballot extends Component {
                             )}
                           />
                         </Suspense>
-                      </span>
+                      </AdminLinkDisplay>
                     ) : null}
                   </BallotOverflowWrapper>
                 </BallotWrapperBody>
               </BallotWrapper>
             </div>
+            {/* ABOVE: div className="container-fluid" */}
           </PageContentContainer>
         </Suspense>
+        {/* BELOW: div className="ballot_root" */}
       </div>
     );
   }
@@ -1751,22 +1609,21 @@ const BallotBottomWrapper = styled('div').withConfig({
   `);
 });
 // Removed Jul 29, 2026  ${scrolledDown || showBallotDecisionsTabs() ? 'margin-top: 12px;' : 'margin-top: 38px;'}
+const AdminLinkDisplay = styled('span')`
+`;
 
+const BallotItemWrapper = styled('div')`
+`;
 
 const BallotOverflowWrapper = styled('div')`
   overflow-x: hidden;
 `;
 
-// const BallotEmptyExplanation = styled('div')(({ theme }) => (`
-//   ${theme.breakpoints.down('sm')} {
-//     margin-left: -15px !important;
-//     margin-right: -15px !important;
-//   }
-// `));
-
-// const BallotEmptyTitle = styled('h3')`
-//   font-size: 24px;
-// `;
+const BallotListInternalWrapper = styled('div')`
+  @media print {
+    column-count: 1;
+  }
+`;
 
 const BallotListWrapper = styled('div')`
   padding-bottom: 40px;
@@ -1802,56 +1659,13 @@ const BallotFilterRow = styled('div')`
   // margin-left: {() => (isWebApp() && !isMobileScreenSize() ? 'calc((100vw - 975px)/2)' : '')};
 `;
 
-const BallotTitleHeaderContainer = styled('div')`
-  margin-top: 50px;
-  transition: ${isWebApp() ? 'all 150ms ease-in' : ''};
+export const BallotWrapperBody = styled('div')`
 `;
 
 const CompleteYourProfileWrapper = styled('div')`
   margin-top: 60px;
   // margin-top: 24px;  // We can use this spacing when the header spacing is fixed
   margin-bottom: 45px;
-`;
-
-// const EmptyBallotNotice = styled('div')`
-//   align-items: center;
-//   display: flex;
-//   flex-direction: column;
-//   justify-content: center;
-//   margin-bottom: 22px;
-//   padding: 12px 15px;
-//   margin-top: 50px !important;
-//   width: 90%;
-//   margin-left: 20px !important;
-// `;
-
-// const FindYourFriendsWrapper = styled('div')`
-//   margin-top: 24px;
-// `;
-
-const SearchResultsFoundInExplanation = styled('div')`
-  background-color: #C2DCE8;
-  color: #0E759F;
-  padding: 12px !important;
-`;
-
-const LoadingItemsWheel = styled('div')`
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-`;
-
-const LoadingWrapper = styled('div')`
-  align-items: center;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  width: 100%;
-`;
-
-const ShowMoreItemsWrapper = styled('div')`
-  margin-bottom: 16px;
 `;
 
 const SearchResultsEmpty = styled('div')`
@@ -1866,6 +1680,10 @@ const BallotWrapper = styled('div').withConfig({
 `));
 
 export const BallotWrapperBody = styled('div')`
+`;
+
+const ShowMoreItemsWrapper = styled('div')`
+  margin-bottom: 16px;
 `;
 
 export default withTheme(withStyles(styles)(Ballot));

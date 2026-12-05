@@ -78,9 +78,9 @@ const ElectionReminder = React.lazy(() => import(/* webpackChunkName: 'ElectionR
 const Elections = React.lazy(() => import(/* webpackChunkName: 'Elections' */ './js/pages/More/Elections'));
 const ExtensionSignIn = React.lazy(() => import(/* webpackChunkName: 'ExtensionSignIn' */ './js/pages/More/ExtensionSignIn'));
 const FAQ = React.lazy(() => import(/* webpackChunkName: 'FAQ' */ './js/pages/More/FAQ'));
-const FacebookInvitableFriends = React.lazy(() => import(/* webpackChunkName: 'FacebookInvitableFriends' */ './js/pages/FacebookInvitableFriends'));
-const FacebookLandingProcess = React.lazy(() => import(/* webpackChunkName: 'FacebookLandingProcess' */ './js/pages/Process/FacebookLandingProcess'));
-const FacebookRedirectToWeVote = React.lazy(() => import(/* webpackChunkName: 'FacebookRedirectToWeVote' */ './js/pages/More/FacebookRedirectToWeVote'));
+// const FacebookInvitableFriends = React.lazy(() => import(/* webpackChunkName: 'FacebookInvitableFriends' */ './js/pages/FacebookInvitableFriends'));
+// const FacebookLandingProcess = React.lazy(() => import(/* webpackChunkName: 'FacebookLandingProcess' */ './js/pages/Process/FacebookLandingProcess'));
+// const FacebookRedirectToWeVote = React.lazy(() => import(/* webpackChunkName: 'FacebookRedirectToWeVote' */ './js/pages/More/FacebookRedirectToWeVote'));
 const Footer = React.lazy(() => import(/* webpackChunkName: 'Footer' */ './js/components/Navigation/Footer'));
 const FindFriendsRoot = React.lazy(() => import(/* webpackChunkName: 'FindFriendsRoot' */ './js/pages/Friends/FindFriendsRoot'));
 const FriendIntroLanding = React.lazy(() => import(/* webpackChunkName: 'FriendIntroLanding' */ './js/pages/FriendIntro/FriendIntroLanding'));
@@ -96,6 +96,7 @@ const IntroNetwork = React.lazy(() => import(/* webpackChunkName: 'IntroNetwork'
 const Location = React.lazy(() => import(/* webpackChunkName: 'Location' */ './js/pages/Settings/Location'));
 const ManageMyCandidatesLanding = React.lazy(() => import(/* webpackChunkName: 'ManageMyCandidatesLanding' */ './js/pages/ManageMyCandidates/ManageMyCandidatesLanding'));
 const Measure = React.lazy(() => import(/* webpackChunkName: 'Measure' */ './js/pages/Ballot/Measure'));
+const MyElectedOfficials = React.lazy(() => import(/* webpackChunkName: 'MyElectedOfficials' */ './js/pages/ElectedOfficials/MyElectedOfficials'));
 const News = React.lazy(() => import(/* webpackChunkName: 'News' */ './js/pages/Activity/News'));
 const NoCandidatesClaimed = React.lazy(() => import(/* webpackChunkName: 'NoClaimedCandidates' */ './js/pages/ManageMyCandidates/NoCandidatesClaimed'));
 const Office = React.lazy(() => import(/* webpackChunkName: 'Office' */ './js/pages/Ballot/Office'));
@@ -247,6 +248,11 @@ class App extends Component {
       this.acceptURLVariables();
       this.bypass2FA();
     }
+  }
+
+  static getDerivedStateFromError (error) {
+    console.error(`${__filename} error derived state: ${error}`);
+    return { hasError: true };
   }
 
   componentDidCatch (error, info) {
@@ -556,7 +562,7 @@ class App extends Component {
                   <Route path="/donate" component={(isNotWeVoteMarketingSite) ? ReadyRedirect : Donate} />
                   <Route path="/donatefaq" component={(isNotWeVoteMarketingSite) ? ReadyRedirect : DonateFaq} />
                   <Route path="/election-data" component={ElectionData} />
-                  <Route path="/facebook_invitable_friends" component={FacebookInvitableFriends} />
+                  {/*<Route path="/facebook_invitable_friends" component={FacebookInvitableFriends} />*/}
                   <Route path="/findfriends/:set_up_page" exact component={FindFriendsRoot} />
                   <Route path="/findfriends" exact><FindFriendsRoot /></Route>
                   <Route path="/friends" exact component={Friends} />
@@ -607,8 +613,8 @@ class App extends Component {
                   <Route path="/election-finder" exact component={ElectionFinderHome} />
                   <Route path="/more/elections" component={Elections} />
                   <Route path="/more/extensionsignin" component={ExtensionSignIn} />
-                  <Route path="/more/facebooklandingprocess" component={FacebookLandingProcess} />
-                  <Route path="/more/facebookredirecttowevote" component={FacebookRedirectToWeVote} />
+                  {/*<Route path="/more/facebooklandingprocess" component={FacebookLandingProcess} />*/}
+                  {/*<Route path="/more/facebookredirecttowevote" component={FacebookRedirectToWeVote} />*/}
                   <Route path="/more/faq" component={FAQ} />
                   <Route path="/more/howwevotehelps" component={HowWeVoteHelps} />
                   <Route path="/more/jump" component={SignInJumpProcess} />
@@ -629,9 +635,11 @@ class App extends Component {
                   <Route path="/more/search_page" exact component={SearchPage} />
                   <Route path="/more/terms" component={TermsOfService} />
                   <Route path="/more/verify" component={VerifyRegistration} />
+                  <Route path="/my-elected-officials" component={MyElectedOfficials} />
                   <Route path="/news" exact component={News} />
                   <Route path="/news/a/" exact component={News} />
                   <Route path="/news/a/:activity_tidbit_we_vote_id" exact component={News} />
+                  <Route path="/no-candidates-claimed" component={NoCandidatesClaimed} />
                   <Route path="/office/:office_we_vote_id/b/:back_to_variable" exact component={Office} />
                   <Route path="/office/:office_we_vote_id/b/:back_to_variable/" exact component={Office} />
                   <Route path="/office/:office_we_vote_id/b/:back_to_variable/modal/:modal_to_show" component={Office} />
@@ -759,7 +767,6 @@ class App extends Component {
                   <Route path="/wevoteintro/network" component={IntroNetwork} />
                   <Route path="/wevoteintro/newfriend/:invitationSecretKey" component={FriendIntroLanding} />
                   <Route path="/yourpage" component={YourPage} />
-                  <Route path="/no-candidates-claimed" component={NoCandidatesClaimed} />
                   <Route path="/:twitter_handle/ballot/election/:google_civic_election_id" component={TwitterHandleLanding} />
                   <Route path="/:twitter_handle/ballot/election/:google_civic_election_id/:view_mode" component={TwitterHandleLanding} />
                   <Route path="/:twitter_handle/ballot/empty" component={TwitterHandleLanding} />

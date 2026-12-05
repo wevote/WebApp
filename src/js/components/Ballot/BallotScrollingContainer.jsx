@@ -1,4 +1,4 @@
-import { ArrowForwardIos, ArrowBackIos } from '@mui/icons-material';
+import { ArrowForwardIos, ArrowBackIos, ExpandLess, ExpandMore } from '@mui/icons-material';
 import PropTypes from 'prop-types';
 import React, { Component, Suspense } from 'react';
 import styled from 'styled-components';
@@ -25,7 +25,7 @@ import {
 import BallotMatchIndicator from '../BallotItem/BallotMatchIndicator';
 import PositionRowListCompressed from './PositionRowListCompressed';
 import BallotMatchIndicator2024 from '../BallotItem/BallotMatchIndicator2024';
-import lookupPageNameAndPageTypeDict, { getPageDetails } from '../../utils/lookupPageNameAndPageTypeDict';
+import lookupPageNameAndPageTypeDict, { drawerNames, getPageDetails } from '../../utils/lookupPageNameAndPageTypeDict';
 import webAppConfig from '../../config';
 import BallotStore from '../../stores/BallotStore';
 
@@ -55,6 +55,7 @@ class BallotScrollingContainer extends Component {
 
   constructor (props) {
     super(props);
+    this.candidateDetailsId = `candidateDetails-${Math.random().toString(36).slice(2, 11)}`;
     this.scrollElement = React.createRef();
     this.resizeObserver = null;
     this.state = {
@@ -63,6 +64,7 @@ class BallotScrollingContainer extends Component {
       hasEndorsements: false,
       hasIssues: BallotScrollingContainer.computeHasIssues(props.oneCandidate.we_vote_id),
       isChosen: SupportStore.getVoterSupportsByBallotItemWeVoteId(props.oneCandidate.we_vote_id),
+      isExpanded: true,
     };
 
     this.onClickShowOrganizationModalWithBallotItemInfo = this.onClickShowOrganizationModalWithBallotItemInfo.bind(this);
@@ -135,6 +137,7 @@ class BallotScrollingContainer extends Component {
         pageName: 'CandidateModal',
         pageType: currentPageDetails.pageType,
         pathname: currentPathname,
+        destinationPageDrawerName: drawerNames.organizationModal,
       },
       userDetails: VoterStore.getAnalyticsUserDetails(),
     };
@@ -193,13 +196,22 @@ class BallotScrollingContainer extends Component {
     this.setState({ hasEndorsements: value });
   };
 
+  toggleCandidateDetails = () => {
+    this.setState(({ isExpanded }) => ({ isExpanded: !isExpanded }), () => {
+      if (this.scrollElement.current) {
+        this.scrollElement.current.scrollLeft = 0;
+      }
+      this.checkArrowVisibility();
+    });
+  };
+
   render () {
     const {
       candidateCount, externalUniqueId, isFirstBallotItem,
       limitNumberOfCandidatesShownToThisNumber, oneCandidate, useHelpDefeatOrHelpWin,
     } = this.props;
     const {
-      hasEndorsements, hideLeftArrow, hideRightArrow, isChosen,
+      hasEndorsements, hideLeftArrow, hideRightArrow, isChosen, isExpanded,
     } = this.state;
     const candidatePartyText = oneCandidate.party && oneCandidate.party.length ? `${oneCandidate.party}` : '';
     const avatarCompressed = 'card-main__avatar-compressed';
@@ -224,24 +236,35 @@ class BallotScrollingContainer extends Component {
 
     return (
       <CandidateCardWrapper $isChosen={isChosen}>
+        <CandidateDetailsToggle
+          type="button"
+          aria-controls={this.candidateDetailsId}
+          aria-expanded={isExpanded}
+          onClick={this.toggleCandidateDetails}
+        >
+          {isExpanded ? <ExpandLess fontSize="small" /> : <ExpandMore fontSize="small" />}
+          {isExpanded ? 'Show less' : 'Show more'}
+        </CandidateDetailsToggle>
         <BallotScrollingInnerWrapper>
+          {isExpanded && (
           <LeftArrowOuterWrapper className="u-show-desktop-tablet">
             <LeftArrowInnerWrapper id="candidateLeftArrowDesktop" onClick={() => { handleHorizontalScroll(this.scrollElement.current, -640, this.checkArrowVisibility, 24); }}>
               {hideLeftArrow ? null : <ArrowBackIos classes={{ fontSize: 'medium' }} />}
             </LeftArrowInnerWrapper>
           </LeftArrowOuterWrapper>
+          )}
           <BallotHorizontallyScrollingContainer
             ref={this.scrollElement}
             id={`ballotItemScrollingArea-${oneCandidate.we_vote_id}`}
             isChosen={false}
             onScroll={this.checkArrowVisibility}
-            showLeftGradient={!hideLeftArrow}
-            showRightGradient={!hideRightArrow}
-            hasEndorsements={hasEndorsements}
+            showLeftGradient={isExpanded && !hideLeftArrow}
+            showRightGradient={isExpanded && !hideRightArrow}
+            hasEndorsements={isExpanded && hasEndorsements}
             onClick={(e) => this.handleContainerClick(e, oneCandidate.we_vote_id, `ballotItemScrollingArea-${oneCandidate.we_vote_id}`)}
             style={{ display: 'flex', flexDirection: 'column', whiteSpace: 'normal', borderBottom: 'none', backgroundColor: 'transparent', boxShadow: 'none' }}
           >
-            {/* Top row: Candidate identity - inside scrollable area */}
+            {/* Candidate identity stays visible when collapsed. */}
             <CandidateTopSection
               data-modal-trigger
               className="u-cursor--pointer"
@@ -297,8 +320,7 @@ class BallotScrollingContainer extends Component {
             </CandidateTopSection>
 
             {/* Columns row: issues | support | oppose | opinions */}
-            <ColumnsRow>
-
+            <ColumnsRow id={this.candidateDetailsId} $isExpanded={isExpanded}>
               {/* Left column: Issues */}
               <IssuesColumn $hasIssues={this.state.hasIssues}>
                 {!hideCandidateDetails && (
@@ -354,11 +376,13 @@ class BallotScrollingContainer extends Component {
             <HrSeparator />
           </div>
           )}
+          {isExpanded && (
           <RightArrowOuterWrapper className="u-show-desktop-tablet">
             <RightArrowInnerWrapper id="candidateRightArrowDesktop" onClick={() => { handleHorizontalScroll(this.scrollElement.current, 640, this.checkArrowVisibility, 24); }}>
               {hideRightArrow ? null : <ArrowForwardIos classes={{ fontSize: 'medium' }} />}
             </RightArrowInnerWrapper>
           </RightArrowOuterWrapper>
+          )}
         </BallotScrollingInnerWrapper>
         {/* ItemActionBar below the scrolling area, full width */}
         {!hideItemActionBar && (
@@ -401,6 +425,7 @@ const CandidateCardWrapper = styled('div').withConfig({
   display: flex;
   flex-direction: column;
   background-color: ${$isChosen ? DesignTokenColors.confirmation50 : ''};
+  border-left: ${$isChosen ? `5px solid ${DesignTokenColors.confirmation900}` : ''};
   box-shadow: ${$isChosen ? '0 2px 4px rgba(0, 0, 0, 0.12)' : 'none'};
   transition: box-shadow 0.2s ease, background-color 0.3s ease;
   border-bottom: 1px solid #ddd;
@@ -422,6 +447,27 @@ const CandidateNameRow = styled('div')`
   padding: 6px 8px 4px;
 `;
 
+const CandidateDetailsToggle = styled('button')`
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 4px;
+  margin: 4px 8px 0;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: ${DesignTokenColors.neutral600};
+  font-size: 12px;
+  line-height: 20px;
+  &:hover {
+    text-decoration: underline;
+  }
+  &:focus-visible {
+    outline: 2px solid ${DesignTokenColors.primary600};
+    outline-offset: 2px;
+  }
+`;
+
 const CandidateNameWithHeart = styled('div')`
   display: flex;
   align-items: center;
@@ -438,7 +484,7 @@ const CandidateTopSection = styled('div')`
 `;
 
 const ColumnsRow = styled('div')`
-  display: flex;
+  display: ${({ $isExpanded }) => ($isExpanded ? 'flex' : 'none')};
   flex-direction: row;
   gap: 16px;
   align-items: stretch;
