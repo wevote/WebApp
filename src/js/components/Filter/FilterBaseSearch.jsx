@@ -400,7 +400,7 @@ const styles = (theme) => ({
   },
 });
 
-const Closer = styled('div', {
+const Closer = styled('div').withConfig({
   shouldForwardProp: (prop) => !['isSearching', 'showCloser'].includes(prop),
 })(({ isSearching, showCloser }) => (`
   display: ${isSearching ? 'inherit' : 'none'};
@@ -412,7 +412,7 @@ const Closer = styled('div', {
   transition: all 150ms ease-in;
 `));
 
-const Separator = styled('div', {
+const Separator = styled('div').withConfig({
   shouldForwardProp: (prop) => !['isSearching', 'alwaysOpen'].includes(prop),
 })(({ isSearching, alwaysOpen }) => (`
   display: ${isSearching || alwaysOpen ? 'inherit' : 'none'},
@@ -421,7 +421,14 @@ const Separator = styled('div', {
   // background: rgba(0, 0, 0, .3);
 `));
 
-const SearchWrapper = styled('div', {
+const BigAndroidClickableTarget = styled.div`
+  padding: ${() => (isAndroid() ? '10px' : '')};
+  position: ${() => (isAndroid() ? 'relative' : '')};
+  top: ${() => (isAndroid() ? '-10px' : '')};
+`;
+/* For diagnosis: background-color: ${() => (isAndroid() ? 'lightgoldenrodyellow' : '')}; */
+
+const SearchWrapper = styled('div').withConfig({
   shouldForwardProp: (prop) => !['isSearching', 'brandBlue', 'searchTextLarge'].includes(prop),
 })(({ isSearching, brandBlue, searchTextLarge, theme }) => (`
   display: flex;

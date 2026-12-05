@@ -44,7 +44,7 @@ class ModalDisplayTemplateA extends Component {
         classes={{ paper: dialogPaperCombined }}
         disableEnforceFocus={disableEnforceFocus}
         onClose={() => this.props.toggleModal()}
-        open={show}
+        open={Boolean(show)}
         style={{ paddingTop: `${isCordova() ? '75px' : 'undefined'}` }}
       >
         <DialogTitle
