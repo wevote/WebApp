@@ -67,7 +67,7 @@
     "@storybook/addon-docs": "10.2.8",
     "@storybook/addon-links": "10.2.8",
     "@storybook/addon-webpack5-compiler-swc": "^4.0.2",
-    "@storybook/react-webpack5": "10.2.8",
+    "@storybook/react-webpack5": "11.0.2",
     "@wdio/browserstack-service": "^9.35.1",
     "@wdio/cli": "^9.31.2",
     "@wdio/config": "^9.31.2",
