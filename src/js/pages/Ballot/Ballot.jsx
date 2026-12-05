@@ -1594,21 +1594,6 @@ const styles = (theme) => ({
   },
 });
 
-/* eslint-disable arrow-body-style, no-nested-ternary */
-const BallotBottomWrapper = styled('div').withConfig({
-  shouldForwardProp: (prop) => !['scrolledDown'].includes(prop),
-})(({ scrolledDown, theme }) => {
-  return (`
-    ${isCordova() && isMobileScreenSize() ? 'margin-top: 0 !important;' : 'margin-top: 12px'}
-    transition: all 150ms ease-in;
-    width: 100%;
-    ${theme.breakpoints.down('sm') && isWebApp()} {
-      ${isWebApp() ? (scrolledDown ? 'margin-top: 10px;' : 'margin-top: 20px;') : ''}
-    }
-    ${(isCordova() && pageEnumeration() === CordovaPageConstants.ballotSmHdrWild) ? 'padding-top: 20px' : ''}
-  `);
-});
-// Removed Jul 29, 2026  ${scrolledDown || showBallotDecisionsTabs() ? 'margin-top: 12px;' : 'margin-top: 38px;'}
 const AdminLinkDisplay = styled('span')`
 `;
 
@@ -1637,28 +1622,6 @@ const BallotLoadingWrapper = styled('div')`
   margin-bottom: ${() => (isIPhone6p1in() ? '800px' : '625px')};
 `;
 
-const BallotFilterTabs = styled('div').withConfig({
-  shouldForwardProp: (prop) => !['showFilterTabs'].includes(prop),
-})`
-  display: flex;
-  overflow-y: hidden;
-  overflow-x: auto;
-  justify-content: flex-start;
-  margin-top: 8px;
-  /* Make the scrollbar not be visible */
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
-  ::-webkit-scrollbar {  /* Chrome, Safari and Opera */
-    display: none;
-  }
-`;
-
-// If we want to turn off filter tabs navigation bar:  {({ showFilterTabs }) => !showFilterTabs && 'height: 0;'}
-const BallotFilterRow = styled('div')`
-  // TODO: 10/4/21 Steve, this is temporary and needs to be more responsive
-  // margin-left: {() => (isWebApp() && !isMobileScreenSize() ? 'calc((100vw - 975px)/2)' : '')};
-`;
-
 export const BallotWrapperBody = styled('div')`
 `;
 
@@ -1678,9 +1641,6 @@ const BallotWrapper = styled('div').withConfig({
   padding-top: ${padTop};
   padding-bottom: ${padBottom};
 `));
-
-export const BallotWrapperBody = styled('div')`
-`;
 
 const ShowMoreItemsWrapper = styled('div')`
   margin-bottom: 16px;

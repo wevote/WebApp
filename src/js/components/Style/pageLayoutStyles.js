@@ -55,7 +55,9 @@ export const BallotFilterContainer = styled('div')`
 //   // margin-left: {() => (isWebApp() && !isMobileScreenSize() ? 'calc((100vw - 975px)/2)' : '')};
 // `;
 
-export const BallotFilterTabs = styled('div')`
+export const BallotFilterTabs = styled('div').withConfig({
+  shouldForwardProp: (prop) => !['showFilterTabs'].includes(prop),
+})`
   display: flex;
   overflow-y: hidden;
   overflow-x: auto;
@@ -70,7 +72,7 @@ export const BallotFilterTabs = styled('div')`
 `;
 
 /* eslint-disable arrow-body-style, no-nested-ternary */
-export const BallotHeaderBottomWrapper = styled('div', {
+export const BallotHeaderBottomWrapper = styled('div').withConfig({
   shouldForwardProp: (prop) => !['scrolledDown'].includes(prop),
 })(({ scrolledDown, theme }) => {
   return (`
