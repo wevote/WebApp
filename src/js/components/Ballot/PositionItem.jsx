@@ -272,7 +272,7 @@ class PositionItem extends Component {
                   <>
                     <Button
                       variant="outlined"
-                      classes={{ root: classes.buttonRoot, outlinedPrimary: classes.buttonOutlinedPrimary }}
+                      classes={{ root: classes.buttonRoot, outlined: classes.buttonOutlinedPrimary }}
                       color="primary"
                       disabled
                     >
@@ -592,7 +592,7 @@ class PositionItem extends Component {
                       <>
                         <Button
                           variant="outlined"
-                          classes={{ root: classes.buttonRoot, outlinedPrimary: classes.buttonOutlinedPrimary }}
+                          classes={{ root: classes.buttonRoot, outlined: classes.buttonOutlinedPrimary }}
                           color="primary"
                           disabled
                         >

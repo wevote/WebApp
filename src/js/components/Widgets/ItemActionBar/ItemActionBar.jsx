@@ -408,7 +408,7 @@ class ItemActionBar extends PureComponent {
       <Button
         classes={{
           root: buttonRootClass,
-          outlinedPrimary: classes.buttonOutlinedPrimary,
+          outlined: classes.buttonOutlinedPrimary,
         }}
         color="primary"
         id={`itemActionBarHelpThemWinButton-${externalUniqueId}-${localUniqueId}`}
@@ -431,7 +431,7 @@ class ItemActionBar extends PureComponent {
       <Button
         classes={{
           root: buttonRootClass,
-          outlinedPrimary: classes.buttonOutlinedPrimary,
+          outlined: classes.buttonOutlinedPrimary,
         }}
         className={`${opposeHideInMobile ? 'd-none d-sm-block ' : ''}`}
         color="primary"
@@ -458,7 +458,7 @@ class ItemActionBar extends PureComponent {
     const itemActionBarOpposeButtonId = this.isOpposeCalculated() ? `itemActionBarStopOpposeButton-${externalUniqueId}-${localUniqueId}` : `itemActionBarOpposeButton-${externalUniqueId}-${localUniqueId}`;
     return (
       <Button
-        classes={{ root: buttonRootClass, outlinedPrimary: classes.buttonOutlinedPrimary }}
+        classes={{ root: buttonRootClass, outlined: classes.buttonOutlinedPrimary }}
         className={`${opposeHideInMobile ? 'd-none d-sm-block ' : ''}`}
         color={this.isOpposeCalculated() ? 'opposed' : 'primary'}
         id={itemActionBarOpposeButtonId}
@@ -485,7 +485,7 @@ class ItemActionBar extends PureComponent {
     return (
       <Button
         className={`${opposeHideInMobile ? 'd-none d-sm-block ' : ''}`}
-        classes={{ root: classes.buttonNoTextRoot, outlinedPrimary: classes.buttonOutlinedPrimary }}
+        classes={{ root: classes.buttonNoTextRoot, outlined: classes.buttonOutlinedPrimary }}
         color={this.isOpposeCalculated() ? 'secondary' : 'primary'}
         id={`itemActionBarOpposeButtonNoText-${externalUniqueId}-${localUniqueId}`}
         onClick={() => this.opposeItem()}
@@ -507,7 +507,7 @@ class ItemActionBar extends PureComponent {
     }
     return (
       <Button
-        classes={{ root: buttonRootClass, outlinedPrimary: classes.buttonOutlinedPrimary }}
+        classes={{ root: buttonRootClass, outlined: classes.buttonOutlinedPrimary }}
         color={this.isSupportCalculated() ? 'chosen' : 'primary'}
         id={itemActionBarSupportButtonId}
         onClick={() => this.supportItem(itemActionBarSupportButtonId)}
@@ -533,7 +533,7 @@ class ItemActionBar extends PureComponent {
     const { classes, externalUniqueId } = this.props;
     return (
       <Button
-        classes={{ root: classes.buttonNoTextRoot, outlinedPrimary: classes.buttonOutlinedPrimary }}
+        classes={{ root: classes.buttonNoTextRoot, outlined: classes.buttonOutlinedPrimary }}
         color={this.isSupportCalculated() ? 'secondary' : 'primary'}
         id={`itemActionBarSupportButtonNoText-${externalUniqueId}-${localUniqueId}`}
         onClick={() => this.supportItem()}
@@ -548,7 +548,7 @@ class ItemActionBar extends PureComponent {
     const { classes, externalUniqueId, shareButtonHide } = this.props;
     return (
       <Button
-        classes={{ root: classes.buttonMeasureRoot, outlinedPrimary: classes.buttonOutlinedPrimary }}
+        classes={{ root: classes.buttonMeasureRoot, outlined: classes.buttonOutlinedPrimary }}
         color={this.isSupportCalculated() ? 'chosen' : 'primary'}
         id={`itemActionBarYesButton-${externalUniqueId}-${localUniqueId}`}
         onClick={() => this.supportItem()}
@@ -569,7 +569,7 @@ class ItemActionBar extends PureComponent {
     const { classes, externalUniqueId } = this.props;
     return (
       <Button
-        classes={{ root: classes.buttonNoTextRoot, outlinedPrimary: classes.buttonOutlinedPrimary }}
+        classes={{ root: classes.buttonNoTextRoot, outlined: classes.buttonOutlinedPrimary }}
         color={this.isSupportCalculated() ? 'secondary' : 'primary'}
         id={`itemActionBarYesButtonNoText-${externalUniqueId}-${localUniqueId}`}
         onClick={() => this.supportItem()}
@@ -588,7 +588,7 @@ class ItemActionBar extends PureComponent {
         variant={this.isOpposeCalculated() ? 'contained' : 'outlined'}
         color={this.isOpposeCalculated() ? 'opposed' : 'primary'}
         onClick={() => this.opposeItem()}
-        classes={{ root: classes.buttonMeasureRoot, outlinedPrimary: classes.buttonOutlinedPrimary }}
+        classes={{ root: classes.buttonMeasureRoot, outlined: classes.buttonOutlinedPrimary }}
       >
         <NotInterested classes={this.isOpposeCalculated() ? { root: classes.buttonIconNotInterestedSelected } : { root: classes.buttonIconNotInterested }} />
         {this.isOpposeCalculated() ? (
@@ -608,7 +608,7 @@ class ItemActionBar extends PureComponent {
         variant={this.isOpposeCalculated() ? 'contained' : 'outlined'}
         color={this.isOpposeCalculated() ? 'secondary' : 'primary'}
         onClick={() => this.opposeItem()}
-        classes={{ root: classes.buttonNoTextRoot, outlinedPrimary: classes.buttonOutlinedPrimary }}
+        classes={{ root: classes.buttonNoTextRoot, outlined: classes.buttonOutlinedPrimary }}
       >
         <ThumbDown classes={{ root: classes.buttonIcon }} />
       </Button>
@@ -623,7 +623,7 @@ class ItemActionBar extends PureComponent {
         variant="contained"
         className={`${commentButtonHideInMobile ? 'd-none d-sm-block ' : null} btn-default`}
         onClick={this.togglePositionStatementFunction}
-        classes={{ root: classes.buttonRoot, outlinedPrimary: classes.buttonOutlinedPrimary }}
+        classes={{ root: classes.buttonRoot, outlined: classes.buttonOutlinedPrimary }}
       >
         <Comment classes={{ root: classes.buttonIcon }} />
         <ChooseButtonLabel isAtState={!shareButtonHide}>Comment</ChooseButtonLabel>
@@ -640,7 +640,7 @@ class ItemActionBar extends PureComponent {
           variant="contained"
           className={`${commentButtonHideInMobile ? 'd-none d-sm-block ' : null} btn-default`}
           onClick={this.togglePositionStatementFunction}
-          classes={{ root: classes.buttonNoTextRoot, outlinedPrimary: classes.buttonOutlinedPrimary }}
+          classes={{ root: classes.buttonNoTextRoot, outlined: classes.buttonOutlinedPrimary }}
         >
           <Comment classes={{ root: classes.buttonIcon }} />
         </Button>

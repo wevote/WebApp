@@ -141,13 +141,9 @@ export const StyledButton = styled(Button).withConfig({
   font-size: 16px !important;
   width: 100% !important;
   color: ${completed ? 'rgb(31,192,111)' : 'inherit'} !important;
-  .MuiButton-label {
-    width: 100% !important;
-    padding: 0 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: ${withoutsteps ? 'flex-start' : 'space-between'} !important;
-  }
+  display: flex !important;
+  align-items: center !important;
+  justify-content: ${withoutsteps ? 'flex-start' : 'space-between'} !important;
   ${darkButton ? ':hover { background: #000 !important; }' : ':hover { background: #f7f7f7 !important; }'}
 
   ${theme.breakpoints.down('sm')} {

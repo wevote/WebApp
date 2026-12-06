@@ -137,7 +137,7 @@ class WelcomeForOrganizations extends Component {
                 variant="contained"
                 color="primary"
                 size="large"
-                classes={{ root: classes.buttonMaxWidth, containedPrimary: classes.buttonContained }}
+                classes={{ root: classes.buttonMaxWidth, contained: classes.buttonContained }}
                 id="welcomeForOrganizationsHowItWorksForOrganizations"
                 onClick={() => historyPush('/how/for-organizations')}
               >
@@ -172,7 +172,7 @@ class WelcomeForOrganizations extends Component {
                   variant="contained"
                   color="primary"
                   size="large"
-                  classes={{ root: classes.buttonMaxWidth, containedPrimary: classes.buttonContained }}
+                  classes={{ root: classes.buttonMaxWidth, contained: classes.buttonContained }}
                   id="welcomeForOrganizationsGetStarted"
                   onClick={() => this.getStartedForOrganizations()}
                 >
@@ -212,7 +212,7 @@ class WelcomeForOrganizations extends Component {
                   variant="contained"
                   color="primary"
                   size="large"
-                  classes={{ root: classes.buttonMaxWidth, containedPrimary: classes.buttonContained }}
+                  classes={{ root: classes.buttonMaxWidth, contained: classes.buttonContained }}
                   id="welcomeForOrganizationsHowItWorksForVoters"
                   onClick={() => historyPush('/how/for-voters')}
                 >
@@ -253,7 +253,7 @@ class WelcomeForOrganizations extends Component {
                 color="primary"
                 size="large"
                 className={classes.goldButton}
-                classes={{ root: classes.buttonMaxWidth, containedPrimary: classes.buttonContained }}
+                classes={{ root: classes.buttonMaxWidth, contained: classes.buttonContained }}
                 id="welcomeForOrganizationsPricing"
                 onClick={() => historyPush('/more/pricing/organizations')}
               >

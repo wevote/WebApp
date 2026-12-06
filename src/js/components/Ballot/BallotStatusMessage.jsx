@@ -261,8 +261,8 @@ class BallotStatusMessage extends Component {
           open={this.state.open && messageStringLength > 0}
           autoHideDuration={5000}
           onClose={this.handleMessageClose}
-          ContentProps={{
-            'aria-describedby': 'message-id',
+          slotProps={{
+            content: { 'aria-describedby': 'message-id' },
           }}
           message={<span id="message-id">{messageString}</span>}
           style={isCordova() ?  { bottom: '112px' } : {}}

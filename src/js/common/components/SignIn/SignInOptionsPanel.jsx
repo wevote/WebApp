@@ -340,7 +340,7 @@ export default class SignInOptionsPanel extends Component {
   hideDialogForCordovaLocal () {
     if (!this.state.hideDialogForCordova) {
       this.setState({ hideDialogForCordova: true });
-      $('.MuiDialog-paperScrollPaper').css('display', 'none');  // Manually hide the underlying dialog title
+      $('.MuiDialog-paper').css('display', 'none');  // Manually hide the underlying dialog title
     }
   }
 

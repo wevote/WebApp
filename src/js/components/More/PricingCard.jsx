@@ -130,7 +130,7 @@ class PricingCard extends Component {
                 className={isPremiumFeaturePlan ? (
                   classes.goldButton
                 ) : null}
-                classes={{ containedPrimary: classes.buttonContained }}
+                classes={{ contained: classes.buttonContained }}
                 id={buttonOnClickId}
                 disabled
               >
@@ -144,7 +144,7 @@ class PricingCard extends Component {
                 className={isPremiumFeaturePlan ? (
                   classes.goldButton
                 ) : null}
-                classes={{ containedPrimary: classes.buttonContained }}
+                classes={{ contained: classes.buttonContained }}
                 id={buttonOnClickId}
                 onClick={() => this.buttonOnClickFunction()}
               >

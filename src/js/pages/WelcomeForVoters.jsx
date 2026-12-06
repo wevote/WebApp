@@ -148,7 +148,7 @@ class WelcomeForVoters extends PureComponent {
             <Button
               variant="contained"
               color="primary"
-              classes={{ containedPrimary: classes.viewBallotButton }}
+              classes={{ contained: classes.viewBallotButton }}
               id="welcomeForVotersViewBallot"
               onClick={() => historyPush('/ballot')}
             >
@@ -203,7 +203,7 @@ class WelcomeForVoters extends PureComponent {
                 <Button
                   variant="contained"
                   color="primary"
-                  classes={{ root: classes.buttonMaxWidth, containedPrimary: classes.buttonContained }}
+                  classes={{ root: classes.buttonMaxWidth, contained: classes.buttonContained }}
                   id="welcomeForVotersHowItWorksForVoters"
                   onClick={() => historyPush('/how/for-voters')}
                 >
@@ -277,7 +277,7 @@ class WelcomeForVoters extends PureComponent {
               <Button
                 variant="contained"
                 color="primary"
-                classes={{ root: classes.buttonMaxWidth, containedPrimary: classes.buttonContained }}
+                classes={{ root: classes.buttonMaxWidth, contained: classes.buttonContained }}
                 onClick={this.voterEmailAddressSignUpSave}
               >
                 {submitEnabled ? (

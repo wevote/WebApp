@@ -1,4 +1,4 @@
-import { ListItem } from '@mui/material';
+import { ListItemButton } from '@mui/material';
 import withStyles from '@mui/styles/withStyles';
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
@@ -47,8 +47,7 @@ class BallotSideBarLink extends Component {
           </Link>
         ) : (
           <Link id={this.props.id} to={this.props.url} className="BallotItem__summary__item__display-name">
-            <ListItem
-              button
+            <ListItemButton
               onClick={() => {
                 this.props.onClick.bind(this);
                 if (this.props.ballotItemLinkHasBeenClicked && this.props.url) {
@@ -68,7 +67,7 @@ class BallotSideBarLink extends Component {
                   </span>
                 ) : null }
               </div>
-            </ListItem>
+            </ListItemButton>
           </Link>
         )}
       </span>
