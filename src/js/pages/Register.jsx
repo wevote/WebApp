@@ -554,11 +554,9 @@ const CustomButton = styled(Button)`
   padding: 24px 12px !important;
   margin: 12px 0 !important;
   background: white !important;
-  span.MuiButton-label {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-  }
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
   img {
     margin-right: 10%;
   }

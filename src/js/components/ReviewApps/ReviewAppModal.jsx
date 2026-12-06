@@ -67,7 +67,7 @@ export default function ReviewAppModal (props) {
         <Dialog
           open={Boolean(open)}
           onClose={handleClose}
-          sx={{ '& .MuiDialog-paperScrollPaper': { margin: '2px' /* , maxWidth: '300px', maxHeight: '400px' */ } }}
+          sx={{ '& .MuiDialog-paper': { margin: '2px' /* , maxWidth: '300px', maxHeight: '400px' */ } }}
         >
           <DialogTitle sx={{ '& .MuiDialogTitle-root': { padding: '16px 10px' } }}>
             Send feedback to WeVote
@@ -99,7 +99,7 @@ export default function ReviewAppModal (props) {
                     checked={initialEmail && initialEmail.length > 0}
                     color="primary"
                     id="statusOfferApprovedToBeSaved"
-                    inputRef={checkBoxInputRef}
+                    slotProps={{ input: { ref: checkBoxInputRef } }}
                     name="statusOfferApproved"
                   />
                 )}

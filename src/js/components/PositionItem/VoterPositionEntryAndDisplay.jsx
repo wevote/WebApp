@@ -564,7 +564,7 @@ function VoterPositionEntryAndDisplay ({ ballotItemWeVoteId, classes, compactMod
               <LiteVideoEmbedList text={draftStatementText} />
               <OpinionTextFieldDiv>
                 <InputBase
-                  classes={{ root: classes.inputStyles, inputMultiline: classes.inputMultiline }}
+                  classes={{ root: classes.inputStyles, input: classes.inputMultiline }}
                   id={`activityPostModalStatementText-${effectiveWeVoteId}-${externalUniqueId}`}
                   inputRef={activityPostInputRef}
                   multiline
@@ -905,7 +905,7 @@ const EditOpinionModalOverrides = createGlobalStyle`
     margin-top: 8px !important;
   }
   /* Center the edit opinion modal vertically — override JSS-injected dialogPaper styles */
-  .MuiDialog-paper.MuiDialog-paper.MuiDialog-paperScrollPaper[role="dialog"]:has([id^="closeModalDisplayTemplateBeditP"]) {
+  .MuiDialog-paper.MuiDialog-paper.MuiDialog-paper[role="dialog"]:has([id^="closeModalDisplayTemplateBeditP"]) {
     margin: 32px auto !important;
     top: 0 !important;
     transform: none !important;

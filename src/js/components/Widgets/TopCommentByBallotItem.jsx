@@ -233,7 +233,7 @@ class TopCommentByBallotItem extends Component {
                 id={`topCommentButtonByBallotItem-${externalUniqueId}-${localUniqueId}`}
                 variant="outlined"
                 color="primary"
-                classes={{ root: classes.buttonRoot, outlinedPrimary: classes.buttonOutlinedPrimary }}
+                classes={{ root: classes.buttonRoot, outlined: classes.buttonOutlinedPrimary }}
               >
                 {learnMoreText}
               </Button>

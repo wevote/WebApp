@@ -248,7 +248,7 @@ class PositionStatementModal extends Component {
               src={voterPhotoUrlMedium || avatarGeneric()}
             />
             <InputBase
-              classes={{ root: classes.inputStyles, inputMultiline: classes.inputMultiline }}
+              classes={{ root: classes.inputStyles, input: classes.inputMultiline }}
               defaultValue={voterTextStatement}
               id={`itemPositionStatementActionBarTextArea-${ballotItemWeVoteId}-${externalUniqueId}`}
               inputRef={(input) => { this.positionInput = input; }}

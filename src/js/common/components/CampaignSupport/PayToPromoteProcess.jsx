@@ -357,19 +357,21 @@ class PayToPromoteProcess extends Component {
                     variant="outlined"
                     value={chipInPaymentOtherValue}
                     onChange={this.onOtherAmountFieldChange}
-                    InputLabelProps={{
-                      classes: {
-                        root: classes.textFieldInputRoot,
-                        focused: classes.textFieldInputRoot,
+                    slotProps={{
+                      inputLabel: {
+                        classes: {
+                          root: classes.textFieldInputRoot,
+                          focused: classes.textFieldInputRoot,
+                        },
+                        shrink: true,
                       },
-                      shrink: true,
-                    }}
-                    InputProps={{
-                      classes: {
-                        root: classes.textFieldInputRoot,
-                        focused: classes.textFieldInputRoot,
+                      input: {
+                        classes: {
+                          root: classes.textFieldInputRoot,
+                          focused: classes.textFieldInputRoot,
+                        },
+                        startAdornment: <InputAdornment position="start">$</InputAdornment>,
                       },
-                      startAdornment: <InputAdornment position="start">$</InputAdornment>,
                     }}
                     style={{ marginTop: 6, textAlign: 'center', width: '100%' }}
                   />

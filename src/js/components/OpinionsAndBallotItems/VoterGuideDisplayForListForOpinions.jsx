@@ -157,7 +157,7 @@ class voterGuideDisplayForListForOpinions extends Component {
                 <>
                   <Button
                     variant="outlined"
-                    classes={{ root: classes.buttonRoot, outlinedPrimary: classes.buttonOutlinedPrimary }}
+                    classes={{ root: classes.buttonRoot, outlined: classes.buttonOutlinedPrimary }}
                     color="primary"
                     disabled
                   >
@@ -299,7 +299,7 @@ class voterGuideDisplayForListForOpinions extends Component {
                     <>
                       <Button
                         variant="outlined"
-                        classes={{ root: classes.buttonRoot, outlinedPrimary: classes.buttonOutlinedPrimary }}
+                        classes={{ root: classes.buttonRoot, outlined: classes.buttonOutlinedPrimary }}
                         color="primary"
                         disabled
                       >

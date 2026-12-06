@@ -58,7 +58,7 @@ function BallotFilterRow ({
                   classes={{
                     root: classes.chipRootAll,
                     label: classes.chipLabel,
-                    outlinedPrimary: (raceLevelFilterType === 'All' && !isSearching) ? classes.chipOutlined : null,
+                    outlined: (raceLevelFilterType === 'All' && !isSearching) ? classes.chipOutlined : null,
                   }}
                   id="ballotBadgeMobileAndDesktop-All"
                   label="All"
@@ -91,7 +91,7 @@ function BallotFilterRow ({
                       classes={{
                         root: classes.chipRoot,
                         label: classes.chipLabel,
-                        outlinedPrimary: (raceLevelFilterTypeForThisChip === raceLevelFilterType && !isSearching) ? classes.chipOutlined : null,
+                        outlined: (raceLevelFilterTypeForThisChip === raceLevelFilterType && !isSearching) ? classes.chipOutlined : null,
                       }}
                       id={chipLabelText(raceLevelFilterTypeForThisChip)}
                       label={chipLabelText(raceLevelFilterTypeForThisChip)}

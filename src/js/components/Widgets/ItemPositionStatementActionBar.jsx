@@ -306,7 +306,7 @@ class ItemPositionStatementActionBar extends Component {
                     className="postsave-button"
                     variant="outlined"
                     color="primary"
-                    classes={{ outlinedPrimary: classes.buttonOutlinedPrimary }}
+                    classes={{ outlined: classes.buttonOutlinedPrimary }}
                     type="submit"
                     size="small"
                   >
@@ -338,7 +338,7 @@ class ItemPositionStatementActionBar extends Component {
                   variant="outlined"
                   color="primary"
                   className="postsave-button"
-                  classes={{ outlinedPrimary: classes.buttonOutlinedPrimary }}
+                  classes={{ outlined: classes.buttonOutlinedPrimary }}
                   id={`itemPositionStatementActionBarEdit-${ballotItemWeVoteId}-${externalUniqueId}`}
                   onClick={onSavePositionStatementClick}
                   size="small"

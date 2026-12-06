@@ -53,7 +53,7 @@ function ViewInviteeDetails ({ inviteeId, show, setShow, setAnchorEl }) {
 
   //   console.log('inviteeData:', inviteeData);
   const textFieldJSX = (
-    <TableContainer components={Paper} sx={{ paddingBottom: '5px' }}>
+    <TableContainer component={Paper} sx={{ paddingBottom: '5px' }}>
       <TableWrapper>
         <StyledTable aria-label="simple table">
           <TableHead>

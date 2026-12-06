@@ -213,10 +213,12 @@ export default function SupporterTracking ({ selectedPoliticianWeVoteId = null }
         onClose={handleClose}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
         transformOrigin={{ vertical: 'top', horizontal: 'left' }}
-        PaperProps={{
-          style: {
-            background: 'transparent',
-            boxShadow: 'none',
+        slotProps={{
+          paper: {
+            style: {
+              background: 'transparent',
+              boxShadow: 'none',
+            },
           },
         }}
       >

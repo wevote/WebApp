@@ -506,19 +506,21 @@ class Donate extends Component {
                                   variant="outlined"
                                   value={value}
                                   onChange={this.onAmountFieldChange}
-                                  InputLabelProps={{
-                                    classes: {
-                                      root: classes.textFieldInputRoot,
-                                      focused: classes.textFieldInputRoot,
+                                  slotProps={{
+                                    inputLabel: {
+                                      classes: {
+                                        root: classes.textFieldInputRoot,
+                                        focused: classes.textFieldInputRoot,
+                                      },
+                                      shrink: true,
                                     },
-                                    shrink: true,
-                                  }}
-                                  InputProps={{
-                                    classes: {
-                                      root: classes.textFieldInputRoot,
-                                      focused: classes.textFieldInputRoot,
+                                    input: {
+                                      classes: {
+                                        root: classes.textFieldInputRoot,
+                                        focused: classes.textFieldInputRoot,
+                                      },
+                                      startAdornment: <InputAdornment position="start">$</InputAdornment>,
                                     },
-                                    startAdornment: <InputAdornment position="start">$</InputAdornment>,
                                   }}
                                   style={{
                                     marginTop: 6,

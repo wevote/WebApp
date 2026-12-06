@@ -48,8 +48,10 @@ export default function  GoogleSelectMenuReplica (props) {
                     />
                     <ListItemText
                       primary={address.replace(', USA', '')}
-                      secondaryTypographyProps={{ fontSize: '14px', lineHeight: '.8' }}
-                      primaryTypographyProps={{ sx: { whiteSpace: 'normal' } }}
+                      slotProps={{
+                        primary: { sx: { whiteSpace: 'normal' } },
+                        secondary: { fontSize: '14px', lineHeight: '.8' },
+                      }}
                     />
                   </ListItemButton>
                 </ListItem>

@@ -545,7 +545,7 @@ export default function SupportersJoined ({ supporters }) {
         anchor="right"
         open={Boolean(candidateDrawerOpen)}
         onClose={closeCandidateDrawer}
-        PaperProps={{ sx: { width: 'min(920px, 92vw)' } }}
+        slotProps={{ paper: { sx: { width: 'min(920px, 92vw)' } } }}
       >
         <DrawerLayout>
           <DrawerHeader>
