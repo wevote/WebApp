@@ -148,7 +148,7 @@
     "d3-zoom": "^3.0.0",
     "fs-extra": "^10.0.0",
     "gapi-script": "github:wevote/gapi-script",
-    "glob": "^9.0.0",
+    "glob": "^14.0.6",
     "googleapis": "^170.1.0",
     "heic-to": "^1.2.1",
     "iframe-resizer-react": "1.1.0",
