@@ -190,7 +190,7 @@
     "react-toastify": "^10.0.0",
     "react-truncate-markup": "~5.1.0",
     "rxjs": "^6.6.7",
-    "styled-components": "~6.1.8",
+    "styled-components": "~6.7.0",
     "tiff-to-png-client": "^1.0.2",
     "topojson-client": "~3.1.0"
   },
