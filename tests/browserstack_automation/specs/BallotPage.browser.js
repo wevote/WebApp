@@ -378,6 +378,10 @@ describe('Ballot PageBrowser', async () => {
       )));
     });
 
+    afterEach(async () => {
+      await browser.setViewport({ width: 1600, height: 1000 });
+    });
+
     [
       { candidate: candidates[0], status: 'neutral', actionId: 'itemActionBarSupportButton-' },
       { candidate: candidates[2], status: 'chosen', actionId: 'itemActionBarStopSupportButton-', opinion: savedOpinion },
@@ -390,11 +394,11 @@ describe('Ballot PageBrowser', async () => {
         const detailsId = await toggle.getAttribute('aria-controls');
         const opinionElement = opinion ?
           card.$(`.//*[text()="${opinion}"]`) :
-          details.$('input[placeholder="What\'s your opinion?"]');
+          card.$('input[placeholder="What\'s your opinion?"]');
 
         await expect(toggle).toHaveText('Show less');
         await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-        await expect(details).toBeDisplayed();
+        await expect(details).not.toHaveAttribute('hidden');
         await expect(card.$(`button[id^="${actionId}"]`)).toExist();
         await opinionElement.scrollIntoView();
         await expect(opinionElement).toBeDisplayed();
@@ -404,8 +408,14 @@ describe('Ballot PageBrowser', async () => {
         await expect(toggle).toHaveText('Show more');
         await expect(toggle).toHaveAttribute('aria-expanded', 'false');
         await expect(toggle).toHaveAttribute('aria-controls', detailsId);
-        await expect(details).not.toBeDisplayed();
-        await expect(opinionElement).not.toBeDisplayed();
+        await expect(details).toHaveAttribute('hidden');
+        if (opinion) {
+          await expect(card.$(`.//*[text()="${opinion}"]`)).toBeDisplayed();
+          await expect(card.$('[data-voter-opinion]')).toBeDisplayed();
+        } else {
+          await expect(opinionElement).not.toBeDisplayed();
+          await expect(card.$('[data-voter-opinion]')).not.toBeDisplayed();
+        }
         await expect(await BallotPage.getCandidateByText(candidate.ballot_item_display_name)).toBeDisplayed();
         await expect(card.$('button[aria-label="Comments"]')).toBeDisplayed();
         await expect(card.$(`button[id^="${actionId}"]`)).toExist();
@@ -415,9 +425,12 @@ describe('Ballot PageBrowser', async () => {
         await expect(toggle).toHaveText('Show less');
         await expect(toggle).toHaveAttribute('aria-expanded', 'true');
         await expect(toggle).toHaveAttribute('aria-controls', detailsId);
-        await expect(details).toBeDisplayed();
-        await opinionElement.scrollIntoView();
-        await expect(opinionElement).toBeDisplayed();
+        await expect(details).not.toHaveAttribute('hidden');
+        const restoredOpinionElement = opinion ?
+          card.$(`.//*[text()="${opinion}"]`) :
+          card.$('input[placeholder="What\'s your opinion?"]');
+        await restoredOpinionElement.scrollIntoView();
+        await expect(restoredOpinionElement).toBeDisplayed();
       });
     });
 
@@ -429,12 +442,94 @@ describe('Ballot PageBrowser', async () => {
 
       await toggles[0].click();
 
-      await expect(await BallotPage.getCandidateDetails(candidates[0].we_vote_id)).not.toBeDisplayed();
+      await expect(await BallotPage.getCandidateDetails(candidates[0].we_vote_id)).toHaveAttribute('hidden');
       await Promise.all(candidates.slice(1).map(async (candidate, index) => {
         await expect(toggles[index + 1]).toHaveText('Show less');
-        await expect(await BallotPage.getCandidateDetails(candidate.we_vote_id)).toBeDisplayed();
+        await expect(await BallotPage.getCandidateDetails(candidate.we_vote_id)).not.toHaveAttribute('hidden');
       }));
       expect(await Promise.all(toggles.map((toggle) => toggle.getAttribute('aria-controls')))).toEqual(detailsIds);
+    });
+
+    [
+      { width: 1600, stacked: false },
+      { width: 993, stacked: false },
+      { width: 991, stacked: true },
+      { width: 390, stacked: true },
+      { width: 320, stacked: true },
+    ].forEach(({ width, stacked }) => {
+      it(`keeps comments on the right and only hides stacked footer details while collapsed at ${width}px`, async () => {
+        await browser.setViewport({ width, height: 1000 });
+        expect(await browser.execute(() => window.innerWidth)).toBe(width);
+        const card = BallotPage.getCandidateCard(candidates[2].we_vote_id);
+        const toggle = await BallotPage.getCandidateDetailsToggle(candidates[2].we_vote_id);
+        const candidateName = await BallotPage.getCandidateByText(candidates[2].ballot_item_display_name);
+        const candidateNameSize = await candidateName.getSize();
+        const visibilitySections = Array.from(await card.$$('[data-candidate-footer-detail="visibility"]').getElements());
+        const staffSections = Array.from(await card.$$('[data-candidate-footer-detail="staff"]').getElements());
+
+        expect(await Promise.all(visibilitySections.map((section) => section.isDisplayed()))).toContain(true);
+        expect(await Promise.all(staffSections.map((section) => section.isDisplayed()))).toContain(true);
+
+        await toggle.click();
+
+        if (stacked) {
+          await Promise.all([...visibilitySections, ...staffSections].map(async (section) => {
+            await expect(section).not.toBeDisplayed();
+          }));
+        } else {
+          expect(await Promise.all(visibilitySections.map((section) => section.isDisplayed()))).toContain(true);
+          expect(await Promise.all(staffSections.map((section) => section.isDisplayed()))).toContain(true);
+        }
+        await expect(card.$('button[aria-label="Comments"]')).toBeDisplayed();
+        const comment = card.$('[data-voter-opinion]');
+        const identity = card.$('[data-candidate-identity]');
+        await expect(comment).toBeDisplayed();
+        const [identityLocation, identitySize, commentLocation, commentSize] = await Promise.all([
+          identity.getLocation(), identity.getSize(), comment.getLocation(), comment.getSize(),
+        ]);
+        expect(commentLocation.x).toBeGreaterThanOrEqual(identityLocation.x + identitySize.width);
+        expect(commentLocation.y).toBeLessThan(identityLocation.y + identitySize.height);
+        expect(identityLocation.y).toBeLessThan(commentLocation.y + commentSize.height);
+        expect(await candidateName.getSize()).toEqual(candidateNameSize);
+
+        const scrollArea = card.$(`#ballotItemScrollingArea-${candidates[2].we_vote_id}`);
+        const { scrollWidth, clientWidth } = await scrollArea.execute((element) => ({
+          scrollWidth: element.scrollWidth,
+          clientWidth: element.clientWidth,
+        }));
+        if (width <= 390) {
+          expect(scrollWidth).toBeGreaterThan(clientWidth);
+        }
+        await scrollArea.scrollIntoView({ block: 'center', inline: 'nearest' });
+        if (scrollWidth > clientWidth) {
+          await browser.action('wheel').scroll({
+            origin: await scrollArea.getElement(),
+            deltaX: scrollWidth,
+            deltaY: 0,
+            duration: 100,
+          }).perform();
+          await browser.waitUntil(async () => (await scrollArea.getProperty('scrollLeft')) > 0, {
+            timeout: 3000,
+            timeoutMsg: 'Collapsed candidate card did not scroll horizontally',
+          });
+        }
+        await expect(card.$(`.//*[text()="${savedOpinion}"]`)).toBeDisplayedInViewport();
+
+        if (width === 993) {
+          await browser.setViewport({ width: 991, height: 1000 });
+          await Promise.all([...visibilitySections, ...staffSections].map(async (section) => {
+            await expect(section).not.toBeDisplayed();
+          }));
+          await browser.setViewport({ width, height: 1000 });
+          await expect(visibilitySections[0]).toBeDisplayed();
+          await expect(staffSections[0]).toBeDisplayed();
+        }
+
+        await toggle.click();
+
+        expect(await Promise.all(visibilitySections.map((section) => section.isDisplayed()))).toContain(true);
+        expect(await Promise.all(staffSections.map((section) => section.isDisplayed()))).toContain(true);
+      });
     });
 
     ['Enter', 'Space'].forEach((key) => {
@@ -444,15 +539,15 @@ describe('Ballot PageBrowser', async () => {
 
         await toggle.click();
         await expect(toggle).toBeFocused();
-        await expect(details).not.toBeDisplayed();
+        await expect(details).toHaveAttribute('hidden');
 
         await browser.keys(key);
-        await expect(details).toBeDisplayed();
+        await expect(details).not.toHaveAttribute('hidden');
         await expect(toggle).toHaveAttribute('aria-expanded', 'true');
         await expect(toggle).toBeFocused();
 
         await browser.keys(key);
-        await expect(details).not.toBeDisplayed();
+        await expect(details).toHaveAttribute('hidden');
         await expect(toggle).toHaveAttribute('aria-expanded', 'false');
       });
     });
