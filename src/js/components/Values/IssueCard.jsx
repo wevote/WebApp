@@ -327,11 +327,11 @@ class IssueCard extends Component {
       <IssueAdvocatesWrapper>
         {!!(linkedOrganizationPreviewList) && (
           <IssueAdvocatesImages>
-            {linkedOrganizationPreviewList.slice(0, NUMBER_OF_LINKED_ORGANIZATION_IMAGES_TO_SHOW).map((organization) => {
+            {linkedOrganizationPreviewList.map((organization) => {
               isFirst = organizationImageCount === 0;
-              organizationImageCount += 1;
               // console.log('organization:', organization);
-              if (organization.we_vote_hosted_profile_image_url_tiny) {
+              if (organization.we_vote_hosted_profile_image_url_tiny && organizationImageCount < NUMBER_OF_LINKED_ORGANIZATION_IMAGES_TO_SHOW) {
+                organizationImageCount += 1;
                 return (
                   <OrganizationImage
                     alt={organization.organization_name}
