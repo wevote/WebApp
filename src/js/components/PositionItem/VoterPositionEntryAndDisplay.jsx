@@ -180,7 +180,7 @@ VoterPositionBlockComponent.propTypes = {
 
 
 
-function VoterPositionEntryAndDisplay ({ ballotItemWeVoteId, classes, compactMode, externalUniqueId, noBottomMargin, onModalClose, openEditModalOnLoad, politicianWeVoteId }) {
+function VoterPositionEntryAndDisplay ({ ballotItemWeVoteId, classes, compactMode, externalUniqueId, hideEmptyOpinion, noBottomMargin, onModalClose, openEditModalOnLoad, politicianWeVoteId }) {
   const isMeasure = stringContains('meas', ballotItemWeVoteId);
   const effectiveWeVoteId = ballotItemWeVoteId || politicianWeVoteId;
   const kindOfBallotItem = isMeasure ? 'MEASURE' : 'CANDIDATE';
@@ -761,7 +761,7 @@ function VoterPositionEntryAndDisplay ({ ballotItemWeVoteId, classes, compactMod
           toggleModal={handleEditProfileModalClose}
         />
       )}
-      {(!openEditModalOnLoad || compactMode) && (
+      {(!openEditModalOnLoad || compactMode) && (!hideEmptyOpinion || statementText) && (
         <VoterPositionBlockComponent
           ballotItemWeVoteId={ballotItemWeVoteId}
           classes={classes}
@@ -791,6 +791,7 @@ VoterPositionEntryAndDisplay.propTypes = {
   classes: PropTypes.object,
   compactMode: PropTypes.bool,
   externalUniqueId: PropTypes.string,
+  hideEmptyOpinion: PropTypes.bool,
   noBottomMargin: PropTypes.bool,
   onModalClose: PropTypes.func,
   openEditModalOnLoad: PropTypes.bool,

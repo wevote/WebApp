@@ -48,7 +48,10 @@ const shareIconSvg = '../../../../img/global/svg-icons/share-icon.svg';
 class ItemActionBar extends PureComponent {
   constructor (props) {
     super(props);
+    this.actionBarRowRef = React.createRef();
+    this.footerResizeObserver = null;
     this.state = {
+      candidateDetailsStacked: false,
       ballotItemWeVoteId: '',
       isOpposeAPIState: undefined,
       isOpposeLocalState: undefined,
@@ -130,6 +133,7 @@ class ItemActionBar extends PureComponent {
       // window.addEventListener('scroll', this.onScroll);
     }
     this.supportStoreListener = SupportStore.addListener(this.onSupportStoreChange.bind(this));
+    this.updateCandidateFooterLayout();
   }
 
   componentDidUpdate (prevProps) {
@@ -157,12 +161,17 @@ class ItemActionBar extends PureComponent {
         ballotItemWeVoteId,
       }, this.onNewBallotItemWeVoteId);
     }
+    this.updateCandidateFooterLayout();
   }
 
   componentWillUnmount () {
     // window.removeEventListener('scroll', this.onScroll);
     this.supportStoreListener.remove();
     this.appStateSubscription.unsubscribe();
+    if (this.footerResizeObserver) {
+      this.footerResizeObserver.disconnect();
+      window.removeEventListener('resize', this.updateCandidateFooterLayout);
+    }
   }
 
   onNewBallotItemWeVoteId () {
@@ -286,6 +295,30 @@ class ItemActionBar extends PureComponent {
       this.setState({ showNegativeModal: true });
     }
   }
+
+  updateCandidateFooterLayout = () => {
+    const row = this.actionBarRowRef.current;
+    if (!this.props.hideStackedFooterDetails || !this.props.showCandidateStaffAndChat || !row) return;
+    if (!this.footerResizeObserver) {
+      this.footerResizeObserver = new ResizeObserver(this.updateCandidateFooterLayout);
+      this.footerResizeObserver.observe(row);
+      window.addEventListener('resize', this.updateCandidateFooterLayout);
+    }
+    if (!row.getClientRects().length) return;
+
+    // Measure the normal layout even when collapsed footer sections are hidden.
+    row.setAttribute('data-measuring-layout', 'true');
+    const buttons = row.querySelector('[data-candidate-actions]').getBoundingClientRect();
+    const sectionBounds = Array.from(row.querySelectorAll('[data-candidate-footer-detail]:not([data-candidate-footer-detail="divider"])'))
+      .map((element) => element.getBoundingClientRect())
+      .filter((bounds) => bounds.width > 0 && bounds.height > 0);
+    const firstSection = sectionBounds.length > 1 ? sectionBounds[0] : buttons;
+    const candidateDetailsStacked = sectionBounds.some((bounds) => bounds.top >= firstSection.bottom || bounds.bottom <= firstSection.top);
+    row.removeAttribute('data-measuring-layout');
+    if (candidateDetailsStacked !== this.state.candidateDetailsStacked) {
+      this.setState({ candidateDetailsStacked });
+    }
+  };
 
   openHelpWinOrDefeatModal = (isHelpWinOrHelpDefeat, buttonId = '') => {
     const { politicianWeVoteId } = this.props;
@@ -995,9 +1028,13 @@ class ItemActionBar extends PureComponent {
         {/* Row: buttons + [chat bubble] + [candidate staff]
             On desktop: all inline. Chat bubble toggles visibility row in place.
             On mobile: visibility row wraps to its own row below buttons + staff. */}
-        <ActionBarRow>
+        <ActionBarRow
+          ref={this.actionBarRowRef}
+          data-hide-stacked-details={this.props.hideStackedFooterDetails && this.state.candidateDetailsStacked}
+        >
           {/* Section 1: Choose / Oppose / Comment / Share buttons */}
           <ButtonGroup
+            data-candidate-actions
             className={`${!this.props.shareButtonHide ? ' u-push--sm' : ''}`}
             positionPublicToggleWrapAllowed={this.props.positionPublicToggleWrapAllowed}
           >
@@ -1175,7 +1212,7 @@ class ItemActionBar extends PureComponent {
                 <Comment style={{ fontSize: 22, color: '#1976d2' }} />
               </ChatBubbleButton>
               {visibilityRowOpen && (
-                <VisibilityInlineWrapperDesktop className="u-show-desktop">
+                <VisibilityInlineWrapperDesktop className="u-show-desktop" data-candidate-footer-detail="visibility">
                   <VisibilityDivider />
                   <MakePublicVisibilityRow
                     isPublic={voterPositionIsPublic}
@@ -1188,8 +1225,8 @@ class ItemActionBar extends PureComponent {
               {!this.props.inModal && (
                 <>
                   {/* Desktop: standalone divider + candidate staff */}
-                  <CandidateStaffDivider className="u-show-desktop" />
-                  <CandidateStaffWrapper className="u-show-desktop" visibilityRowOpen={visibilityRowOpen}>
+                  <CandidateStaffDivider className="u-show-desktop" data-candidate-footer-detail="divider" />
+                  <CandidateStaffWrapper className="u-show-desktop" data-candidate-footer-detail="staff" visibilityRowOpen={visibilityRowOpen}>
                     <CandidateStaffText>For candidate staff:</CandidateStaffText>
                     <CandidateStaffLink as="button" onClick={this.onClickClaimProfile}>
                       <EditOutlined style={{ fontSize: 14, verticalAlign: 'middle', marginRight: 2 }} />
@@ -1197,7 +1234,7 @@ class ItemActionBar extends PureComponent {
                     </CandidateStaffLink>
                   </CandidateStaffWrapper>
                   {/* Mobile & tablet: show without divider */}
-                  <CandidateStaffWrapperMobile className="u-show-mobile-tablet" visibilityRowOpen={visibilityRowOpen}>
+                  <CandidateStaffWrapperMobile className="u-show-mobile-tablet" data-candidate-footer-detail="staff" visibilityRowOpen={visibilityRowOpen}>
                     <CandidateStaffText>For candidate staff:</CandidateStaffText>
                     <CandidateStaffLink as="button" onClick={this.onClickClaimProfile}>
                       <EditOutlined style={{ fontSize: 14, verticalAlign: 'middle', marginRight: 2 }} />
@@ -1209,7 +1246,7 @@ class ItemActionBar extends PureComponent {
 
               {/* Mobile: full-width visibility row wraps below buttons + candidate staff */}
               {visibilityRowOpen && (
-                <VisibilityInlineWrapperMobile className="u-show-mobile-tablet">
+                <VisibilityInlineWrapperMobile className="u-show-mobile-tablet" data-candidate-footer-detail="visibility">
                   <MakePublicVisibilityRow
                     isPublic={voterPositionIsPublic}
                     onMakePublic={this.onClickMakePublic}
@@ -1257,6 +1294,7 @@ ItemActionBar.propTypes = {
   handleDisableLink: PropTypes.func,
   handleEnableLink: PropTypes.func,
   hidePositionPublicToggle: PropTypes.bool,
+  hideStackedFooterDetails: PropTypes.bool,
   hideOpposeNo: PropTypes.bool,
   hideSupportYes: PropTypes.bool,
   inCard: PropTypes.bool,
@@ -1384,6 +1422,11 @@ const ActionBarRow = styled('div')`
   column-gap: 0;
   row-gap: 4px;
   white-space: normal;
+  &[data-hide-stacked-details='true']:not([data-measuring-layout='true']) {
+    [data-candidate-footer-detail] {
+      display: none;
+    }
+  }
 `;
 
 const ButtonGroup = styled('div').withConfig({
