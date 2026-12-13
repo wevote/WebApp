@@ -11,7 +11,7 @@ import DesignTokenColors from '../../common/components/Style/DesignTokenColors';
 // The columns wrap on narrow screens, dropping the reason below the title. `titleIcon`
 // is the glyph before the title (a check for Step 1, a chat bubble for Step 2); `chosen`
 // adds the green completion check to the "STEP N" kicker.
-export default function StepCardHeader ({ stepNumber, kickerSuffix = '', titleIcon, title, why, chosen = false, fontSize = 21, mobileFontSize = 17, reasonGap = 10 }) {
+export default function StepCardHeader ({ stepNumber, kickerSuffix = '', titleIcon = (<CheckIcon style={{ fontSize: 20 }} />), title, why, chosen = false, fontSize = 21, mobileFontSize = 17, reasonGap = 10 }) {
   return (
     <HeaderWrapper $reasonGap={reasonGap}>
       <LeftColumn>
@@ -48,9 +48,6 @@ StepCardHeader.propTypes = {
   fontSize: PropTypes.number,
   mobileFontSize: PropTypes.number,
   reasonGap: PropTypes.number,
-};
-StepCardHeader.defaultProps = {
-  titleIcon: <CheckIcon style={{ fontSize: 20 }} />,
 };
 
 const Arrow = styled.span`

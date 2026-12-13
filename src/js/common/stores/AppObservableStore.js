@@ -111,7 +111,7 @@ const nonFluxState = {
   showNegativeFeedbackModal: 'NONE',
 };
 
-const negativeFeedbackPages = ['CAMPAIGN', 'POLITICAL', 'POSITION', 'ADDFRIEND', 'ITEM', 'NONE'];
+const negativeFeedbackPages = ['ADDFRIEND', 'CAMPAIGN',  'ITEM', 'POLITICAL', 'POSITION', 'SETTINGS', 'NONE'];
 
 export default {
   blockCampaignXRedirectOnSignIn () {

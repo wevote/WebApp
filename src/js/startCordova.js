@@ -156,6 +156,7 @@ function initializeCordovaPluginAppRate () {
     },
     callbacks: {
       handleNegativeFeedback: () => {
+        console.log('Cordova:   CordovaPluginAppRate handleNegativeFeedback callback');
         const page = AppObservableStore.getNegativeFeedbackPage();
         AppObservableStore.setShowNegativeFeedbackModal(page);
         console.log(`Cordova:   handleNegativeFeedback callback entry, AppObservableStore.setShowNegativeFeedbackModal(${page})`);
@@ -165,6 +166,7 @@ function initializeCordovaPluginAppRate () {
         callback(1); // cause immediate click on 'Rate Now' button
       },
       onButtonClicked: (buttonIndex) => {
+        // Note for iOS:  you can't rate the app from a simulator, it has to be for a real physical iPhone,
         console.log(`Cordova:   CordovaPluginAppRate onButtonClicked -> ${buttonIndex}`);
         if (buttonIndex === 3) {
           // buttonIndex === 3, means "cordova-plugin-apprate" has invoked AppRate.navigateToAppStore()
@@ -283,11 +285,16 @@ export function initializationForCordova (startReact) {
 
           // Prevent the app from rotating to Landscape -- mostly to simplify layout permutations
           try {
-            const { screen: { orientation: { lock } } } = window;
-            console.log('Cordova:   screen lock 1st try');
-            lock('portrait').then(() => {
+            if (isIPhoneDuo()) {
+              console.log('Cordova:   screen lock bypassed for iPhone Duo so it will re-render as unfolded');
               postLockInitialization(voterDeviceId, startReact);
-            });
+            } else {
+              const { screen: { orientation: { lock } } } = window;
+              console.log('Cordova:   screen lock 1st try');
+              lock('portrait').then(() => {
+                postLockInitialization(voterDeviceId, startReact);
+              });
+            }
           } catch (errLock) {
             try {
               // Aug 2023: The lock() API does show up, after a second or two, but adding a setTimout causes the app to hang
@@ -314,6 +321,7 @@ export function initializationForCordova (startReact) {
     if (isIOS() && window.Keyboard) {
       window.Keyboard.disableScroll(false);  // Aug 2022, need to set the initial state
     }
+    // console.log('Cordova:   screen lock Orientation is ' + screen.orientation.type);
   });
 }
 

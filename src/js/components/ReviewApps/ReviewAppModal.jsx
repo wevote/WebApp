@@ -25,6 +25,7 @@ export default function ReviewAppModal (props) {
   const bodyInputRef = useRef('');
 
   useEffect(() => {
+    // console.log('Cordova:   ReviewAppModal useEffect with no params');
     emailInputRef.current = props.initialEmail;
     const isShowing = AppObservableStore.getShowingNegativeFeedbackModal();
     if (isShowing) {

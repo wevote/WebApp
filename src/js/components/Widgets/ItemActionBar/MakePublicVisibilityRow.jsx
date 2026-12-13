@@ -15,7 +15,7 @@ import styled from 'styled-components';
  * isPublic=true   →  "Choice & opinion visible to public. ···"
  */
 
-export default function MakePublicVisibilityRow ({ isPublic, onMakePublic, onDotsClick }) {
+export default function MakePublicVisibilityRow ({ isPublic = false, onMakePublic = (() => {}), onDotsClick = (() => {})}) {
   return (
     <Wrapper>
       <TopRow>
@@ -58,11 +58,6 @@ MakePublicVisibilityRow.propTypes = {
   onDotsClick: PropTypes.func,
 };
 
-MakePublicVisibilityRow.defaultProps = {
-  isPublic: false,
-  onMakePublic: () => {},
-  onDotsClick: () => {},
-};
 
 // Styled Components
 
