@@ -2,10 +2,9 @@
 
 _Choose your path:_
 
-1) If you have a Mac and would like to use the (free) WebStorm editor and IDE, **proceed to the next section**
-2) If you have a high level of expertise with Docker and want to do much of your work in the terminal, goto [Docker For Experts](./DOCKER_FOR_EXPERTS.md)
-3) If you use Windows and can setup WSL tooling, and want to use VS Code, or WebStorm, or another IDE.  We don't have any
-specific instructions yet, but proceed with the documentation below, and make substituions as needed.
+1) If you have a Mac or Windows and would like to use the (free) WebStorm editor and IDE, **proceed to the next section**
+2) If you have a high level of expertise with Docker and want to do much of your work in the terminal, go to [Docker For Experts](./DOCKER_FOR_EXPERTS.md)
+3) If you use Windows and can setup WSL tooling, make sure to read all notes marked **Windows/WSL2**.
 
 ## WebApp install with WebStorm
 
@@ -14,12 +13,35 @@ WebStorm for Windows.  (If you have an existing PyCharm setup you can use that t
 
 ### Install WebStorm
 
-Navigate to https://www.jetbrains.com/webstorm/download/?section=mac and download the IDE
+Navigate to https://www.jetbrains.com/webstorm/download/ and download the IDE for your operating system
+
+> **Windows/WSL2:** First install [WSL2](https://learn.microsoft.com/en-us/windows/wsl/install) with Ubuntu. Install
+> [Docker Desktop for Windows](https://docs.docker.com/get-started/get-docker/) and enable WSL integration (see the Docker
+> Desktop section below). Check that Git is available inside Ubuntu:
+>
+> ```sh
+> git --version
+> ```
+>
+> If needed, install it:
+>
+> ```sh
+> sudo apt update
+> sudo apt install git
+> ```
+>
+> You can use VS Code, WebStorm, or another IDE. If your IDE is installed on Windows, open the project inside WSL using its
+> WSL support rather than maintaining a separate copy on the Windows drive.
 
 ### Download the WebApp code
 1) In WebStorm, on the File menu | New | Project from Version Control
 2) Enter the URL  https://github.com/wevote/WebApp.git
 3) Press the Clone button
+
+> **Windows/WSL2:** In the clone window, set the directory to a folder inside Ubuntu, such as
+> `\\wsl.localhost\Ubuntu\home\YOUR-LINUX-NAME\repos\WebApp`.
+
+Keep the repository in your Linux home directory (for example, `~/repos`) rather than under `/mnt/c/` for better performance.
 
 You now have the latest code for the WebApp on your computer
 
@@ -113,6 +135,14 @@ To do this you need to add `wevotedeveloper.com` to your `127.0.0.1` line in /et
 ```
 Save the changes.
 
+> **Windows/WSL2:** If you access WebApp from a browser running on Windows, make this change in the **Windows** hosts file,
+> not only in Ubuntu's `/etc/hosts`.
+>
+> 1. Open Notepad as Administrator.
+> 2. Open `C:\Windows\System32\drivers\etc\hosts` (change the file filter to "All Files" if necessary).
+> 3. Add the line `127.0.0.1 wevotedeveloper.com`
+> 4. Save the file.
+
 On a Mac or Linux, you may need to restart your terminal sessions to pick up these changes, if uncertain, exiting from WebStorm and restarting it will guarantee that this change is in effect for your setup.
 
 ### Download and start the Docker Desktop
@@ -124,6 +154,15 @@ and download the Docker Desktop for Mac (or Linux or Windows)
 Install it and start it up, you don't even need to create an account.
 
 On a Mac, click on the Docker icon in your Apps tool, to start the program.
+
+> **Windows/WSL2:** In Docker Desktop, go to **Settings > Resources > WSL Integration** and enable your Ubuntu distribution.
+> Start Docker Desktop, then run the following command in Ubuntu to verify that Docker is accessible:
+>
+> ```sh
+> docker info
+> ```
+>
+> If it cannot connect, make sure Docker Desktop is running and WSL integration is enabled.
 
 ### Quick Start
 
@@ -155,11 +194,11 @@ Navigate in the Project pane to src/js/config-template.js
 
 <img src="../images/CopyConfig-template.png" alt="WebStorm Copy config-template.js" width="700" style="padding-left: 1%">
 
-Right Click 'config-template.js' and select copy, then  right click again and paste it in as conf.js
+Right Click 'config-template.js' and select copy, then  right click again and paste it in as 'config.js'.
 
 There are configurable "secrets" in that file, that have been left blank, for example the keys for Google Maps API -- If you need them, ask your team lead or Dale.
 
-#### 3. Build and start the services
+#### 4. Build and start the services
 
 ```sh
 docker compose up --build
@@ -173,11 +212,11 @@ after any changes to package.json -- it rebuilds the Docker Container that are u
 The local copy of the WebApp will now be available at https://wevotedeveloper.com:3000
 
 
-#### 4. Editing source files & Live code reloading
+#### 5. Editing source files & Live code reloading
 
-The source directory is mounted into the container at /app, so edits you make in WebStorm are reflected within a few seconds in the running WebApp. A program called Webpac watches for changes and restarts the server automatically.
+The source directory is mounted into the container at `/app`, so edits you make in your IDE are reflected within a few seconds in the running WebApp. A program called Webpack watches for changes and restarts the server automatically.
 
-Changes that you make to source files in WebStorm should automatically load, and force an update of the instance in your browser that has been loaded from https://wevotedeveloper.com:3000
+Changes that you make to source files should automatically load, and force an update of the instance in your browser that has been loaded from https://wevotedeveloper.com:3000
 
 For each change you make, you will see in the console
 
@@ -206,11 +245,11 @@ docker compose build --no-cache
 docker compose up
 ```
 
-#### 5. Debugging
+#### 6. Debugging
 
-Almost all debugging of the WebApp is done with the Chrome DevTools within the browser.  So no special setup is needed in WebStorm.
+Almost all debugging of the WebApp is done with the Chrome DevTools within the browser.  So no special setup is needed in your IDE.
 
-#### 6. Stop the services
+#### 7. Stop the services
 
 ```sh
 docker compose down
@@ -218,13 +257,13 @@ docker compose down
 
 ### The Docker Desktop
 
-[The Docker Desktop](https://www.docker.com/products/docker-desktop/) is a container managment tool.  By loading
-WebApp from docker, it runs WebApp in a seperate container (virtual machine), that is automatically setup and configured for you.  This saves hours of initial setup, and provides a development environment that closely matches the production environment.
-You can see sthe status of the running containers, and manually restart or kill containers from the Docker Desktop.
+[The Docker Desktop](https://www.docker.com/products/docker-desktop/) is a container management tool.  By loading
+WebApp from docker, it runs WebApp in a separate container inside Docker's virtual machine, that is automatically setup and configured for you.  This saves hours of initial setup, and provides a development environment that closely matches the production environment.
+You can see the status of the running containers, and manually restart or kill containers from the Docker Desktop.
 
 <img src="../images/DockerDesktopStartup.png" alt="Docker Desktop" width="1000" style="padding-left: 1%">
 
-WebApp runs inside a Docker VM, and the Docker Desktop allows you to see the log from the WebApp and also allows you to run shell commands inside the VM -- this is very rarely needed -- 99% of the time the Terminal in WebStorm works great and does everything you need.
+WebApp runs inside a Docker VM, and the Docker Desktop allows you to see the log from the WebApp and also allows you to run shell commands inside the VM -- this is very rarely needed -- 99% of the time, your IDE's terminal works great and does everything you need.
 
 <img src="../images/DockerDesktopExec.png" alt="Docker Desktop" width="1000" style="padding-left: 1%">
 
@@ -232,4 +271,4 @@ WebApp runs inside a Docker VM, and the Docker Desktop allows you to see the log
 
 ---
 
-[Back to root README](../README.md)
+[Back to root README](../../README.md)
