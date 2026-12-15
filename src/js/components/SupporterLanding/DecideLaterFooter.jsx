@@ -5,7 +5,7 @@ import DesignTokenColors from '../../common/components/Style/DesignTokenColors';
 
 // "I'll decide later - Go to Step N" footer link below a step card. The prompt and link
 // label vary per step.
-export default function DecideLaterFooter ({ prompt, linkText, onGoToNextStep }) {
+export default function DecideLaterFooter ({ prompt = 'I’ll decide later', linkText = 'Go to Step 2', onGoToNextStep }) {
   return (
     <DecideLaterFooterWrapper>
       {prompt}
@@ -19,10 +19,7 @@ DecideLaterFooter.propTypes = {
   linkText: PropTypes.string,
   onGoToNextStep: PropTypes.func,
 };
-DecideLaterFooter.defaultProps = {
-  prompt: 'I’ll decide later',
-  linkText: 'Go to Step 2',
-};
+
 
 const DecideLaterFooterWrapper = styled.div`
   color: ${DesignTokenColors.neutral800};

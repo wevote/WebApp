@@ -73,7 +73,7 @@ ${(props) => !props.primary && `
   `}
 `;
 
-function Button ({ primary, size, label, onClick, ...props }) {
+function Button ({ primary = false, size = 'medium', label, onClick = undefined, ...props }) {
   return (
     <StyledButton
       primary={primary === true}
@@ -97,8 +97,3 @@ Button.propTypes = {
   onClick: PropTypes.func,
 };
 
-Button.defaultProps = {
-  primary: false,
-  size: 'medium',
-  onClick: undefined,
-};
