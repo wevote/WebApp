@@ -85,6 +85,13 @@ class SettingsSectionFooter extends Component {
 
     return (
       <Wrapper>
+        {isCordova() && (
+          <OneRow centered={centered}>
+            <span className="u-cursor--pointer u-link-color-on-hover" onClick={() => this.reviewImmediately('SETTINGS')}>
+              Review this app!
+            </span>
+          </OneRow>
+        )}
         <OneRow centered={centered}>
           <span className="u-cursor--pointer u-link-color-on-hover" onClick={() => this.reviewImmediately('SETTINGS')}>
             Review this app!

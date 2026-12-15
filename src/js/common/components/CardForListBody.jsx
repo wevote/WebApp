@@ -8,22 +8,22 @@ import { Link, useLocation } from 'react-router-dom';
 import TruncateMarkup from 'react-truncate-markup';
 import styled from 'styled-components';
 import webAppConfig from '../../config';
+import lookupPageNameAndPageTypeDict from '../../utils/lookupPageNameAndPageTypeDict';
 import AppObservableStore from '../stores/AppObservableStore';
 import { convertStateCodeToStateText } from '../utils/addressFunctions';
 import { getYearFromUltimateElectionDate } from '../utils/dateFormat';
+import extractPoliticianDetailsFromUrl from '../utils/extractPoliticianDetailsFromUrl';
 import highlightSearchText from '../utils/highlightSearchText';
 import historyPush from '../utils/historyPush';
-import { isCordova, isWebApp } from '../utils/isCordovaOrWebApp';
+import { isCordova } from '../utils/isCordovaOrWebApp';
 import isMobileScreenSize from '../utils/isMobileScreenSize';
+import { isPoliticianSEOFriendlyURL } from '../utils/isSEOFriendlyURL';
 import { renderLog } from '../utils/logging';
 import { CampaignActionButtonsWrapper, CampaignImageDesktop, CampaignImageDesktopPlaceholder, CampaignImageMobile, CampaignImageMobilePlaceholder, CampaignImagePlaceholderText, CandidateCardForListWrapper, CardForListRow, CardRowsWrapper, ElectionYear, OneCampaignDescription, OneCampaignInnerWrapper, OneCampaignOuterWrapper, OneCampaignPhotoDesktopColumn, OneCampaignPhotoWrapperMobile, OneCampaignTextColumn, OneCampaignTitle, OneCampaignTitleLink, StateName, TitleAndTextWrapper } from './Style/CampaignCardStyles';
 import DesignTokenColors from './Style/DesignTokenColors';
+import ClaimedProfileIcon from './Widgets/ClaimedProfileIcon';
 import HeartFavoriteToggleLoader from './Widgets/HeartFavoriteToggle/HeartFavoriteToggleLoader';
 import SvgImage from './Widgets/SvgImage';
-import extractPoliticianDetailsFromUrl from '../utils/extractPoliticianDetailsFromUrl';
-import lookupPageNameAndPageTypeDict from '../../utils/lookupPageNameAndPageTypeDict';
-import ClaimedProfileIcon from './Widgets/ClaimedProfileIcon';
-import { isPoliticianSEOFriendlyURL } from '../utils/isSEOFriendlyURL';
 
 const CampaignSupportThermometer = React.lazy(() => import(/* webpackChunkName: 'CampaignSupportThermometer' */ './CampaignSupport/CampaignSupportThermometer'));
 const ItemActionBar = React.lazy(() => import(/* webpackChunkName: 'ItemActionBar' */ '../../components/Widgets/ItemActionBar/ItemActionBar'));
@@ -96,7 +96,7 @@ function CardForListBody (props) {
                   {stateName || stateFromUrl}
                 </StateName>
               )}
-              {hideCardMargins && isWebApp() ? (
+              {hideCardMargins ? (
                 <OneCampaignTitle>
                   {highlightSearchText(displayName, searchText)}
                   {showPoliticianOpenInNewWindow && (

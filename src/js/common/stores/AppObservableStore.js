@@ -562,6 +562,18 @@ export default {
     nonFluxState.drawerOpenDict = updatedDrawerOpenDict;
     messageService.sendMessage('state updated drawerOpenDict');
   },
+
+  setAllOpenDrawersAsClosed () {
+    const updatedDrawerOpenDict = nonFluxState.drawerOpenDict || {};
+    if (updatedDrawerOpenDict.length > 0) {
+      updatedDrawerOpenDict.forEach((openDrawer) => {
+        updatedDrawerOpenDict[openDrawer] = false;
+        nonFluxState.drawerOpenDict = updatedDrawerOpenDict;
+        messageService.sendMessage('state updated drawerOpenDict');
+      });
+    }
+  },
+
   setFlashCursorEnabled (flashCursorEnabled) {
     nonFluxState.flashCursorEnabled = flashCursorEnabled;
   },

@@ -1,4 +1,4 @@
-import { getAndroidSize, hasCordovaNotch, heightOfCordovaSpacer, isIOS, isIOSAppOnMac, isIPad, isIPadGiantSize, isIPhone4in, isIPhone4p7in, isIPhone5p5inEarly, isIPhone5p5inMini, isIPhone5p8in, isIPhone6p1in, isIPhone6p5in, isIPhoneMiniOrSmaller, isSimulator } from '../common/utils/cordovaUtils';
+import { getAndroidSize, hasCordovaNotch, heightOfCordovaSpacer, isIOS, isIOSAppOnMac, isIPad, isIPadGiantSize, isIPhone, isIPhone4in, isIPhone4p7in, isIPhone5p5inEarly, isIPhone5p5inMini, isIPhone5p8in, isIPhone6p1in, isIPhone6p5in, isIPhoneMiniOrSmaller, isSimulator } from '../common/utils/cordovaUtils';
 import { normalizedHref } from '../common/utils/hrefUtils';
 import { isAndroid, isWebApp } from '../common/utils/isCordovaOrWebApp';
 import isMobileScreenSize from '../common/utils/isMobileScreenSize';
@@ -426,6 +426,9 @@ export function welcomeAppBarPaddingTop () {
       if (isIPhone5p8in())      return '9px';
       if (isIPhone6p5in())      return '12px';
       if (isIPadGiantSize())    return '15px';
+      return '0';
+    case CordovaPageConstants.moreAbout:
+      if (isIPhone())           return '75px';
       return '0';
     case CordovaPageConstants.moreCredits:
       if (isIPhone5p5inMini())  return '19px';

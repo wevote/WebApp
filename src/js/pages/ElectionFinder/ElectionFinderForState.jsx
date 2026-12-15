@@ -1,64 +1,29 @@
-import { ContentCopy, ExpandMore, FileDownloadOutlined, Launch, Search, Close } from '@mui/icons-material';
+import { Close, ContentCopy, ExpandMore, FileDownloadOutlined, Launch, Search } from '@mui/icons-material';
 import { IconButton, InputAdornment } from '@mui/material';
-import React, {
-  Suspense,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import React, { Suspense, useCallback, useEffect, useRef, useState, } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLocation, useParams } from 'react-router-dom';
 import CandidateActions from '../../actions/CandidateActions';
 import ElectionActions from '../../actions/ElectionActions';
-import { renderLog } from '../../common/utils/logging';
-import { convertStateCodeToStateText, isValidStateCode, stateCodeMap } from '../../common/utils/addressFunctions';
-import isMobileScreenSize from '../../common/utils/isMobileScreenSize';
-import { PageContentContainer } from '../../components/Style/pageLayoutStyles';
-import historyPush from '../../common/utils/historyPush';
 import SnackNotifier from '../../common/components/Widgets/SnackNotifier';
+import AppObservableStore from '../../common/stores/AppObservableStore';
+import { convertStateCodeToStateText, isValidStateCode, stateCodeMap } from '../../common/utils/addressFunctions';
+import historyPush from '../../common/utils/historyPush';
+import isMobileScreenSize from '../../common/utils/isMobileScreenSize';
+import { renderLog } from '../../common/utils/logging';
+import { PageContentContainer } from '../../components/Style/pageLayoutStyles';
+import webAppConfig from '../../config';
 import CandidateStore from '../../stores/CandidateStore';
 import ElectionStore from '../../stores/ElectionStore';
 import buildCandidateSearchResults from './buildCandidateSearchResults';
-import CopyChip from './CopyChip';
 import copyAndToast from './copyAndToast';
+import CopyChip from './CopyChip';
 import formatDateLong from './dateHelpers';
 import ElectionFinderHeader from './ElectionFinderHeader';
+import { AbsenceOfShowMoreButtonSpacer, ActionDivider, CandidateInfo, CandidateList, CandidateName, CandidateParty, CandidateRow, DarkTooltip, ElectionCountForLink, ElectionCountForLinkNoData, ElectionDateText, ElectionLink, ElectionList, ElectionRow, ElectionRowActions, ElectionRowText, FilterTab, FilterTabsRow, InlineSearchField, NoResults, OfficeName, OfficeSection, SearchIconButton, SectionTitle, SectionTitleRow, ShowMoreButton, StateSelectCaret, StateSelectLabel, StateSelectNative, StateSelectWrapper, } from './electionFinderStyles';
 import highlightMatch from './highlightMatch';
 import matchesStateCode from './matchesStateCode';
 import RowKebabMenu from './RowKebabMenu';
-import {
-  ActionDivider,
-  CandidateInfo,
-  CandidateList,
-  CandidateName,
-  CandidateParty,
-  CandidateRow,
-  DarkTooltip,
-  ElectionCountForLink, ElectionCountForLinkNoData,
-  ElectionDateText,
-  ElectionLink,
-  ElectionList,
-  ElectionRow,
-  ElectionRowActions,
-  ElectionRowText,
-  FilterTab,
-  FilterTabsRow,
-  InlineSearchField,
-  NoResults,
-  OfficeName,
-  OfficeSection,
-  SearchIconButton,
-  SectionTitle,
-  SectionTitleRow,
-  ShowMoreButton,
-  StateSelectWrapper,
-  StateSelectNative,
-  StateSelectLabel,
-  StateSelectCaret,
-} from './electionFinderStyles';
-import webAppConfig from '../../config';
-import AppObservableStore from '../../common/stores/AppObservableStore';
 
 const nextReleaseFeaturesEnabled = webAppConfig.ENABLE_NEXT_RELEASE_FEATURES === undefined ? false : webAppConfig.ENABLE_NEXT_RELEASE_FEATURES;
 
@@ -420,11 +385,14 @@ function ElectionFinderForState () {
               </React.Fragment>
             );
           })}
-          {!searchText && displayElections.length > visibleCount && (
+          {!searchText && displayElections.length > visibleCount ? (
             <ShowMoreButton onClick={() => setVisibleCount((prev) => prev + 50)}>
               {`Show more (${displayElections.length - visibleCount} remaining)`}
             </ShowMoreButton>
+          ) : (
+            <AbsenceOfShowMoreButtonSpacer />
           )}
+
           {displayElections.length === 0 && (
             <NoResults>{emptyListMessage}</NoResults>
           )}

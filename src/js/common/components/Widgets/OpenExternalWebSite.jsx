@@ -5,6 +5,7 @@ import CandidateStore from '../../../stores/CandidateStore';
 import VoterStore from '../../../stores/VoterStore';
 import lookupPageNameAndPageTypeDict, { getPageDetails } from '../../../utils/lookupPageNameAndPageTypeDict';
 import lookupPageNameAndPageTypeDictForExternalUrls from '../../../utils/lookupPageNameAndPageTypeDictForExternalUrls';
+import AppObservableStore from '../../stores/AppObservableStore';
 import PoliticianStore from '../../stores/PoliticianStore';
 import { cordovaOpenSafariView, isIOS } from '../../utils/cordovaUtils';
 import historyPush from '../../utils/historyPush';
@@ -61,6 +62,23 @@ export default class OpenExternalWebSite extends Component {
     const { delay } = this.props;
     const integerDelay = delay && delay >= 0 ? delay : 50;
 
+    if (isCordova()) {
+      if (stringContains('app://localhost', externalUrl) || stringContains('https://localhost', externalUrl)) {
+        // console.log('---------- OpenExternalWebSite externalUrl ', externalUrl);
+        route = externalUrl.split('localhost')[1];
+        // console.log('---------- OpenExternalWebSite route ', route);
+      } else if (externalUrl.startsWith('https://wevote.us/')) {
+        route = externalUrl.slice('https://wevote.us/'.length - 1);
+      } else if (externalUrl.startsWith('https://quality.wevote.us/')) {
+        route = externalUrl.slice('https://quality.wevote.us/'.length  -1);
+      }
+      AppObservableStore.setAllOpenDrawersAsClosed();
+      if (AppObservableStore.showOrganizationModal()) {
+        // This is not sufficient to cover all future cases, but there is no array of modals to check
+        AppObservableStore.setShowOrganizationModal(false);
+      }
+    }
+
     if (route) {
       // OpenExternalWebSite was called for an internal route (ok, but not the way it is supposed to be used)
       // console.log('---------- route: ', route);
@@ -90,6 +108,7 @@ export default class OpenExternalWebSite extends Component {
     } else if (!stringContains('http', externalUrl)) {
       externalUrl = `http://${externalUrl}`;
     }
+
     if (isAndroid()) {
       // Rendered message:
       // "Webpage not available"

@@ -264,6 +264,17 @@ export function getDeviceDiagonalValue () {
   }
 }
 
+export function isIPhone () {
+  if (isIOS()) {
+    const params = getThisAppleDeviceParameters();
+    if (params?.class && params.class.startsWith('iPhone')) {
+      logMatch('isIPhone: ', true);
+      return true;
+    }
+  }
+  return false;
+}
+
 // 3.5" screen iPhones
 export function isIPhone3p5in () {
   if (isIOS()) {
