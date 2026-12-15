@@ -3,9 +3,10 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 import DesignTokenColors from '../../common/components/Style/DesignTokenColors';
-import { isCordova } from '../../common/utils/isCordovaOrWebApp';
-import { ElectionStateLabel } from '../../components/Style/BallotTitleHeaderStyles';
 import muiTheme from '../../common/components/Style/muiTheme';
+import { isCordova } from '../../common/utils/isCordovaOrWebApp';
+import isMobileScreenSize from '../../common/utils/isMobileScreenSize';
+import { ElectionStateLabel } from '../../components/Style/BallotTitleHeaderStyles';
 
 const theme = muiTheme;
 
@@ -35,7 +36,7 @@ export const ActionDivider = styled('span')`
 export const Breadcrumb = styled('div')`
   font-size: 14px;
   color: #555;
-  margin-top: -14px;
+  margin-top: ${isMobileScreenSize() ? '' :  '-14px;'}
   margin-bottom: 8px;
 `;
 
@@ -419,7 +420,10 @@ export const ShowMoreButton = styled('button')`
   ${theme.breakpoints.down('md')} {
     ${isCordova() ? 'margin-bottom: 100px;' : '70px'}
   }
+`;
 
+export const AbsenceOfShowMoreButtonSpacer = styled('div')`
+    margin-bottom: 100px;
 `;
 
 export const StateSelectCaret = styled('span')`

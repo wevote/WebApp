@@ -44,6 +44,7 @@ function checkForAppReview (source) {
 
 const platforms = ['iOS', 'Android'];
 function handleNegativeAppReview (appReviewVersion, appReviewPlatform, appReviewPathname, appReviewBodyNegativeBypass, appReviewEmail) {
+  // console.log('Cordova:   handleNegativeAppReview in appReviewFunctions');
   if (!platforms.includes(appReviewPlatform)) {
     throw new Error(`handleNegativeAppReview received invalid appReviewPlatform ${appReviewPlatform}`);
   }
@@ -71,6 +72,7 @@ function handleNegativeAppReview (appReviewVersion, appReviewPlatform, appReview
 
 // eslint-disable-next-line no-unused-vars
 function handlePositiveAppReview (appReviewVersion, appReviewPlatform) {
+  // console.log('Cordova:   handlePositiveAppReview');
   if (!platforms.includes(appReviewPlatform)) {
     throw new Error(`handlePositiveAppReview received invalid appReviewPlatform ${appReviewPlatform}`);
   }
@@ -92,4 +94,15 @@ function possibleAppReview (tag) {
   }
 }
 
-export { checkForAppReview, handleNegativeAppReview, handlePositiveAppReview, possibleAppReview };
+function appReviewImmediately () {
+  // console.log('appReviewImmediately entry');
+  if (window?.AppRate) {
+    const { AppRate: { promptForRating } } = window;
+    // console.log('appReviewImmediately calling promptForRating');
+    promptForRating(true);
+  } else {
+    console.log('appReviewImmediately could not find window.AppRate');
+  }
+}
+
+export { checkForAppReview, handleNegativeAppReview, handlePositiveAppReview, possibleAppReview, appReviewImmediately };

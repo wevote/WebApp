@@ -95,7 +95,7 @@ class FooterMainWeVote extends Component {
     const govOnlyOfficialWebsites = officialWebsites.filter(linkUrl => linkUrl.includes('.gov/'));
 
     return (
-      <Wrapper>
+      <WrapperFooterMainWeVote>
         {isWebApp() && (
           <SearchEngineOptimizationSection>
             <SearchEngineOptimizationRow>
@@ -330,7 +330,7 @@ class FooterMainWeVote extends Component {
             )}
           </>
         </BottomSection>
-      </Wrapper>
+      </WrapperFooterMainWeVote>
     );
   }
 }
@@ -431,7 +431,7 @@ const WeVoteName = styled('span')`
   font-weight: 600;
 `;
 
-const Wrapper = styled('div')`
+const WrapperFooterMainWeVote = styled('div')`
 `;
 
 const CordovaGovernmentOuterWrapper = styled('div')`

@@ -4,7 +4,7 @@ import styled from 'styled-components';
 import AppObservableStore, { messageService } from '../../common/stores/AppObservableStore';
 import { normalizedHref } from '../../common/utils/hrefUtils';
 import { isAndroid, isWebApp } from '../../common/utils/isCordovaOrWebApp';
-import { handleResize } from '../../common/utils/isMobileScreenSize';
+import isMobileScreenSize, { handleResize } from '../../common/utils/isMobileScreenSize';
 import { getApplicationViewBooleans } from '../../utils/applicationUtils';
 // importRemoveCordovaListenersToken2  -- Do not remove this line!
 
@@ -161,6 +161,7 @@ const FooterBarWrapperFooter = styled('div')`
 `;
 
 const FooterMainWrapper = styled('div')`
+  ${isMobileScreenSize() ? 'display: none' : ''};
 `;
 
 const FooterWrapper = styled('div')`

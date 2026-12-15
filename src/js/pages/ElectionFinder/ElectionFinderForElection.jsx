@@ -1,45 +1,30 @@
-import { ContentCopy, FileDownloadOutlined, InfoOutlined, Launch, Search, Close, ExpandMore, UnfoldMore, UnfoldLess } from '@mui/icons-material';
+import { Close, ContentCopy, ExpandMore, FileDownloadOutlined, InfoOutlined, Launch, Search, UnfoldLess, UnfoldMore } from '@mui/icons-material';
 import { IconButton, InputAdornment } from '@mui/material';
 import PropTypes from 'prop-types';
-import React, {
-  Suspense,
-  useCallback,
-  useEffect,
-  useReducer,
-  useRef,
-  useState,
-} from 'react';
+import React, { Suspense, useCallback, useEffect, useReducer, useRef, useState, } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useParams } from 'react-router-dom';
 import BallotActions from '../../actions/BallotActions';
 import CandidateActions from '../../actions/CandidateActions';
 import ElectionActions from '../../actions/ElectionActions';
 import SupportActions from '../../actions/SupportActions';
-import { renderLog } from '../../common/utils/logging';
-import { convertStateCodeToStateText } from '../../common/utils/addressFunctions';
+import SnackNotifier from '../../common/components/Widgets/SnackNotifier';
 import AppObservableStore from '../../common/stores/AppObservableStore';
+import { convertStateCodeToStateText } from '../../common/utils/addressFunctions';
+import { renderLog } from '../../common/utils/logging';
 import { PageContentContainer } from '../../components/Style/pageLayoutStyles';
+import webAppConfig from '../../config';
 import BallotStore from '../../stores/BallotStore';
 import CandidateStore from '../../stores/CandidateStore';
-import SnackNotifier from '../../common/components/Widgets/SnackNotifier';
 import ElectionStore from '../../stores/ElectionStore';
-import CopyChip from './CopyChip';
 import copyAndToast from './copyAndToast';
+import CopyChip from './CopyChip';
 import formatDateLong from './dateHelpers';
 import ElectionFinderHeader from './ElectionFinderHeader';
+import { AbsenceOfShowMoreButtonSpacer, ActionDivider, CandidateActions as CandidateActionsRow, CandidateCount, CandidateInfo, CandidateList, CandidateName, CandidateParty, CandidateRow, DarkTooltip, DetailTitle, ElectionDetailDate, ElectionTitleRow, ExpandCollapseButton, ExpandCollapseRow, ExpandMoreIcon, InlineSearchField, NoResults, OfficeHeader, OfficeHeaderActions, OfficeHeaderLeft, OfficeName, OfficePrimaryPartySpan, OfficeSection, SearchIconButton, SearchResultCount, ShowMoreButton, } from './electionFinderStyles';
 import highlightMatch from './highlightMatch';
 import matchesStateCode from './matchesStateCode';
 import RowKebabMenu from './RowKebabMenu';
-import {
-  ActionDivider, DarkTooltip,
-  CandidateActions as CandidateActionsRow, CandidateCount, CandidateInfo, CandidateList, CandidateName,
-  CandidateParty, CandidateRow, DetailTitle, ElectionDetailDate, ElectionTitleRow,
-  ExpandCollapseButton, ExpandCollapseRow, ExpandMoreIcon,
-  InlineSearchField, NoResults,
-  OfficeHeader, OfficeHeaderActions, OfficeHeaderLeft, OfficeName, OfficePrimaryPartySpan,
-  OfficeSection, SearchIconButton, SearchResultCount, ShowMoreButton,
-} from './electionFinderStyles';
-import webAppConfig from '../../config';
 
 const nextReleaseFeaturesEnabled = webAppConfig.ENABLE_NEXT_RELEASE_FEATURES === undefined ? false : webAppConfig.ENABLE_NEXT_RELEASE_FEATURES;
 
@@ -303,10 +288,12 @@ function ElectionFinderForElection () {
           );
         })}
 
-        {!electionSearchText && filteredOffices.length > visibleCount && (
+        {!electionSearchText && filteredOffices.length > visibleCount ? (
           <ShowMoreButton onClick={() => setVisibleCount((prev) => prev + 50)}>
             {`Show more (${filteredOffices.length - visibleCount} remaining)`}
           </ShowMoreButton>
+        ) : (
+          <AbsenceOfShowMoreButtonSpacer />
         )}
 
         {filteredOffices.length === 0 && (

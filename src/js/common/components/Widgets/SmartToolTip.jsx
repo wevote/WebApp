@@ -5,7 +5,7 @@ import styled from 'styled-components';
 import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
 
-function SmartTooltip ({ title, placement, triggerType, children, tooltipId, fillContainer }) {
+function SmartTooltip ({ title, placement = 'top', triggerType = 'hover', children, tooltipId = undefined, fillContainer = false}) {
   const theme = useTheme();
   const isDesktop = useMediaQuery(theme.breakpoints.up('md'));
 
@@ -111,13 +111,6 @@ SmartTooltip.propTypes = {
   children: PropTypes.node.isRequired,
   tooltipId: PropTypes.string,
   fillContainer: PropTypes.bool,
-};
-
-SmartTooltip.defaultProps = {
-  placement: 'top',
-  triggerType: 'hover',
-  tooltipId: undefined,
-  fillContainer: false,
 };
 
 const TooltipTriggerWrapper = styled('div')(({ $fillContainer, $clickable }) => ({
