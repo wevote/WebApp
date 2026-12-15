@@ -193,6 +193,11 @@ class SettingsAddBallotItemsFilter extends Component {
     }
   }
 
+  static getDerivedStateFromError (error) {
+    console.error(`${__filename} error derived state: ${error}`);
+    return { hasError: true };
+  }
+
   componentDidCatch (error, info) {
     // We should get this information to Splunk!
     console.error('SettingsAddBallotItemsFilter caught error: ', `${error} with info: `, info);
@@ -595,7 +600,7 @@ const styles = (theme) => ({
   },
 });
 
-const Wrapper = styled('div', {
+const Wrapper = styled('div').withConfig({
   shouldForwardProp: (prop) => !['showAllFilters'].includes(prop),
 })(({ showAllFilters }) => (`
   display: ${showAllFilters ? 'flex' : 'none'};

@@ -8,6 +8,8 @@ import DesignTokenColors from '../../common/components/Style/DesignTokenColors';
 import AppObservableStore, { messageService } from '../../common/stores/AppObservableStore';
 import { hasCordovaNotch, heightOfCordovaSpacer, isIPadSmallerThan13, isIPhoneMiniOrSmaller } from '../../common/utils/cordovaUtils';
 import { renderLog } from '../../common/utils/logging';
+import VoterStore from '../../stores/VoterStore';
+import ReviewAppModal from '../ReviewApps/ReviewAppModal';
 import { CloseDrawerIconWrapper, DrawerHeaderAnimateDownInnerContainer, DrawerHeaderAnimateDownOuterContainer, DrawerHeaderWrapper, DrawerTitle } from '../Style/drawerLayoutStyles';
 
 function DrawerTemplateHeaderProfile (props) {
@@ -19,6 +21,7 @@ function DrawerTemplateHeaderProfile (props) {
   // eslint-disable-next-line no-unused-vars
   const [scrolledDown, setScrolledDown] = useState(false);
   // const drawerOpen = getAppContextValue(drawerOpenGlobalVariableName) || false;
+  const [showNegativeModal, setShowNegativeModal] = useState(false);
 
   const handleScrolledDownDrawer = (evt) => {
     const { scrollTop } = evt.target;
@@ -32,7 +35,17 @@ function DrawerTemplateHeaderProfile (props) {
     }
   };
 
-  const onAppObservableStoreChange = useCallback(() => {
+  const onAppObservableStoreChange = useCallback((token) => {
+    const tokenText = token ? token.text : '';
+    // console.log('DrawerTemplateHeaderProfile onAppObservableStoreChange, tokenText:', tokenText);
+    const showNegativeModalFromMessage = tokenText.includes('showNegativeFeedbackModal') && tokenText.includes('SETTINGS');
+    if (showNegativeModalFromMessage) {
+      const showingNegativeFeedbackModal = AppObservableStore.getShowingNegativeFeedbackModal();
+      if (!showingNegativeFeedbackModal && showNegativeModalFromMessage) {
+        // console.log('DrawerTemplateHeaderProfile onAppObservableStoreChange, setShowNegativeModal(true)');
+        setShowNegativeModal(true);
+      }
+    }
     const set = AppObservableStore.getDrawerOpen(drawerOpenGlobalVariableName);
     if (set) {
       setDrawerOpen(true);
@@ -78,6 +91,14 @@ function DrawerTemplateHeaderProfile (props) {
     }, 100);
   }, []);
 
+  const element = document.getElementById('feedback-form');
+  const showingNegativeFeedbackModal = element ? element.checkVisibility({
+    opacityProperty: true,
+    visibilityProperty: true
+  }) : false;
+
+  const initialEmail = VoterStore.getVoterEmail();
+
   return (
     <Drawer
       anchor="right"
@@ -117,6 +138,9 @@ function DrawerTemplateHeaderProfile (props) {
       <DrawerTemplateHeaderProfileWrapper>
         {mainContentJsx}
       </DrawerTemplateHeaderProfileWrapper>
+      {showNegativeModal && !showingNegativeFeedbackModal && (
+        <ReviewAppModal initialEmail={initialEmail} />
+      )}
     </Drawer>
   );
 }

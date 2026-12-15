@@ -29,9 +29,8 @@ export default function DisplayWhileRetrievingBallot ({ ballotWithAllItems }) {
       }, 3000);
 
       return () => clearTimeout(timer);
-    } else {
-      return null;
     }
+    return undefined;
   }, [ballotWithAllItems]);
 
   useEffect(() => {
@@ -55,8 +54,8 @@ export default function DisplayWhileRetrievingBallot ({ ballotWithAllItems }) {
   const showAddBallotItemModal = () => {
     console.log('DisplayWhileRetrievingBallot showAddBallotItemModal');
     AppObservableStore.setShowAddBallotItemModal(true);
-  }
-  
+  };
+
   const showSelectBallotModalChooseElection = () => {
     const showEditAddress = false;
     const showSelectBallotModal = true;

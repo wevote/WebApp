@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import React, { Component, Suspense } from 'react';
+import React, { Component } from 'react';
 import styled from 'styled-components';
 import DesignTokenColors from '../../common/components/Style/DesignTokenColors';
 import { renderLog } from '../../common/utils/logging';
@@ -9,8 +9,6 @@ import OrganizationStore from '../../stores/OrganizationStore';
 import VoterStore from '../../stores/VoterStore';
 import { getPositionFollowersCount } from './opinionsHelpers';
 import PositionList from './PositionList';
-
-const VoterPositionEntryAndDisplay = React.lazy(() => import(/* webpackChunkName: 'VoterPositionEntryAndDisplay' */ '../PositionItem/VoterPositionEntryAndDisplay'));
 
 const OPINIONS_TO_SHOW = 2;
 
@@ -61,33 +59,25 @@ class CandidateOpinionsColumn extends Component {
 
   render () {
     renderLog('CandidateOpinionsColumn');
-    const { candidateWeVoteId, hasOtherColumns, politicianWeVoteId } = this.props;
+    const { hasOtherColumns } = this.props;
     const { opinions, opinionsCount } = this.state;
     const hideHeader = !hasOtherColumns && opinionsCount === 0;
     const headerText = opinionsCount > 0 ? `${opinionsCount} ${opinionsCount === 1 ? 'Opinion' : 'Opinions'}` : 'Opinions';
 
     return (
-      <OpinionsWrapper>
+      <OpinionsWrapper $hasOtherColumns={hasOtherColumns}>
         {!hideHeader && <OpinionsCountHeader>{headerText}</OpinionsCountHeader>}
 
-        <Suspense fallback={<span />}>
-          <VoterPositionEntryAndDisplay
-            ballotItemWeVoteId={candidateWeVoteId}
-            compactMode
-            externalUniqueId={`CandidateOpinionsColumn-${candidateWeVoteId}`}
-            noBottomMargin={opinionsCount === 0}
-            politicianWeVoteId={politicianWeVoteId}
-          />
-        </Suspense>
-
         {opinions.length > 0 && (
-          <PositionList
-            compactMode
-            incomingPositionList={opinions}
-            maxToShow={OPINIONS_TO_SHOW}
-            onSeeMoreClick={this.onClickShowOrganizationModalWithPositions}
-            positionListExistsTitle={<span />}
-          />
+          <PublicOpinions>
+            <PositionList
+              compactMode
+              incomingPositionList={opinions}
+              maxToShow={OPINIONS_TO_SHOW}
+              onSeeMoreClick={this.onClickShowOrganizationModalWithPositions}
+              positionListExistsTitle={<span />}
+            />
+          </PublicOpinions>
         )}
       </OpinionsWrapper>
     );
@@ -97,19 +87,27 @@ class CandidateOpinionsColumn extends Component {
 CandidateOpinionsColumn.propTypes = {
   candidateWeVoteId: PropTypes.string.isRequired,
   hasOtherColumns: PropTypes.bool,
-  politicianWeVoteId: PropTypes.string,
 };
 
 const OpinionsCountHeader = styled('div')`
+  grid-area: opinions-heading;
   color: ${DesignTokenColors.neutralUI900};
   font-size: 14px;
   font-weight: 500;
-  margin-bottom: 8px;
+  padding-bottom: 8px;
 `;
 
 const OpinionsWrapper = styled('div')`
-  display: flex;
-  flex-direction: column;
+  display: contents;
+  > div {
+    border-left: ${({ $hasOtherColumns }) => ($hasOtherColumns ? '1px solid #ddd' : 'none')};
+    padding-left: ${({ $hasOtherColumns }) => ($hasOtherColumns ? '16px' : '0')};
+  }
+`;
+
+const PublicOpinions = styled('div')`
+  grid-area: public-opinions;
+  padding-top: 12px;
 `;
 
 export default CandidateOpinionsColumn;

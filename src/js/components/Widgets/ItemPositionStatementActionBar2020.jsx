@@ -263,7 +263,7 @@ class ItemPositionStatementActionBar2020 extends Component {
                 className="postsave-button"
                 variant="outlined"
                 color="primary"
-                classes={{ outlinedPrimary: classes.buttonOutlinedPrimary }}
+                classes={{ outlined: classes.buttonOutlinedPrimary }}
                 onClick={this.togglePositionStatementModal}
                 type="submit"
                 size="small"
@@ -362,7 +362,7 @@ const styles = (theme) => ({
   },
 });
 
-const Wrapper = styled('div', {
+const Wrapper = styled('div').withConfig({
   shouldForwardProp: (prop) => !['shownInList'].includes(prop),
 })(({ shownInList }) => (`
   ${shownInList ? '' : (

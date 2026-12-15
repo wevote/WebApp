@@ -8,7 +8,8 @@ import DesignTokenColors from '../Style/DesignTokenColors';
 
 const ChallengeParticipantFirstRetrieveController = React.lazy(() => import(/* webpackChunkName: 'ChallengeParticipantFirstRetrieveController' */ '../ChallengeParticipant/ChallengeParticipantFirstRetrieveController'));
 
-function JoinedAndDaysLeft ({ challengeWeVoteId, borderSwitcher, padding }) {
+// Default borderSwitcher true shows border around the joined and days left info
+function JoinedAndDaysLeft ({ challengeWeVoteId, borderSwitcher = true, padding = '5px 10px' }) {
   // eslint-disable-next-line no-unused-vars
   const [daysLeft, setDaysLeft] = React.useState(0);
   const [voterIsChallengeParticipant, setVoterIsChallengeParticipant] = React.useState(false);
@@ -56,10 +57,6 @@ JoinedAndDaysLeft.propTypes = {
   borderSwitcher: PropTypes.bool,
   padding: PropTypes.string,
 };
-JoinedAndDaysLeft.defaultProps = {
-  borderSwitcher: true, // Default true shows border around the joined and days left info
-  padding: '5px 10px', // Default padding
-};
 
 // Styled Components
 const InfoIcon = styled('img')`
@@ -75,7 +72,7 @@ const InfoWrapper = styled('div')`
   width: 100%;
 `;
 
-const JoinedInfoWrapper = styled('div', {
+const JoinedInfoWrapper = styled('div').withConfig({
   shouldForwardProp: (prop) => !['borderSwitcher', 'padding'].includes(prop),
 })(({ borderSwitcher, padding }) => `
   align-items: center;

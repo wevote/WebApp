@@ -88,6 +88,16 @@ class VoterEmailAddressEntry extends Component {
     // }
   }
 
+  static getDerivedStateFromError (error) {
+    console.error(`${__filename} error derived state: ${error}`);
+    return { hasError: true };
+  }
+
+  componentDidCatch (error, info) {
+    // We should get this information to Splunk!
+    console.error(`${__filename} caught error: ${error} with info: `, info);
+  }
+
   componentWillUnmount () {
     this.voterStoreListener.remove();
     this._isMounted = false;
@@ -485,12 +495,15 @@ class VoterEmailAddressEntry extends Component {
             error={displayIncorrectEmailError}
             helperText={(displayIncorrectEmailError) ? 'Enter valid email address' : ''}
             id="enterVoterEmailAddress"
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Mail />
-                </InputAdornment>
-              ) }}
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Mail />
+                  </InputAdornment>
+                ),
+              },
+            }}
             label="Email"
             name="voter_email_address"
             onBlur={this.onBlur}
@@ -855,14 +868,14 @@ const CancelButtonContainer = styled('div')`
   width: fit-content;
 `;
 
-const EmailSection = styled('div', {
+const EmailSection = styled('div').withConfig({
   shouldForwardProp: (prop) => !['isWeb'].includes(prop),
 })(({ isWeb }) => (`
   margin-top: ${isWeb ? '0' : '0'};
   width: 100%;
 `));
 
-const Wrapper = styled('div', {
+const Wrapper = styled('div').withConfig({
   shouldForwardProp: (prop) => !['isWeb'].includes(prop),
 })(({ isWeb }) => (`
   margin-top: ${isWeb ? '0' : '0'};

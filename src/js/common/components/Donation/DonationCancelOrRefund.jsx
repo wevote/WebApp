@@ -80,45 +80,45 @@ export default class DonationCancelOrRefund extends Component {
             </p>
 
             <Grid container spacing={1} style={{ paddingLeft: '0px', backgroundColor: '#08000008', margin: '8px 0 24px 0' }}>
-              <Grid item xs={6} style={{ maxWidth: '40%' }}>
+              <Grid size={6} style={{ maxWidth: '40%' }}>
                 <div>Created:</div>
               </Grid>
-              <Grid item xs="auto">
+              <Grid size="auto">
                 <div>{moment.utc(item.created).local().format('MMM D, YYYY,  h:mm a')}</div>
               </Grid>
 
-              <Grid item xs={6} style={{ maxWidth: '40%' }}>
+              <Grid size={6} style={{ maxWidth: '40%' }}>
                 <div>{refundDonation ? 'Amount:' : 'Monthly:'}</div>
               </Grid>
-              <Grid item xs={6}>
+              <Grid size={6}>
                 <div>{`$${amount}`}</div>
               </Grid>
 
-              <Grid item xs={6} style={{ maxWidth: '40%' }}>
+              <Grid size={6} style={{ maxWidth: '40%' }}>
                 <div>Funding:</div>
               </Grid>
-              <Grid item xs={6}>
+              <Grid size={6}>
                 <div>{funding || 'Credit'}</div>
               </Grid>
 
-              <Grid item xs={6} style={{ maxWidth: '40%' }}>
+              <Grid size={6} style={{ maxWidth: '40%' }}>
                 <div>Card brand:</div>
               </Grid>
-              <Grid item xs={6}>
+              <Grid size={6}>
                 <div>{brand}</div>
               </Grid>
 
-              <Grid item xs={6} style={{ maxWidth: '40%' }}>
+              <Grid size={6} style={{ maxWidth: '40%' }}>
                 <div>Last digits:</div>
               </Grid>
-              <Grid item xs={6}>
+              <Grid size={6}>
                 <div>{last4}</div>
               </Grid>
 
-              <Grid item xs={6} style={{ maxWidth: '40%' }}>
+              <Grid size={6} style={{ maxWidth: '40%' }}>
                 <div>Card expires:</div>
               </Grid>
-              <Grid item xs={6}>
+              <Grid size={6}>
                 <div>{expires}</div>
               </Grid>
             </Grid>

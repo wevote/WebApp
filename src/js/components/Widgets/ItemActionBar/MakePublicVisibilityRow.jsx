@@ -15,7 +15,7 @@ import styled from 'styled-components';
  * isPublic=true   →  "Choice & opinion visible to public. ···"
  */
 
-export default function MakePublicVisibilityRow ({ isPublic, onMakePublic, onDotsClick }) {
+export default function MakePublicVisibilityRow ({ isPublic = false, onMakePublic = (() => {}), onDotsClick = (() => {})}) {
   return (
     <Wrapper>
       <TopRow>
@@ -58,11 +58,6 @@ MakePublicVisibilityRow.propTypes = {
   onDotsClick: PropTypes.func,
 };
 
-MakePublicVisibilityRow.defaultProps = {
-  isPublic: false,
-  onMakePublic: () => {},
-  onDotsClick: () => {},
-};
 
 // Styled Components
 
@@ -85,7 +80,9 @@ const DotsButton = styled('button')`
   }
 `;
 
-const MakePublicButton = styled('span')`
+const MakePublicButton = styled('span').withConfig({
+  shouldForwardProp: (prop) => !['label', 'labelPublic'].includes(prop),
+})`
   display: inline-flex;
   align-items: center;
   cursor: pointer;
@@ -122,7 +119,7 @@ const TopRow = styled('div')`
   gap: 8px;
 `;
 
-const VisibilityText = styled('span', {
+const VisibilityText = styled('span').withConfig({
   shouldForwardProp: (prop) => prop !== 'isPublic',
 })(({ isPublic }) => (`
   color: #555;

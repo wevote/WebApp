@@ -16,7 +16,10 @@ import historyPush from '../common/utils/historyPush';
 import { isWebApp } from '../common/utils/isCordovaOrWebApp';
 import Cookies from '../common/utils/js-cookie/Cookies';
 import { renderLog } from '../common/utils/logging';
-import { DualHeaderContainer, PageContentContainer } from '../components/Style/pageLayoutStyles';
+import {
+  BallotFilterContainer, BallotHeaderGroup, DualHeaderContainer,
+  PageContentContainer,
+} from '../components/Style/pageLayoutStyles';
 import BallotItemReadyToVote from '../components/Vote/BallotItemReadyToVote';
 import FindPollingLocation from '../components/Vote/FindPollingLocation';
 import ReturnOfficialBallot from '../components/Vote/ReturnOfficialBallot';
@@ -218,9 +221,14 @@ class Vote extends Component {
     }
   }
 
+  static getDerivedStateFromError (error) {
+    console.error(`${__filename} error derived state: ${error}`);
+    return { hasError: true };
+  }
+
   componentDidCatch (error, info) {
     // We should get this information to Splunk!
-    console.error('Ballot caught error: ', `${error} with info: `, info);
+    console.error('Vote caught error: ', `${error} with info: `, info);
   }
 
   componentWillUnmount () {
@@ -234,12 +242,6 @@ class Vote extends Component {
     this.supportStoreListener.remove();
     this.voterGuideStoreListener.remove();
     this.voterStoreListener.remove();
-  }
-
-  // See https://reactjs.org/docs/error-boundaries.html
-  static getDerivedStateFromError (error) { // eslint-disable-line no-unused-vars
-    // Update state so the next render will show the fallback UI, We should have a 'Oh snap' page
-    return { hasError: true };
   }
 
   onAppObservableStoreChange () {
@@ -421,10 +423,10 @@ class Vote extends Component {
               <div className="row">
                 <div className="col-md-12">
                   <Helmet title="Vote - WeVote" />
-                  <header className="ballot__header__group">
+                  <BallotHeaderGroup>
                     <BallotTitleHeader />
-                  </header>
-                  <div className="ballot__filter__container">
+                  </BallotHeaderGroup>
+                  <BallotFilterContainer>
                     <BallotFilterRow>
                       <div className="ballot__item-filter-tabs">
                         { ballotWithItemsFromCompletionFilterType && ballotWithItemsFromCompletionFilterType.length ? (
@@ -440,7 +442,7 @@ class Vote extends Component {
                         ) : null}
                       </div>
                     </BallotFilterRow>
-                  </div>
+                  </BallotFilterContainer>
                 </div>
               </div>
             </div>

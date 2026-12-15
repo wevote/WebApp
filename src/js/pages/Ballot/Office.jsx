@@ -1,30 +1,31 @@
-import React, { useState, useEffect, Suspense, useCallback, useRef } from 'react';
+import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useHistory, useParams } from 'react-router-dom';
 import styled from 'styled-components';
 import ActivityActions from '../../actions/ActivityActions';
 import AnalyticsActions from '../../actions/AnalyticsActions';
+import BallotActions from '../../actions/BallotActions';
 import CandidateActions from '../../actions/CandidateActions';
 import ElectionActions from '../../actions/ElectionActions';
 import IssueActions from '../../actions/IssueActions';
 import OfficeActions from '../../actions/OfficeActions';
 import LoadingWheel from '../../common/components/Widgets/LoadingWheel';
-import toTitleCase from '../../common/utils/toTitleCase';
-import { DualHeaderContainer, getTopOffsetDueToHeadroomWrapper, HeaderContentContainer, HeaderContentOuterContainer, PageContentContainer } from '../../components/Style/pageLayoutStyles';
 import AppObservableStore, { messageService } from '../../common/stores/AppObservableStore';
+import apiCalming from '../../common/utils/apiCalming';
+import { isIPhoneDuo } from '../../common/utils/cordovaUtils';
+import { isWebApp } from '../../common/utils/isCordovaOrWebApp';
+import { renderLog } from '../../common/utils/logging';
+import toTitleCase from '../../common/utils/toTitleCase';
+import BallotItemCompressed from '../../components/Ballot/BallotItemCompressed';
+import BallotTitleHeader from '../../components/Ballot/BallotTitleHeader';
+import { BallotHeaderGroup, DualHeaderContainer, getTopOffsetDueToHeadroomWrapper, HeaderContentContainer, HeaderContentOuterContainer, PageContentContainer } from '../../components/Style/pageLayoutStyles';
 import BallotStore from '../../stores/BallotStore';
 import CandidateStore from '../../stores/CandidateStore';
 import ElectionStore from '../../stores/ElectionStore';
 import IssueStore from '../../stores/IssueStore';
 import OfficeStore from '../../stores/OfficeStore';
 import VoterStore from '../../stores/VoterStore';
-import { renderLog } from '../../common/utils/logging';
-import apiCalming from '../../common/utils/apiCalming';
 import { sortCandidateList } from '../../utils/positionFunctions';
-import BallotItemCompressed from '../../components/Ballot/BallotItemCompressed';
-import BallotTitleHeader from '../../components/Ballot/BallotTitleHeader';
-import { isWebApp } from '../../common/utils/isCordovaOrWebApp';
-import BallotActions from '../../actions/BallotActions';
 
 
 // This is related to pages/VoterGuide/OrganizationVoterGuideOffice
@@ -135,7 +136,7 @@ function Office () {
       currentOfficeWeVoteId = params.office_we_vote_id;
     }
     const currentOffice = OfficeStore.getOffice(currentOfficeWeVoteId);
-    console.log('Office.jsx onOfficeStoreChange:', currentOfficeWeVoteId, ', office:', currentOffice);
+    // console.log('Office.jsx onOfficeStoreChange:', currentOfficeWeVoteId, ', office:', currentOffice);
     let newCandidate;
     const newCandidateList = [];
     if (currentOffice && currentOffice.ballot_item_display_name) {
@@ -280,7 +281,7 @@ function Office () {
         <HeaderContentOuterContainer>
           <HeaderContentContainer>
             <div className="col-md-12">
-              <header className="ballot__header__group">
+              <BallotHeaderGroup>
                 <BallotTitleHeaderContainer>
                   <BallotTitleHeader
                     showShareButton={false}
@@ -293,11 +294,11 @@ function Office () {
                     onViewBallotClick={handleViewBallotClick}
                   />
                 </BallotTitleHeaderContainer>
-              </header>
+              </BallotHeaderGroup>
             </div>
           </HeaderContentContainer>
         </HeaderContentOuterContainer>
-        <hr className="office-header-divider" />
+        <OfficeHeaderDivider />
       </DualHeaderContainer>
       <PageContentContainer>
         <div className="container-fluid">
@@ -331,6 +332,18 @@ Office.propTypes = {
   // match: PropTypes.object.isRequired,
 };
 
+const BallotTitleHeaderContainer = styled('div')`
+  margin-top: ${isIPhoneDuo() ? '46px' : '50px'};
+  transition: ${isWebApp() ? 'all 150ms ease-in' : ''};
+`;
+
+const OfficeHeaderDivider = styled('hr')`
+  margin: 0;
+  width: 200%;
+  left: -300px;
+  position: absolute
+`;
+
 const OfficeWrapper = styled('div')(({ theme }) => (`
   padding-top: 100px;
   margin: 0 15px;
@@ -338,11 +351,6 @@ const OfficeWrapper = styled('div')(({ theme }) => (`
     padding-top: 160px;
   }
 `));
-
-const BallotTitleHeaderContainer = styled('div')`
-  margin-top: 50px;
-  transition: ${isWebApp() ? 'all 150ms ease-in' : ''};
-`;
 
 export default Office;
 

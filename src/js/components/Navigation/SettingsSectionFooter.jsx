@@ -7,6 +7,7 @@ import { isIPad } from '../../common/utils/cordovaUtils';
 import { isCordova, isWebApp } from '../../common/utils/isCordovaOrWebApp';
 import { renderLog } from '../../common/utils/logging';
 import webAppConfig from '../../config';
+import { appReviewImmediately } from '../../utils/appReviewFunctions';
 import { DeviceInformationSpan, TermsAndPrivacyText } from '../Style/pageLayoutStyles';
 import DeviceDialog from '../Widgets/DeviceDialog';
 
@@ -68,6 +69,12 @@ class SettingsSectionFooter extends Component {
     this.setState({ showDeviceDialog: true });
   }
 
+  reviewImmediately (page) {
+    console.log(' reviewImmediately before setNegativeFeedbackPage page: ', page);
+    AppObservableStore.setNegativeFeedbackPage(page);
+    appReviewImmediately();
+  }
+
   render () {
     renderLog('SettingsSectionFooter');  // Set LOG_RENDER_EVENTS to log all renders
     const { centered } = this.props;
@@ -78,6 +85,11 @@ class SettingsSectionFooter extends Component {
 
     return (
       <Wrapper>
+        <OneRow centered={centered}>
+          <span className="u-cursor--pointer u-link-color-on-hover" onClick={() => this.reviewImmediately('SETTINGS')}>
+            Review this app!
+          </span>
+        </OneRow>
         <OneRow centered={centered}>
           <span className="u-cursor--pointer u-link-color-on-hover" onClick={this.openHowItWorksModal}><TermsAndPrivacyText id="footerLinkHowItWorks">How&nbsp;It&nbsp;Works</TermsAndPrivacyText></span>
           <span style={{ paddingLeft: 15 }} />
@@ -155,7 +167,7 @@ SettingsSectionFooter.propTypes = {
   drawerOpenGlobalVariableName: PropTypes.string,
 };
 
-const DoesNotSupport = styled('div', {
+const DoesNotSupport = styled('div').withConfig({
   shouldForwardProp: (prop) => !['centered'].includes(prop),
 })(({ centered }) => (`
   color: #999;
@@ -166,7 +178,7 @@ const DoesNotSupport = styled('div', {
   ${isIPad ? 'width: 210px;' : ''}
 `));
 
-const OneRow = styled('div', {
+const OneRow = styled('div').withConfig({
   shouldForwardProp: (prop) => !['centered'].includes(prop),
 })(({ centered }) => (`
   ${centered ? 'display: flex;' : ''}

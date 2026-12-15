@@ -320,7 +320,7 @@ class SettingsSharing extends Component {
                   checked={hideLogo}
                   onChange={this.handleToggleHideLogo}
                   value="hideLogo"
-                  inputProps={{ 'aria-label': 'Hide logo switch' }}
+                  slotProps={{ input: { 'aria-label': 'Hide logo switch' } }}
                 />
               </SharingColumn>
             </SharingRow>
@@ -546,7 +546,7 @@ class SettingsSharing extends Component {
                   id={`chosenPreventSharingOpinions-${externalUniqueId}`}
                   onChange={this.handleTogglePreventSharingOpinions}
                   value="chosenPreventSharingOpinions"
-                  inputProps={{ 'aria-label': 'Prevent sharing opinions switch' }}
+                  slotProps={{ input: { 'aria-label': 'Prevent sharing opinions switch' } }}
                 />
               </SharingColumn>
             </SharingRow>

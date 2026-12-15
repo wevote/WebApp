@@ -54,7 +54,7 @@ class SplitIconButton extends PureComponent {
     return (
       <Button
         className={classes.splitButton}
-        classes={{ root: classes.splitButton, label: classes.label }}
+        classes={{ root: classes.splitButton }}
         disabled={disabled}
         id={`${externalUniqueId}-splitIconButton`}
         title={title}
@@ -109,12 +109,6 @@ SplitIconButton.propTypes = {
 };
 
 const styles = () => ({
-  label: {
-    // padding: '10px 0 !important',
-    height: '100%',
-    display: 'flex',
-    alignItems: 'center',
-  },
   splitButton: {
     boxShadow: 'none !important',
     // minWidth: 270,
@@ -151,7 +145,7 @@ const SplitButtonSeparatorRight = styled('div')`
   right: 44px;
 `;
 
-const SplitButtonIcon = styled('span', {
+const SplitButtonIcon = styled('span').withConfig({
   shouldForwardProp: (prop) => !['adjustedIconWidth'].includes(prop),
 })(({ adjustedIconWidth }) => (`
   flex: none;
@@ -162,7 +156,7 @@ const SplitButtonIcon = styled('span', {
   width: ${adjustedIconWidth ? `${adjustedIconWidth}px;` : 'width: 44px;'}
 `));
 
-const SplitButtonText = styled('span', {
+const SplitButtonText = styled('span').withConfig({
   shouldForwardProp: (prop) => !['compressedsize'].includes(prop),
 })(({ compressedsize }) => (`
   padding: 8px 8px 8px;

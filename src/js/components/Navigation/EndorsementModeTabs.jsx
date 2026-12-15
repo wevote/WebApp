@@ -64,7 +64,7 @@ class EndorsementModeTabs extends Component {
       <Tabs
         value={this.getSelectedTab()}
         indicatorColor="primary"
-        classes={{ root: classes.tabsRoot, flexContainer: classes.tabsFlexContainer, scroller: classes.scroller }}
+        classes={{ root: classes.tabsRoot, list: classes.tabsFlexContainer, scroller: classes.scroller }}
       >
         {/* labelContainer: classes.tabLabelContainer, */}
         <Tab

@@ -53,11 +53,11 @@ class BrowserPushMessage extends Component {
           vertical: 'bottom',
           horizontal: 'center',
         }}
-        open={openSnackbar}
+        open={Boolean(openSnackbar)}
         autoHideDuration={5000}
         onClose={this.handleClose}
-        ContentProps={{
-          'aria-describedby': 'message-id',
+        slotProps={{
+          content: { 'aria-describedby': 'message-id' },
         }}
         message={<span id="message-id">{message}</span>}
         action={[

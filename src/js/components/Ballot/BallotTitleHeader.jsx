@@ -10,8 +10,8 @@ import styled from 'styled-components';
 import DesignTokenColors from '../../common/components/Style/DesignTokenColors';
 import AppObservableStore from '../../common/stores/AppObservableStore';
 import { convertStateCodeToStateText } from '../../common/utils/addressFunctions';
-import { isAndroidSizeWide, isIPad } from '../../common/utils/cordovaUtils';
-import { formatDateToMonthDayYear } from '../../common/utils/dateFormat';
+import { isAndroidSizeWide, isIPad, isIPhoneDuo } from '../../common/utils/cordovaUtils';
+import { formatDateToMonthDayYear, nextNationalElectionYYYYMMDDText } from '../../common/utils/dateFormat';
 import daysUntil from '../../common/utils/daysUntil';
 import initializeMoment from '../../common/utils/initializeMoment';
 import { isAndroid } from '../../common/utils/isCordovaOrWebApp';
@@ -33,7 +33,7 @@ function BallotOfficeHeader ({
 }) {
   return (
     <InlineOfficeHeader>
-      <span>
+      <div>
         <span className="u-show-mobile">
           Ballot Section for
         </span>
@@ -46,7 +46,7 @@ function BallotOfficeHeader ({
         <strong style={{ fontWeight: 500 }}>
           {officeName}
         </strong>
-      </span>
+      </div>
 
       <ViewBallotButton onClick={onViewBallotClick}>
         View full ballot
@@ -126,7 +126,8 @@ class BallotTitleHeader extends Component {
     }
     const electionDayTextFormatted = electionDayText && window.moment ? window.moment(electionDayText).format('MMM Do, YYYY') : '';
     const electionDayTextObject = electionDayText && window.moment ? <span>{electionDayTextFormatted}</span> : null;
-    const nextNationalElectionDayText = `${BallotStore.nextNationalElectionDayText || '2026-11-03'}`;
+    const nextNationalElectionYYYYMMDDTextFallback = nextNationalElectionYYYYMMDDText();  // '2028-11-07', '2030-11-05'
+    const nextNationalElectionDayText = `${BallotStore.nextNationalElectionDayText || nextNationalElectionYYYYMMDDTextFallback}`;
     // console.log('nextNationalElectionDayText:', nextNationalElectionDayText);
     initializeMoment(() => {
       const { moment } = window;
@@ -491,6 +492,7 @@ const BallotShareWrapper = styled('div')`
 
 const BallotTitleHeaderWrapper = styled('div')`
   min-height: ${isAndroid() ? '110px' : '90px'};
+  ${isIPhoneDuo() ? 'min-height: 0' : ''}
   height: auto;
 `;
 
@@ -500,7 +502,8 @@ const ViewBallotButton = styled.button`
   border: 1px solid #ddd;
   border-radius: 20px;
   cursor: pointer;
-  padding: 6px 6px;
+  // padding: 6px 6px;
+  padding: 1px 6px; // 2026-11-15 Temporarily reducing the vertical padding because of a spacing issue on Office page, where the bottom of the "View full ballot" button is getting cropped on the bottom.
   font-weight: 400;
   &:hover {
     background: ${DesignTokenColors.primary800};

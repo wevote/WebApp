@@ -26,7 +26,7 @@ function toVimeoEmbedUrl (url) {
   return `https://player.vimeo.com/video/${videoId}${privateHash ? `?h=${privateHash}` : ''}`;
 }
 
-function OfficeInfoModal ({ isOpen, onClose, officeExplanation, officeName, officeWeVoteId, videoUrlHorizontal, videoUrlVertical }) {
+function OfficeInfoModal ({ isOpen, onClose, officeExplanation, officeHeldWeVoteId, officeName, officeWeVoteId, videoUrlHorizontal, videoUrlVertical }) {
   const embedUrlHorizontal = toVimeoEmbedUrl(videoUrlHorizontal);
   const embedUrlVertical = toVimeoEmbedUrl(videoUrlVertical);
   // playsinline keeps iOS from forcing fullscreen-only playback; Vimeo has no option to pin controls, tapping the video reveals them
@@ -46,9 +46,12 @@ function OfficeInfoModal ({ isOpen, onClose, officeExplanation, officeName, offi
         <br className="mobile-break" />
         <strong>{officeName}</strong>
       </Title>
-      {officeWeVoteId && (
+      {(officeWeVoteId || officeHeldWeVoteId) && (
         <HeaderActionsOfficeInfo>
-          <OfficeHeaderTripleDotMenu officeWeVoteId={officeWeVoteId} />
+          <OfficeHeaderTripleDotMenu
+            officeHeldWeVoteId={officeHeldWeVoteId}
+            officeWeVoteId={officeWeVoteId}
+          />
           <VerticalLine />
         </HeaderActionsOfficeInfo>
       )}
@@ -132,6 +135,7 @@ OfficeInfoModal.propTypes = {
   isOpen: PropTypes.bool.isRequired,
   onClose: PropTypes.func.isRequired,
   officeExplanation: PropTypes.string,
+  officeHeldWeVoteId: PropTypes.string,
   officeName: PropTypes.string.isRequired,
   officeWeVoteId: PropTypes.string,
   videoUrlHorizontal: PropTypes.string,

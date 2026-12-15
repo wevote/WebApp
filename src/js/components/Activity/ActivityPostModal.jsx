@@ -111,7 +111,7 @@ function ActivityPostModal (props) {
             src={voterPhotoUrlMedium || avatarGeneric()}
           />
           <InputBase
-            classes={{ root: classes.inputStyles, inputMultiline: classes.inputMultiline }}
+            classes={{ root: classes.inputStyles, input: classes.inputMultiline }}
             id={`activityPostModalStatementText-${activityTidbitWeVoteId}-${externalUniqueId}`}
             inputRef={activityPostInputRef}
             multiline

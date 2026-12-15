@@ -1,10 +1,10 @@
 import VoterActions from './actions/VoterActions';
 import AppObservableStore from './common/stores/AppObservableStore';
-import { getCordovaScreenHeight, isIOS, isIOSAppOnMac, isIPad, isSimulator, prepareForCordovaKeyboard, restoreStylesAfterCordovaKeyboard } from './common/utils/cordovaUtils';
+import { getCordovaScreenHeight, isIOS, isIOSAppOnMac, isIPad, isIPhoneDuo, isSimulator, prepareForCordovaKeyboard, restoreStylesAfterCordovaKeyboard } from './common/utils/cordovaUtils';
 import initializejQuery from './common/utils/initializejQuery';
 import { isAndroid, isCordova } from './common/utils/isCordovaOrWebApp';
 import Cookies from './common/utils/js-cookie/Cookies';
-import { httpLog } from './common/utils/logging';
+import { cordovaOffsetLog, httpLog } from './common/utils/logging';
 import TwitterSignIn from './components/Twitter/TwitterSignIn';
 import webAppConfig from './config';
 import VoterStore from './stores/VoterStore';
@@ -131,7 +131,7 @@ function initializeCordovaPluginAppRate () {
             url,
             barColor: '#0000ff',          // on iOS 10+ you can change the background color as well
             controlTintColor: '#00ffff',  // on iOS 10+ you can override the default tintColor
-            tintColor: '#00ffff',         // should be set to same value as controlTintColor and will be a fallback on older ios
+            tintColor: '#00ffff',         // should be set to same value as controlTintColor and will be a fallback on older iOS
           },
           // this success handler will be invoked for the lifecycle events 'opened', 'loaded' and 'closed'
           (result) => {
@@ -156,6 +156,7 @@ function initializeCordovaPluginAppRate () {
     },
     callbacks: {
       handleNegativeFeedback: () => {
+        console.log('Cordova:   CordovaPluginAppRate handleNegativeFeedback callback');
         const page = AppObservableStore.getNegativeFeedbackPage();
         AppObservableStore.setShowNegativeFeedbackModal(page);
         console.log(`Cordova:   handleNegativeFeedback callback entry, AppObservableStore.setShowNegativeFeedbackModal(${page})`);
@@ -165,6 +166,7 @@ function initializeCordovaPluginAppRate () {
         callback(1); // cause immediate click on 'Rate Now' button
       },
       onButtonClicked: (buttonIndex) => {
+        // Note for iOS:  you can't rate the app from a simulator, it has to be for a real physical iPhone,
         console.log(`Cordova:   CordovaPluginAppRate onButtonClicked -> ${buttonIndex}`);
         if (buttonIndex === 3) {
           // buttonIndex === 3, means "cordova-plugin-apprate" has invoked AppRate.navigateToAppStore()
@@ -193,12 +195,39 @@ export function initializationForCordova (startReact) {
     console.log('Cordova:   Startup sequence 2: Wait for pbakondy screensize');
     if (isIPad()) {
       document.querySelector('body').style.height = getCordovaScreenHeight();
-      console.log('Cordova:   Initial "body" height for iPad = calculation disabled '); // , result.height / result.scale);
+      console.log('Cordova:   Initial "body" height for iPad = calculation disabled '); // , result.height / result.scale;
     }
-    if (isAndroid()) {
-      // July 2025, Android "backbutton" is not handled since pushHistory is only keeping the previous location, so pressing "backbutton" twice would be a mess
-      // Also it was originally noted as a bug in the How it Works dialog, which would be a special case that would not use pushHistory
-      document.addEventListener('backbutton', () => {}, false);
+    window.IPhoneDuoFolded = false;
+    if (isIPhoneDuo()) {
+      console.log('Cordova:   Special container padding overrides for iPhoneDuo have been set');
+      const containers = document.querySelectorAll('.container');
+
+      let i = 0;
+      containers.forEach((container) => {
+        console.log('Cordova:   Special container ', ++i);
+        // Override specific CSS properties
+        /* eslint no-param-reassign: 0 */
+        container.style.paddingLeft = 'env(safe-area-inset-left)';
+        container.style.paddingRight = 'env(safe-area-inset-right)';
+      });
+
+      // November 2026:  Hide the status bar for the duo, that looks like a WI-FI symbol surrounded by a solid and dotted at bottom circle
+      // since it hangs over the content, and to do it "right" would require moving out bottom menu to the right side (and left for lefties?)
+      console.log('Cordova:   Hiding the iPhoneDuo status icon');
+      window.statusbar.setBackgroundColor('#000000');
+      window.statusbar.visible = false;
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', () => {
+          cordovaOffsetLog('Cordova:   iPhoneDuo new visual width: ', window.visualViewport.width);
+          window.IPhoneDuoFolded = window.visualViewport.width < 500;       // Original duo is 382 folded and 951 unfolded
+        });
+      }
+      if (isAndroid()) {
+        // July 2025, Android "backbutton" is not handled since pushHistory is only keeping the previous location, so pressing "backbutton" twice would be a mess
+        // Also it was originally noted as a bug in the How it Works dialog, which would be a special case that would not use pushHistory
+        document.addEventListener('backbutton', () => {}, false);
+      }
     }
     initializejQuery(() => {
       const { $ } = window;
@@ -256,11 +285,16 @@ export function initializationForCordova (startReact) {
 
           // Prevent the app from rotating to Landscape -- mostly to simplify layout permutations
           try {
-            const { screen: { orientation: { lock } } } = window;
-            console.log('Cordova:   screen lock 1st try');
-            lock('portrait').then(() => {
+            if (isIPhoneDuo()) {
+              console.log('Cordova:   screen lock bypassed for iPhone Duo so it will re-render as unfolded');
               postLockInitialization(voterDeviceId, startReact);
-            });
+            } else {
+              const { screen: { orientation: { lock } } } = window;
+              console.log('Cordova:   screen lock 1st try');
+              lock('portrait').then(() => {
+                postLockInitialization(voterDeviceId, startReact);
+              });
+            }
           } catch (errLock) {
             try {
               // Aug 2023: The lock() API does show up, after a second or two, but adding a setTimout causes the app to hang
@@ -287,6 +321,7 @@ export function initializationForCordova (startReact) {
     if (isIOS() && window.Keyboard) {
       window.Keyboard.disableScroll(false);  // Aug 2022, need to set the initial state
     }
+    // console.log('Cordova:   screen lock Orientation is ' + screen.orientation.type);
   });
 }
 

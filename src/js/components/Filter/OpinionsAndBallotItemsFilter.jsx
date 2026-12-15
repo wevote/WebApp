@@ -158,6 +158,11 @@ class OpinionsAndBallotItemsFilter extends Component {
     }
   }
 
+  static getDerivedStateFromError (error) {
+    console.error(`${__filename} error derived state: ${error}`);
+    return { hasError: true };
+  }
+
   componentDidCatch (error, info) {
     // We should get this information to Splunk!
     console.error('OpinionsAndBallotItemsFilter caught error: ', `${error} with info: `, info);
@@ -480,7 +485,7 @@ const SortByContainer = styled('div')`
   align-items: center;
 `;
 
-const Wrapper = styled('div', {
+const Wrapper = styled('div').withConfig({
   shouldForwardProp: (prop) => !['showAllFilters'].includes(prop),
 })(({ showAllFilters }) => (`
   display: ${showAllFilters ? 'flex' : 'none'};

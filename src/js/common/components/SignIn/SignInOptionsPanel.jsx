@@ -340,7 +340,7 @@ export default class SignInOptionsPanel extends Component {
   hideDialogForCordovaLocal () {
     if (!this.state.hideDialogForCordova) {
       this.setState({ hideDialogForCordova: true });
-      $('.MuiDialog-paperScrollPaper').css('display', 'none');  // Manually hide the underlying dialog title
+      $('.MuiDialog-paper').css('display', 'none');  // Manually hide the underlying dialog title
     }
   }
 
@@ -664,7 +664,7 @@ const SignInOptionsTermsWrapper = styled('div')(({ theme }) => (`
   // }
 `));
 
-const Main = styled('div', {
+const Main = styled('div').withConfig({
   shouldForwardProp: (prop) => !['inModal'].includes(prop),
 })(({ inModal }) => (`
   margin-top: ${inModal ? '-16px' : '0'};

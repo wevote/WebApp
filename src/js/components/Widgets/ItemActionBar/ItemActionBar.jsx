@@ -2,7 +2,7 @@
 /* eslint-disable import/newline-after-import */
 /* eslint-disable import/order */
 /* eslint-disable react/jsx-indent */
-import { ChatBubbleOutline, Comment, Done, EditOutlined, NotInterested, ThumbDown, ThumbUp } from '@mui/icons-material';
+import { Comment, Done, EditOutlined, NotInterested, ThumbDown, ThumbUp } from '@mui/icons-material';
 import { Button } from '@mui/material';
 import withStyles from '@mui/styles/withStyles';
 import PropTypes from 'prop-types';
@@ -48,7 +48,10 @@ const shareIconSvg = '../../../../img/global/svg-icons/share-icon.svg';
 class ItemActionBar extends PureComponent {
   constructor (props) {
     super(props);
+    this.actionBarRowRef = React.createRef();
+    this.footerResizeObserver = null;
     this.state = {
+      candidateDetailsStacked: false,
       ballotItemWeVoteId: '',
       isOpposeAPIState: undefined,
       isOpposeLocalState: undefined,
@@ -130,6 +133,7 @@ class ItemActionBar extends PureComponent {
       // window.addEventListener('scroll', this.onScroll);
     }
     this.supportStoreListener = SupportStore.addListener(this.onSupportStoreChange.bind(this));
+    this.updateCandidateFooterLayout();
   }
 
   componentDidUpdate (prevProps) {
@@ -157,12 +161,17 @@ class ItemActionBar extends PureComponent {
         ballotItemWeVoteId,
       }, this.onNewBallotItemWeVoteId);
     }
+    this.updateCandidateFooterLayout();
   }
 
   componentWillUnmount () {
     // window.removeEventListener('scroll', this.onScroll);
     this.supportStoreListener.remove();
     this.appStateSubscription.unsubscribe();
+    if (this.footerResizeObserver) {
+      this.footerResizeObserver.disconnect();
+      window.removeEventListener('resize', this.updateCandidateFooterLayout);
+    }
   }
 
   onNewBallotItemWeVoteId () {
@@ -287,6 +296,30 @@ class ItemActionBar extends PureComponent {
     }
   }
 
+  updateCandidateFooterLayout = () => {
+    const row = this.actionBarRowRef.current;
+    if (!this.props.hideStackedFooterDetails || !this.props.showCandidateStaffAndChat || !row) return;
+    if (!this.footerResizeObserver) {
+      this.footerResizeObserver = new ResizeObserver(this.updateCandidateFooterLayout);
+      this.footerResizeObserver.observe(row);
+      window.addEventListener('resize', this.updateCandidateFooterLayout);
+    }
+    if (!row.getClientRects().length) return;
+
+    // Measure the normal layout even when collapsed footer sections are hidden.
+    row.setAttribute('data-measuring-layout', 'true');
+    const buttons = row.querySelector('[data-candidate-actions]').getBoundingClientRect();
+    const sectionBounds = Array.from(row.querySelectorAll('[data-candidate-footer-detail]:not([data-candidate-footer-detail="divider"])'))
+      .map((element) => element.getBoundingClientRect())
+      .filter((bounds) => bounds.width > 0 && bounds.height > 0);
+    const firstSection = sectionBounds.length > 1 ? sectionBounds[0] : buttons;
+    const candidateDetailsStacked = sectionBounds.some((bounds) => bounds.top >= firstSection.bottom || bounds.bottom <= firstSection.top);
+    row.removeAttribute('data-measuring-layout');
+    if (candidateDetailsStacked !== this.state.candidateDetailsStacked) {
+      this.setState({ candidateDetailsStacked });
+    }
+  };
+
   openHelpWinOrDefeatModal = (isHelpWinOrHelpDefeat, buttonId = '') => {
     const { politicianWeVoteId } = this.props;
     const { ballotItemWeVoteId } = this.state;
@@ -408,7 +441,7 @@ class ItemActionBar extends PureComponent {
       <Button
         classes={{
           root: buttonRootClass,
-          outlinedPrimary: classes.buttonOutlinedPrimary,
+          outlined: classes.buttonOutlinedPrimary,
         }}
         color="primary"
         id={`itemActionBarHelpThemWinButton-${externalUniqueId}-${localUniqueId}`}
@@ -431,7 +464,7 @@ class ItemActionBar extends PureComponent {
       <Button
         classes={{
           root: buttonRootClass,
-          outlinedPrimary: classes.buttonOutlinedPrimary,
+          outlined: classes.buttonOutlinedPrimary,
         }}
         className={`${opposeHideInMobile ? 'd-none d-sm-block ' : ''}`}
         color="primary"
@@ -458,7 +491,7 @@ class ItemActionBar extends PureComponent {
     const itemActionBarOpposeButtonId = this.isOpposeCalculated() ? `itemActionBarStopOpposeButton-${externalUniqueId}-${localUniqueId}` : `itemActionBarOpposeButton-${externalUniqueId}-${localUniqueId}`;
     return (
       <Button
-        classes={{ root: buttonRootClass, outlinedPrimary: classes.buttonOutlinedPrimary }}
+        classes={{ root: buttonRootClass, outlined: classes.buttonOutlinedPrimary }}
         className={`${opposeHideInMobile ? 'd-none d-sm-block ' : ''}`}
         color={this.isOpposeCalculated() ? 'opposed' : 'primary'}
         id={itemActionBarOpposeButtonId}
@@ -485,7 +518,7 @@ class ItemActionBar extends PureComponent {
     return (
       <Button
         className={`${opposeHideInMobile ? 'd-none d-sm-block ' : ''}`}
-        classes={{ root: classes.buttonNoTextRoot, outlinedPrimary: classes.buttonOutlinedPrimary }}
+        classes={{ root: classes.buttonNoTextRoot, outlined: classes.buttonOutlinedPrimary }}
         color={this.isOpposeCalculated() ? 'secondary' : 'primary'}
         id={`itemActionBarOpposeButtonNoText-${externalUniqueId}-${localUniqueId}`}
         onClick={() => this.opposeItem()}
@@ -507,7 +540,7 @@ class ItemActionBar extends PureComponent {
     }
     return (
       <Button
-        classes={{ root: buttonRootClass, outlinedPrimary: classes.buttonOutlinedPrimary }}
+        classes={{ root: buttonRootClass, outlined: classes.buttonOutlinedPrimary }}
         color={this.isSupportCalculated() ? 'chosen' : 'primary'}
         id={itemActionBarSupportButtonId}
         onClick={() => this.supportItem(itemActionBarSupportButtonId)}
@@ -533,7 +566,7 @@ class ItemActionBar extends PureComponent {
     const { classes, externalUniqueId } = this.props;
     return (
       <Button
-        classes={{ root: classes.buttonNoTextRoot, outlinedPrimary: classes.buttonOutlinedPrimary }}
+        classes={{ root: classes.buttonNoTextRoot, outlined: classes.buttonOutlinedPrimary }}
         color={this.isSupportCalculated() ? 'secondary' : 'primary'}
         id={`itemActionBarSupportButtonNoText-${externalUniqueId}-${localUniqueId}`}
         onClick={() => this.supportItem()}
@@ -548,7 +581,7 @@ class ItemActionBar extends PureComponent {
     const { classes, externalUniqueId, shareButtonHide } = this.props;
     return (
       <Button
-        classes={{ root: classes.buttonMeasureRoot, outlinedPrimary: classes.buttonOutlinedPrimary }}
+        classes={{ root: classes.buttonMeasureRoot, outlined: classes.buttonOutlinedPrimary }}
         color={this.isSupportCalculated() ? 'chosen' : 'primary'}
         id={`itemActionBarYesButton-${externalUniqueId}-${localUniqueId}`}
         onClick={() => this.supportItem()}
@@ -569,7 +602,7 @@ class ItemActionBar extends PureComponent {
     const { classes, externalUniqueId } = this.props;
     return (
       <Button
-        classes={{ root: classes.buttonNoTextRoot, outlinedPrimary: classes.buttonOutlinedPrimary }}
+        classes={{ root: classes.buttonNoTextRoot, outlined: classes.buttonOutlinedPrimary }}
         color={this.isSupportCalculated() ? 'secondary' : 'primary'}
         id={`itemActionBarYesButtonNoText-${externalUniqueId}-${localUniqueId}`}
         onClick={() => this.supportItem()}
@@ -588,7 +621,7 @@ class ItemActionBar extends PureComponent {
         variant={this.isOpposeCalculated() ? 'contained' : 'outlined'}
         color={this.isOpposeCalculated() ? 'opposed' : 'primary'}
         onClick={() => this.opposeItem()}
-        classes={{ root: classes.buttonMeasureRoot, outlinedPrimary: classes.buttonOutlinedPrimary }}
+        classes={{ root: classes.buttonMeasureRoot, outlined: classes.buttonOutlinedPrimary }}
       >
         <NotInterested classes={this.isOpposeCalculated() ? { root: classes.buttonIconNotInterestedSelected } : { root: classes.buttonIconNotInterested }} />
         {this.isOpposeCalculated() ? (
@@ -608,7 +641,7 @@ class ItemActionBar extends PureComponent {
         variant={this.isOpposeCalculated() ? 'contained' : 'outlined'}
         color={this.isOpposeCalculated() ? 'secondary' : 'primary'}
         onClick={() => this.opposeItem()}
-        classes={{ root: classes.buttonNoTextRoot, outlinedPrimary: classes.buttonOutlinedPrimary }}
+        classes={{ root: classes.buttonNoTextRoot, outlined: classes.buttonOutlinedPrimary }}
       >
         <ThumbDown classes={{ root: classes.buttonIcon }} />
       </Button>
@@ -623,7 +656,7 @@ class ItemActionBar extends PureComponent {
         variant="contained"
         className={`${commentButtonHideInMobile ? 'd-none d-sm-block ' : null} btn-default`}
         onClick={this.togglePositionStatementFunction}
-        classes={{ root: classes.buttonRoot, outlinedPrimary: classes.buttonOutlinedPrimary }}
+        classes={{ root: classes.buttonRoot, outlined: classes.buttonOutlinedPrimary }}
       >
         <Comment classes={{ root: classes.buttonIcon }} />
         <ChooseButtonLabel isAtState={!shareButtonHide}>Comment</ChooseButtonLabel>
@@ -640,7 +673,7 @@ class ItemActionBar extends PureComponent {
           variant="contained"
           className={`${commentButtonHideInMobile ? 'd-none d-sm-block ' : null} btn-default`}
           onClick={this.togglePositionStatementFunction}
-          classes={{ root: classes.buttonNoTextRoot, outlinedPrimary: classes.buttonOutlinedPrimary }}
+          classes={{ root: classes.buttonNoTextRoot, outlined: classes.buttonOutlinedPrimary }}
         >
           <Comment classes={{ root: classes.buttonIcon }} />
         </Button>
@@ -995,9 +1028,13 @@ class ItemActionBar extends PureComponent {
         {/* Row: buttons + [chat bubble] + [candidate staff]
             On desktop: all inline. Chat bubble toggles visibility row in place.
             On mobile: visibility row wraps to its own row below buttons + staff. */}
-        <ActionBarRow>
+        <ActionBarRow
+          ref={this.actionBarRowRef}
+          data-hide-stacked-details={this.props.hideStackedFooterDetails && this.state.candidateDetailsStacked}
+        >
           {/* Section 1: Choose / Oppose / Comment / Share buttons */}
           <ButtonGroup
+            data-candidate-actions
             className={`${!this.props.shareButtonHide ? ' u-push--sm' : ''}`}
             positionPublicToggleWrapAllowed={this.props.positionPublicToggleWrapAllowed}
           >
@@ -1136,7 +1173,7 @@ class ItemActionBar extends PureComponent {
                 onClick={this.onClickChatBubble}
                 type="button"
               >
-                <ChatBubbleOutline style={{ fontSize: 22, color: '#1976d2' }} />
+                <Comment style={{ fontSize: 22, color: '#1976d2' }} />
               </ChatBubbleButton>
               {measureHasOpinion && (
                 <VisibilityInlineWrapperDesktop className="u-show-desktop">
@@ -1172,10 +1209,10 @@ class ItemActionBar extends PureComponent {
                 onClick={this.onClickChatBubble}
                 type="button"
               >
-                <ChatBubbleOutline style={{ fontSize: 22, color: '#1976d2' }} />
+                <Comment style={{ fontSize: 22, color: '#1976d2' }} />
               </ChatBubbleButton>
               {visibilityRowOpen && (
-                <VisibilityInlineWrapperDesktop className="u-show-desktop">
+                <VisibilityInlineWrapperDesktop className="u-show-desktop" data-candidate-footer-detail="visibility">
                   <VisibilityDivider />
                   <MakePublicVisibilityRow
                     isPublic={voterPositionIsPublic}
@@ -1188,8 +1225,8 @@ class ItemActionBar extends PureComponent {
               {!this.props.inModal && (
                 <>
                   {/* Desktop: standalone divider + candidate staff */}
-                  <CandidateStaffDivider className="u-show-desktop" />
-                  <CandidateStaffWrapper className="u-show-desktop" visibilityRowOpen={visibilityRowOpen}>
+                  <CandidateStaffDivider className="u-show-desktop" data-candidate-footer-detail="divider" />
+                  <CandidateStaffWrapper className="u-show-desktop" data-candidate-footer-detail="staff" visibilityRowOpen={visibilityRowOpen}>
                     <CandidateStaffText>For candidate staff:</CandidateStaffText>
                     <CandidateStaffLink as="button" onClick={this.onClickClaimProfile}>
                       <EditOutlined style={{ fontSize: 14, verticalAlign: 'middle', marginRight: 2 }} />
@@ -1197,7 +1234,7 @@ class ItemActionBar extends PureComponent {
                     </CandidateStaffLink>
                   </CandidateStaffWrapper>
                   {/* Mobile & tablet: show without divider */}
-                  <CandidateStaffWrapperMobile className="u-show-mobile-tablet" visibilityRowOpen={visibilityRowOpen}>
+                  <CandidateStaffWrapperMobile className="u-show-mobile-tablet" data-candidate-footer-detail="staff" visibilityRowOpen={visibilityRowOpen}>
                     <CandidateStaffText>For candidate staff:</CandidateStaffText>
                     <CandidateStaffLink as="button" onClick={this.onClickClaimProfile}>
                       <EditOutlined style={{ fontSize: 14, verticalAlign: 'middle', marginRight: 2 }} />
@@ -1209,7 +1246,7 @@ class ItemActionBar extends PureComponent {
 
               {/* Mobile: full-width visibility row wraps below buttons + candidate staff */}
               {visibilityRowOpen && (
-                <VisibilityInlineWrapperMobile className="u-show-mobile-tablet">
+                <VisibilityInlineWrapperMobile className="u-show-mobile-tablet" data-candidate-footer-detail="visibility">
                   <MakePublicVisibilityRow
                     isPublic={voterPositionIsPublic}
                     onMakePublic={this.onClickMakePublic}
@@ -1257,6 +1294,7 @@ ItemActionBar.propTypes = {
   handleDisableLink: PropTypes.func,
   handleEnableLink: PropTypes.func,
   hidePositionPublicToggle: PropTypes.bool,
+  hideStackedFooterDetails: PropTypes.bool,
   hideOpposeNo: PropTypes.bool,
   hideSupportYes: PropTypes.bool,
   inCard: PropTypes.bool,
@@ -1354,7 +1392,7 @@ const styles = (theme) => ({
 
 // Styled Components
 
-const ItemActionBarWrapper = styled('div', {
+const ItemActionBarWrapper = styled('div').withConfig({
   shouldForwardProp: (prop) => !['positionPublicToggleWrapAllowed', 'displayInline'].includes(prop),
 })(({ positionPublicToggleWrapAllowed, displayInline, theme }) => (`
   display: ${positionPublicToggleWrapAllowed ? '' : 'flex'};
@@ -1384,9 +1422,14 @@ const ActionBarRow = styled('div')`
   column-gap: 0;
   row-gap: 4px;
   white-space: normal;
+  &[data-hide-stacked-details='true']:not([data-measuring-layout='true']) {
+    [data-candidate-footer-detail] {
+      display: none;
+    }
+  }
 `;
 
-const ButtonGroup = styled('div', {
+const ButtonGroup = styled('div').withConfig({
   shouldForwardProp: (prop) => !['positionPublicToggleWrapAllowed'].includes(prop),
 })(({ positionPublicToggleWrapAllowed }) => (`
   display: flex;
@@ -1419,13 +1462,13 @@ const ButtonWrapperRight = styled('div')`
   align-items: center;
 `;
 
-const ChooseButtonLabel = styled('span', {
+const ChooseButtonLabel = styled('span').withConfig({
   shouldForwardProp: (prop) => !['isAtState'].includes(prop),
 })(({ isAtState }) => (`
   color: #1976d2;
 `));
 
-const ChooseButtonLabelSelected = styled('span', {
+const ChooseButtonLabelSelected = styled('span').withConfig({
   shouldForwardProp: (prop) => !['isAtState'].includes(prop),
 })(({ isAtState }) => (`
    color: ${isAtState ? '#fff' : '#1976d2'};
@@ -1441,18 +1484,18 @@ const HelpButtonLabel = styled('span')`
   color: #fff;
 `;
 
-const OpposeButtonLabel = styled('span', {
+const OpposeButtonLabel = styled('span').withConfig({
   shouldForwardProp: (prop) => !['isAtState'].includes(prop),
 })(({ isAtState }) => (`
   color: #1976d2;
   ${isAtState ? 'font-weight: bold;' : ''};
 `));
 
-const OpposeButtonLabelSelected = styled('span', {
+const OpposeButtonLabelSelected = styled('span').withConfig({
   shouldForwardProp: (prop) => !['isAtState'].includes(prop),
 })(({ isAtState }) => (''));
 
-const StackedButton = styled('div', {
+const StackedButton = styled('div').withConfig({
   shouldForwardProp: (prop) => prop !== 'onlyTwoButtons',
 })(({ onlyTwoButtons }) => ({
   marginLeft: '3px',
@@ -1513,7 +1556,7 @@ const CandidateStaffDivider = styled('div')`
 `;
 
 // Section 3: "For candidate staff"
-const CandidateStaffWrapper = styled('div', {
+const CandidateStaffWrapper = styled('div').withConfig({
   shouldForwardProp: (prop) => prop !== 'visibilityRowOpen',
 })(({ visibilityRowOpen }) => (`
   display: flex;
@@ -1525,7 +1568,7 @@ const CandidateStaffWrapper = styled('div', {
   min-width: 0;
 `));
 
-const CandidateStaffWrapperMobile = styled('div', {
+const CandidateStaffWrapperMobile = styled('div').withConfig({
   shouldForwardProp: (prop) => prop !== 'visibilityRowOpen',
 })(({ visibilityRowOpen }) => (`
   display: flex;

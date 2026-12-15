@@ -357,19 +357,21 @@ class PayToPromoteProcess extends Component {
                     variant="outlined"
                     value={chipInPaymentOtherValue}
                     onChange={this.onOtherAmountFieldChange}
-                    InputLabelProps={{
-                      classes: {
-                        root: classes.textFieldInputRoot,
-                        focused: classes.textFieldInputRoot,
+                    slotProps={{
+                      inputLabel: {
+                        classes: {
+                          root: classes.textFieldInputRoot,
+                          focused: classes.textFieldInputRoot,
+                        },
+                        shrink: true,
                       },
-                      shrink: true,
-                    }}
-                    InputProps={{
-                      classes: {
-                        root: classes.textFieldInputRoot,
-                        focused: classes.textFieldInputRoot,
+                      input: {
+                        classes: {
+                          root: classes.textFieldInputRoot,
+                          focused: classes.textFieldInputRoot,
+                        },
+                        startAdornment: <InputAdornment position="start">$</InputAdornment>,
                       },
-                      startAdornment: <InputAdornment position="start">$</InputAdornment>,
                     }}
                     style={{ marginTop: 6, textAlign: 'center', width: '100%' }}
                   />
@@ -457,7 +459,7 @@ const ButtonInsideWrapper = styled('div')`
   width: 100%;
 `;
 
-const ContributeGridWrapper = styled('div', {
+const ContributeGridWrapper = styled('div').withConfig({
   shouldForwardProp: (prop) => !['show'].includes(prop),
 })(({ show, theme }) => (`
   background-color: #ebebeb;
@@ -507,7 +509,7 @@ const PaymentAmount = styled('div')`
   font-size: 1.1rem;
 `;
 
-const PaymentCenteredWrapper = styled('div', {
+const PaymentCenteredWrapper = styled('div').withConfig({
   shouldForwardProp: (prop) => !['show'].includes(prop),
 })(({ show, theme }) => (`
   width: 500px;

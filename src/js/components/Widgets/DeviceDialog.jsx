@@ -41,18 +41,18 @@ class DeviceDialog extends Component {
     }
     const diameter = getDeviceDiagonalValue();
     const version = getCordovaBuildVersion();
-    const deviceModelName = getDeviceName()
+    const deviceModelName = getDeviceName();
 
     return (
       <Dialog
         classes={{ paper: classes.dialogPaper }}
-        open={this.props.show}
+        open={Boolean(this.props.show)}
       >
         <DialogTitle>
           <div className="text-center"><TermsAndPrivacyText>Device Information</TermsAndPrivacyText></div>
         </DialogTitle>
         <DialogContent classes={{ root: classes.dialogContent }}>
-          <div style={{ paddingBottom: '10px'}}>
+          <div style={{ paddingBottom: '10px' }}>
             This dialog contains technical information about your device, that might be requested by WeVote&apos;s support engineers.
           </div>
           <Table className={classes.table}>

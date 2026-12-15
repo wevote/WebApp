@@ -121,21 +121,23 @@ class ActivityCommentAdd extends Component {
               variant="outlined"
               onFocus={() => prepareForCordovaKeyboard('ActivityCommentAdd', `activityCommentAdd-${activityTidbitWeVoteId}-${activityCommentWeVoteId}`)}
               onBlur={() => restoreStylesAfterCordovaKeyboard('ActivityCommentAdd')}
-              InputProps={{
-                classes: { root: classes.textFieldClasses },
-                startAdornment: hidePhotoFromTextField ? null : (
-                  <InputAdornment position="start" style={{ height: 19 }}>
-                    {(voterPhotoUrlTiny) ? (
-                      <SpeakerAvatar>
-                        <ActivityImage src={voterPhotoUrlTiny} alt={`${voterFullName}`} />
-                      </SpeakerAvatar>
-                    ) : (
-                      <SpeakerAvatar>
-                        <Avatar sx={sx}>{children}</Avatar>
-                      </SpeakerAvatar>
-                    )}
-                  </InputAdornment>
-                ),
+              slotProps={{
+                input: {
+                  classes: { root: classes.textFieldClasses },
+                  startAdornment: hidePhotoFromTextField ? null : (
+                    <InputAdornment position="start" style={{ height: 19 }}>
+                      {(voterPhotoUrlTiny) ? (
+                        <SpeakerAvatar>
+                          <ActivityImage src={voterPhotoUrlTiny} alt={`${voterFullName}`} />
+                        </SpeakerAvatar>
+                      ) : (
+                        <SpeakerAvatar>
+                          <Avatar sx={sx}>{children}</Avatar>
+                        </SpeakerAvatar>
+                      )}
+                    </InputAdornment>
+                  ),
+                },
               }}
             />
           </FormControl>
@@ -225,7 +227,7 @@ const SpeakerAvatar = styled('div')`
   position: relative;
 `;
 
-const Wrapper = styled('div', {
+const Wrapper = styled('div').withConfig({
   shouldForwardProp: (prop) => !['commentsExist'].includes(prop),
 })(({ commentsExist }) => (`
   align-items: center;

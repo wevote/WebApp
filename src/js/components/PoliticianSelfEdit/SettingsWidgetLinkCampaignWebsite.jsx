@@ -73,6 +73,7 @@ class SettingsWidgetLinkCampaignWebsite extends Component {
         };
         if (politicianWeVoteId) {
           dataLayerObject.politicianDetails = PoliticianStore.getAnalyticsPoliticianDetails(politicianWeVoteId);
+          dataLayerObject.politicianDetails.campaignWebsite = campaignWebsite;  // send the website just saved
         }
         TagManager.dataLayer({ dataLayer: dataLayerObject });
       });

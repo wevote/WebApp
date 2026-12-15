@@ -46,9 +46,6 @@ const muiTheme = createTheme({
     },
   },
   components: muiStyleOverrides,
-  typography: {
-    useNextVariants: true,
-  },
   colors: {
     grayPale: '#f8f8f8',
     grayLighter: '#eee',

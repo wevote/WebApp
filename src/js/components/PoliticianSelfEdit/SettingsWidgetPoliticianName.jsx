@@ -73,6 +73,7 @@ class SettingsWidgetPoliticianName extends Component {
         };
         if (politicianWeVoteId) {
           dataLayerObject.politicianDetails = PoliticianStore.getAnalyticsPoliticianDetails(politicianWeVoteId);
+          dataLayerObject.politicianDetails.politicianName = politicianName;  // send the name just saved
         }
         TagManager.dataLayer({ dataLayer: dataLayerObject });
       });

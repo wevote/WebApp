@@ -51,7 +51,12 @@ Start at https://github.com/
 
 After creating your account, an example might be:  https://github.com/SailingSteve/WebApp.git
 
-### Clone the WebApp code into your account.
+### Fork from https://github.com/wevote/WebApp.git to your Github account
+
+You do not need to do the 'Fork' and 'Clone' steps if you have already been working with the WebApp.
+
+In a moment you will configure 'upstream' and 'origin'. WeVote uses the 'upstream' label for the link to the project's main repository (i.e. https://github.com/wevote/WebApp).
+[This diagram](https://docs.google.com/drawings/d/1ED4X3Gpy_UruGDSiO8FjjxQeGOmQqIApguodHDo6-ok/edit) provides more context.
 
 On GitHub, login to your account (create one if you don't have one) (For example https://github.com/SailingSteve)
 
@@ -63,14 +68,19 @@ Leave 'Copy the develop branch only' checkbox checked
 
 Press the "Create Fork" button.
 
-**You're done!**, you now have a copy of the latest code in your GitHub account.
+### Clone the WebApp code to your local machine
+1) In WebStorm, on the File menu | New | Project from Version Control
+2) Enter the URL (replacing 'YOUR-GITHUB-NAME' with your Github username) https://github.com/YOUR-GITHUB-NAME/WebApp.git
+3) Press the Clone button
+
+**You're done!**, you have a forked copy of the latest code in your GitHub account, and the code also on your computer.
 
 
 ### Setup your GIT remotes
 
-For historical reasons, WeVote uses the 'upstream' label for the link to the project's main repository, but most other projects use the 'origin' tag for that repository location.   
-
-So while working on WeVote repositories 'upstream' is the repository you cloned to your private 'origin' repository.
+WeVote uses the 'upstream' label for the link to the project's main repository (i.e. https://github.com/wevote/WebApp).
+You forked from 'upstream' to create your private 'origin' repository within your github account.
+You then cloned to your local machine from the fork on your github account. [This diagram](https://docs.google.com/drawings/d/1ED4X3Gpy_UruGDSiO8FjjxQeGOmQqIApguodHDo6-ok/edit) provides more context.
 
 In WebStorm navigate to Git | Manage Remotes...
 
@@ -210,6 +220,46 @@ This command is needed for initial startup, and after any changes to the two Doc
 after any changes to package.json -- it rebuilds the Docker Container that are used to load the app.
 
 The local copy of the WebApp will now be available at https://wevotedeveloper.com:3000
+
+#### 5a. Troubleshooting: `node_modules` not found during Docker build
+
+**Issue encountered**
+
+During the initial `docker compose up --build`, the `npm install` step failed because my Mac did not have enough disk space to download Puppeteer's browser dependency.
+
+After freeing up disk space, I retried the installation and Puppeteer's dependency downloaded successfully. However, the Docker build continued to fail with the following error:
+
+```text
+COPY --from=builder /app/node_modules ./node_modules
+failed to calculate checksum ... "/app/node_modules": not found
+```
+
+**Why did this happen?**
+
+The Dockerfile uses a multi-stage build:
+
+- **Builder stage:** Runs `npm install` to install project dependencies and create `/app/node_modules`.
+- **Runtime stage:** Copies `/app/node_modules` from the builder stage into the runtime image.
+
+The runtime stage could not find `/app/node_modules` because the directory was not available in the builder stage when Docker attempted to copy it.
+
+The build logs also showed Docker reusing a cached `npm install` step. The exact root cause of the missing directory could not be confirmed.
+
+**How I resolved it**
+
+I cleared the Docker build cache and rebuilt the image without using cached layers.
+
+Run these commands:
+
+```bash
+docker builder prune -a
+docker compose build --no-cache
+docker compose up
+```
+
+After rebuilding, the Docker build completed successfully, the dependencies were installed, and the WebApp container started successfully.
+
+**Note:** If you encounter the same issue, check whether `npm install` completes successfully in the builder stage and whether `/app/node_modules` is created before it is copied into the runtime stage. Clearing the build cache and rebuilding without cache resolved this particular incident.
 
 
 #### 5. Editing source files & Live code reloading

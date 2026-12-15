@@ -272,7 +272,7 @@ class PositionItem extends Component {
                   <>
                     <Button
                       variant="outlined"
-                      classes={{ root: classes.buttonRoot, outlinedPrimary: classes.buttonOutlinedPrimary }}
+                      classes={{ root: classes.buttonRoot, outlined: classes.buttonOutlinedPrimary }}
                       color="primary"
                       disabled
                     >
@@ -592,7 +592,7 @@ class PositionItem extends Component {
                       <>
                         <Button
                           variant="outlined"
-                          classes={{ root: classes.buttonRoot, outlinedPrimary: classes.buttonOutlinedPrimary }}
+                          classes={{ root: classes.buttonRoot, outlined: classes.buttonOutlinedPrimary }}
                           color="primary"
                           disabled
                         >
@@ -881,7 +881,7 @@ const MobileSmallItemNameContainer = styled('div')`
 `;
 
 
-const PositionItemDesktop = styled('div', {
+const PositionItemDesktop = styled('div').withConfig({
   shouldForwardProp: (prop) => !['isSupport', 'isOppose'].includes(prop),
 })(({ isSupport, isOppose }) => (`
   background: #eee;
@@ -894,7 +894,7 @@ const PositionItemDesktop = styled('div', {
   padding: 6px 16px;
 `));
 
-const PositionItemMobile = styled('li', {
+const PositionItemMobile = styled('li').withConfig({
   shouldForwardProp: (prop) => !['isSupport', 'isOppose'].includes(prop),
 })(({ isSupport, isOppose }) => (`
   background: #eee;

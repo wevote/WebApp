@@ -57,6 +57,11 @@ class Register extends Component {
     return this.state.majorStep !== nextState.majorStep;
   }
 
+  static getDerivedStateFromError (error) {
+    console.error(`${__filename} error derived state: ${error}`);
+    return { hasError: true };
+  }
+
   componentDidCatch (error, info) {
     console.log('Register.jsx caught: ', error, info.componentStack);
   }
@@ -549,11 +554,9 @@ const CustomButton = styled(Button)`
   padding: 24px 12px !important;
   margin: 12px 0 !important;
   background: white !important;
-  span.MuiButton-label {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-  }
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
   img {
     margin-right: 10%;
   }

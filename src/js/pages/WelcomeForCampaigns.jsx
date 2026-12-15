@@ -143,7 +143,7 @@ class WelcomeForCampaigns extends PureComponent {
                 variant="contained"
                 color="secondary"
                 size="large"
-                classes={{ root: classes.buttonMaxWidth, containedSecondary: classes.buttonContained }}
+                classes={{ root: classes.buttonMaxWidth, contained: classes.buttonContained }}
                 onClick={() => this.getStartedForCampaigns()}
                 id="welcomeForCampaignsGetStarted"
               >
@@ -194,7 +194,7 @@ class WelcomeForCampaigns extends PureComponent {
                   variant="contained"
                   color="primary"
                   size="large"
-                  classes={{ root: classes.buttonMaxWidth, containedPrimary: classes.buttonContained }}
+                  classes={{ root: classes.buttonMaxWidth, contained: classes.buttonContained }}
                   id="welcomeForCampaignsHowItWorksForCampaigns"
                   onClick={() => historyPush('/how/for-campaigns')}
                 >
@@ -234,7 +234,7 @@ class WelcomeForCampaigns extends PureComponent {
                   variant="contained"
                   color="primary"
                   size="large"
-                  classes={{ root: classes.buttonMaxWidth, containedPrimary: classes.buttonContained }}
+                  classes={{ root: classes.buttonMaxWidth, contained: classes.buttonContained }}
                   id="welcomeForCampaignsHowItWorksForVoters"
                   onClick={() => historyPush('/how/for-voters')}
                 >

@@ -9,7 +9,7 @@ import { isWebApp } from '../../common/utils/isCordovaOrWebApp';
 import isMobileScreenSize from '../../common/utils/isMobileScreenSize';
 import webAppConfig from '../../config';
 
-function OfficeHeaderTripleDotMenu ({ makeVertical = false, officeWeVoteId = '' }) {
+function OfficeHeaderTripleDotMenu ({ makeVertical = false, officeWeVoteId = '', officeHeldWeVoteId = '' }) {
   const [anchorEl, setAnchorEl] = useState(null);
   const [copyLinkText, setCopyLinkText] = useState('Copy ballot section page link');
   const [officeUrl, setOfficeUrl] = useState('');
@@ -23,6 +23,12 @@ function OfficeHeaderTripleDotMenu ({ makeVertical = false, officeWeVoteId = '' 
       clearTimeout(copyLinkTimeoutRef.current);
     }
   }, []);
+
+  useEffect(() => {
+    // TODO Adjust for OfficeHeld page
+    const officeUrlTemp = `${webAppConfig.WE_VOTE_URL_PROTOCOL + webAppConfig.WE_VOTE_HOSTNAME}/office/${officeHeldWeVoteId}`;
+    setOfficeUrl(officeUrlTemp);
+  }, [officeHeldWeVoteId]);
 
   useEffect(() => {
     const officeUrlTemp = `${webAppConfig.WE_VOTE_URL_PROTOCOL + webAppConfig.WE_VOTE_HOSTNAME}/office/${officeWeVoteId}`;
@@ -87,7 +93,8 @@ function OfficeHeaderTripleDotMenu ({ makeVertical = false, officeWeVoteId = '' 
           {isWebApp() && (
             <PopoverOption onClick={handleOpenNewTab}>
               <LaunchOutlined style={{ fontSize: '14px', cursor: 'pointer', marginRight: '4px' }} />
-              View this ballot section in new tab
+              {officeHeldWeVoteId && 'View this office in new tab'}
+              {officeWeVoteId && 'View this ballot section in new tab'}
             </PopoverOption>
           )}
           <PopoverOption onClick={handleCopyLink}>
@@ -102,6 +109,7 @@ function OfficeHeaderTripleDotMenu ({ makeVertical = false, officeWeVoteId = '' 
 
 OfficeHeaderTripleDotMenu.propTypes = {
   makeVertical: PropTypes.bool,
+  officeHeldWeVoteId: PropTypes.string,
   officeWeVoteId: PropTypes.string,
 };
 

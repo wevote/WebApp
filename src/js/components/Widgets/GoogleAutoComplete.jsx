@@ -149,8 +149,10 @@ function GoogleAutoComplete (props) {
               gridColumn: 1,
               gridRow: 1,
             }}
-            inputProps={{
-              autoComplete: 'off',
+            slotProps={{
+              htmlInput: {
+                autoComplete: 'off',
+              },
             }}
           />
           <GoogleSelectMenuReplica

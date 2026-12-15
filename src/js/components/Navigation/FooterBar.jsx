@@ -1,4 +1,4 @@
-import { Article, CalendarMonth, Groups, Home, HowToVote, Info, MoreHoriz, People, QuestionAnswer, Support, VerifiedUser } from '@mui/icons-material';
+import { Article, CalendarMonth, Groups, Home, HowToVote, Info, MoreHoriz, People, QuestionAnswer, Support, VolunteerActivism } from '@mui/icons-material';
 import { Badge, BottomNavigation, BottomNavigationAction, ClickAwayListener } from '@mui/material';
 import withStyles from '@mui/styles/withStyles';
 import PropTypes from 'prop-types';
@@ -38,6 +38,7 @@ function MoreMenuOverlay ({ anchorRef, classes, friendInvitationsSentToMeCount, 
   const isAbout = pathname.includes('/more/faq');
   const isChallenges = pathname.includes('/challenges');
   const isDiscuss = pathname.includes('/news');
+  const isElectedOfficials = pathname.includes('/my-elected-officials');
   const isElectionFinder = pathname.includes('/election-finder');
   const isFriends = pathname.includes('/friends');
   const isManage = pathname.includes('/manage') || pathname.includes('/no-candidates-claimed');
@@ -83,15 +84,25 @@ function MoreMenuOverlay ({ anchorRef, classes, friendInvitationsSentToMeCount, 
               src={isManage ? '/img/global/svg-icons/capital-building-selected.svg' : '/img/global/svg-icons/capital-building.svg'}
               style={{ width: 40, height: 40, marginBottom: 6 }}
             />
-            Candidates
+            Candidate
             <br />
-            I&apos;m managing
+            campaign tools
           </MenuItem>
         )}
         <MenuItem id="FooterBarElectionFinder" $active={isElectionFinder} onClick={() => { onClose(); historyPush('/election-finder'); }}>
           <CalendarMonth />
-          Election Finder
+          Election finder
         </MenuItem>
+        {nextReleaseFeaturesEnabled && (
+          <MenuItem id="FooterBarElectedOfficials" $active={isElectedOfficials} onClick={() => { onClose(); historyPush('/my-elected-officials'); }}>
+            <img
+              alt=""
+              src={isManage ? '/img/global/svg-icons/representative-selected.svg' : '/img/global/svg-icons/representative.svg'}
+              style={{ width: 40, height: 40, marginBottom: 6 }}
+            />
+            Elected officials
+          </MenuItem>
+        )}
         <MenuItem id="FooterBarFriends" $active={isFriends} onClick={() => { onClose(); historyPush('/friends'); }}>
           {friendInvitationsSentToMeCount > 0 ? (
             <Badge
@@ -398,7 +409,7 @@ class FooterBar extends React.Component {
                   height={36}
                 />
               )}
-              label="Candidates"
+              label="Politicians"
               style={{
                 marginLeft: '-4px',
               }}
@@ -411,7 +422,7 @@ class FooterBar extends React.Component {
                 id="donateTabFooterBar"
                 label="Donate"
                 showLabel
-                icon={<VerifiedUser />}
+                icon={<VolunteerActivism />}
                 sx={donateIconStyles}
               />
             )}

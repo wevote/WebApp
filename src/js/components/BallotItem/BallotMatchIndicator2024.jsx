@@ -5,12 +5,12 @@ import { renderLog } from '../../common/utils/logging';
 import DesignTokenColors from '../../common/components/Style/DesignTokenColors';
 
 export default function BallotMatchIndicator2024 ({
-  isBestMatch,
-  isGoodMatch,
-  isFairMatch,
-  isPoorMatch,
-  isItAMatch,
-  noData,
+  isBestMatch = false,
+  isGoodMatch = false,
+  isFairMatch = false,
+  isPoorMatch = false,
+  isItAMatch = false,
+  noData = false,
 }) {
   renderLog('BallotMatchIndicator2024 functional component');
 
@@ -122,15 +122,7 @@ BallotMatchIndicator2024.propTypes = {
   noData: PropTypes.bool,
 };
 
-// Default props to avoid undefined values
-BallotMatchIndicator2024.defaultProps = {
-  isBestMatch: false,
-  isGoodMatch: false,
-  isFairMatch: false,
-  isPoorMatch: false,
-  isItAMatch: false,
-  noData: false,
-};
+
 
 const StyledButton = styled('div')`
   background-color: ${({ backgroundColor }) => backgroundColor};

@@ -55,7 +55,7 @@ ConfirmCloseModal.propTypes = {
 // Global Styles
 
 const CenterModal = createGlobalStyle`
-  .MuiDialog-paper.MuiDialog-paperScrollPaper[role="dialog"]:has(#closeModalDisplayTemplateBconfirmCloseModal) {
+  .MuiDialog-paper.MuiDialog-paper[role="dialog"]:has(#closeModalDisplayTemplateBconfirmCloseModal) {
     margin: 32px auto !important;
     top: 0 !important;
     transform: none !important;

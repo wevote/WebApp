@@ -1,4 +1,4 @@
-import { ArrowForwardIos, ArrowBackIos } from '@mui/icons-material';
+import { ArrowForwardIos, ArrowBackIos, ExpandLess, ExpandMore } from '@mui/icons-material';
 import PropTypes from 'prop-types';
 import React, { Component, Suspense } from 'react';
 import styled from 'styled-components';
@@ -25,7 +25,7 @@ import {
 import BallotMatchIndicator from '../BallotItem/BallotMatchIndicator';
 import PositionRowListCompressed from './PositionRowListCompressed';
 import BallotMatchIndicator2024 from '../BallotItem/BallotMatchIndicator2024';
-import lookupPageNameAndPageTypeDict, { getPageDetails } from '../../utils/lookupPageNameAndPageTypeDict';
+import lookupPageNameAndPageTypeDict, { drawerNames, getPageDetails } from '../../utils/lookupPageNameAndPageTypeDict';
 import webAppConfig from '../../config';
 import BallotStore from '../../stores/BallotStore';
 
@@ -34,6 +34,7 @@ const CandidateOpinionsColumn = React.lazy(() => import(/* webpackChunkName: 'Ca
 const ImageHandler = React.lazy(() => import(/* webpackChunkName: 'ImageHandler' */ '../ImageHandler'));
 const IssuesByBallotItemDisplayList = React.lazy(() => import(/* webpackChunkName: 'IssuesByBallotItemDisplayList' */ '../Values/IssuesByBallotItemDisplayList'));
 const ItemActionBar = React.lazy(() => import(/* webpackChunkName: 'ItemActionBar' */ '../Widgets/ItemActionBar/ItemActionBar'));
+const VoterPositionEntryAndDisplay = React.lazy(() => import(/* webpackChunkName: 'VoterPositionEntryAndDisplay' */ '../PositionItem/VoterPositionEntryAndDisplay'));
 
 const hideItemActionBar = false;
 const hideCandidateDetails = false; // supportedCandidatesList.length;
@@ -55,6 +56,7 @@ class BallotScrollingContainer extends Component {
 
   constructor (props) {
     super(props);
+    this.candidateDetailsId = `candidateDetails-${Math.random().toString(36).slice(2, 11)}`;
     this.scrollElement = React.createRef();
     this.resizeObserver = null;
     this.state = {
@@ -63,6 +65,7 @@ class BallotScrollingContainer extends Component {
       hasEndorsements: false,
       hasIssues: BallotScrollingContainer.computeHasIssues(props.oneCandidate.we_vote_id),
       isChosen: SupportStore.getVoterSupportsByBallotItemWeVoteId(props.oneCandidate.we_vote_id),
+      isExpanded: true,
     };
 
     this.onClickShowOrganizationModalWithBallotItemInfo = this.onClickShowOrganizationModalWithBallotItemInfo.bind(this);
@@ -135,6 +138,7 @@ class BallotScrollingContainer extends Component {
         pageName: 'CandidateModal',
         pageType: currentPageDetails.pageType,
         pathname: currentPathname,
+        destinationPageDrawerName: drawerNames.organizationModal,
       },
       userDetails: VoterStore.getAnalyticsUserDetails(),
     };
@@ -193,13 +197,22 @@ class BallotScrollingContainer extends Component {
     this.setState({ hasEndorsements: value });
   };
 
+  toggleCandidateDetails = () => {
+    this.setState(({ isExpanded }) => ({ isExpanded: !isExpanded }), () => {
+      if (this.scrollElement.current) {
+        this.scrollElement.current.scrollLeft = 0;
+      }
+      this.checkArrowVisibility();
+    });
+  };
+
   render () {
     const {
       candidateCount, externalUniqueId, isFirstBallotItem,
       limitNumberOfCandidatesShownToThisNumber, oneCandidate, useHelpDefeatOrHelpWin,
     } = this.props;
     const {
-      hasEndorsements, hideLeftArrow, hideRightArrow, isChosen,
+      hasEndorsements, hideLeftArrow, hideRightArrow, isChosen, isExpanded,
     } = this.state;
     const candidatePartyText = oneCandidate.party && oneCandidate.party.length ? `${oneCandidate.party}` : '';
     const avatarCompressed = 'card-main__avatar-compressed';
@@ -224,6 +237,15 @@ class BallotScrollingContainer extends Component {
 
     return (
       <CandidateCardWrapper $isChosen={isChosen}>
+        <CandidateDetailsToggle
+          type="button"
+          aria-controls={this.candidateDetailsId}
+          aria-expanded={isExpanded}
+          onClick={this.toggleCandidateDetails}
+        >
+          {isExpanded ? <ExpandLess fontSize="small" /> : <ExpandMore fontSize="small" />}
+          {isExpanded ? 'Show less' : 'Show more'}
+        </CandidateDetailsToggle>
         <BallotScrollingInnerWrapper>
           <LeftArrowOuterWrapper className="u-show-desktop-tablet">
             <LeftArrowInnerWrapper id="candidateLeftArrowDesktop" onClick={() => { handleHorizontalScroll(this.scrollElement.current, -640, this.checkArrowVisibility, 24); }}>
@@ -235,53 +257,55 @@ class BallotScrollingContainer extends Component {
             id={`ballotItemScrollingArea-${oneCandidate.we_vote_id}`}
             isChosen={false}
             onScroll={this.checkArrowVisibility}
-            showLeftGradient={!hideLeftArrow}
-            showRightGradient={!hideRightArrow}
-            hasEndorsements={hasEndorsements}
+            showLeftGradient={isExpanded && !hideLeftArrow}
+            showRightGradient={isExpanded && !hideRightArrow}
+            hasEndorsements={isExpanded && hasEndorsements}
             onClick={(e) => this.handleContainerClick(e, oneCandidate.we_vote_id, `ballotItemScrollingArea-${oneCandidate.we_vote_id}`)}
             style={{ display: 'flex', flexDirection: 'column', whiteSpace: 'normal', borderBottom: 'none', backgroundColor: 'transparent', boxShadow: 'none' }}
           >
-            {/* Top row: Candidate identity - inside scrollable area */}
-            <CandidateTopSection
-              data-modal-trigger
-              className="u-cursor--pointer"
-            >
-              <CandidateNameRow>
-                <Candidate data-modal-trigger>
-                  <CandidateImageAndMatchWrapper data-modal-trigger>
-                    <Suspense fallback={<></>}>
-                      <ImageHandler
-                        className={avatarCompressed}
-                        ballotItemWeVoteId={oneCandidate.we_vote_id}
-                        sizeClassName="icon-candidate-small u-push--sm "
-                        imageUrl={oneCandidate.candidate_photo_url_large}
-                        alt=""
-                        kind_of_ballot_item="CANDIDATE"
-                        style={{ backgroundImage: { avatarBackgroundImage } }}
-                      />
-                    </Suspense>
-                    {pigsCanFly && (
+            <CandidateContentLayout $isExpanded={isExpanded}>
+              {/* Candidate identity stays visible when collapsed. */}
+              <CandidateTopSection
+                data-candidate-identity
+                data-modal-trigger
+                className="u-cursor--pointer"
+              >
+                <CandidateNameRow>
+                  <Candidate data-modal-trigger>
+                    <CandidateImageAndMatchWrapper data-modal-trigger>
+                      <Suspense fallback={<></>}>
+                        <ImageHandler
+                          className={avatarCompressed}
+                          ballotItemWeVoteId={oneCandidate.we_vote_id}
+                          sizeClassName="icon-candidate-small u-push--sm "
+                          imageUrl={oneCandidate.candidate_photo_url_large}
+                          alt=""
+                          kind_of_ballot_item="CANDIDATE"
+                          style={{ backgroundImage: { avatarBackgroundImage } }}
+                        />
+                      </Suspense>
+                      {pigsCanFly && (
                       <BallotMatchIndicator oneCandidate={oneCandidate} />
-                    )}
-                  </CandidateImageAndMatchWrapper>
-                  <CandidateNameAndPartyWrapper data-modal-trigger>
-                    <CandidateNameWithHeart>
-                      <CandidateNameH4
-                        data-modal-trigger
-                        showAsLink
-                      >
-                        {oneCandidate.ballot_item_display_name}
-                      </CandidateNameH4>
-                      {!!(oneCandidate.linked_campaignx_we_vote_id) && (
+                      )}
+                    </CandidateImageAndMatchWrapper>
+                    <CandidateNameAndPartyWrapper data-modal-trigger>
+                      <CandidateNameWithHeart>
+                        <CandidateNameH4
+                          data-modal-trigger
+                          showAsLink
+                        >
+                          {oneCandidate.ballot_item_display_name}
+                        </CandidateNameH4>
+                        {!!(oneCandidate.linked_campaignx_we_vote_id) && (
                         <HeartFavoriteToggleLocalWrapper>
                           <HeartFavoriteToggleLoader campaignXWeVoteId={oneCandidate.linked_campaignx_we_vote_id} supportPolitician />
                         </HeartFavoriteToggleLocalWrapper>
-                      )}
-                    </CandidateNameWithHeart>
-                    <CandidateParty data-modal-trigger>
-                      {candidatePartyText}
-                    </CandidateParty>
-                    {pigsCanFly && (
+                        )}
+                      </CandidateNameWithHeart>
+                      <CandidateParty data-modal-trigger>
+                        {candidatePartyText}
+                      </CandidateParty>
+                      {pigsCanFly && (
                       <BallotMatchIndicator2024
                         isBestMatch={isBestMatch}
                         isGoodMatch={isGoodMatch}
@@ -290,64 +314,75 @@ class BallotScrollingContainer extends Component {
                         isItAMatch={isItAMatch}
                         noData={noData}
                       />
-                    )}
-                  </CandidateNameAndPartyWrapper>
-                </Candidate>
-              </CandidateNameRow>
-            </CandidateTopSection>
+                      )}
+                    </CandidateNameAndPartyWrapper>
+                  </Candidate>
+                </CandidateNameRow>
+              </CandidateTopSection>
 
-            {/* Columns row: issues | support | oppose | opinions */}
-            <ColumnsRow>
-
-              {/* Left column: Issues */}
-              <IssuesColumn $hasIssues={this.state.hasIssues}>
-                {!hideCandidateDetails && (
-                <Suspense fallback={<></>}>
-                  <IssuesByBallotItemDisplayList
-                    ballotItemDisplayName={oneCandidate.ballot_item_display_name}
+              <OwnOpinionColumn $isExpanded={isExpanded} $hasContentBefore={hasContentBeforeOpinions} data-voter-opinion>
+                <Suspense fallback={null}>
+                  <VoterPositionEntryAndDisplay
                     ballotItemWeVoteId={oneCandidate.we_vote_id}
-                    externalUniqueId={`officeItemCompressed-${oneCandidate.we_vote_id}-${externalUniqueId}`}
-                    handleContainerClick={(e) => this.handleContainerClick(e, oneCandidate.we_vote_id, `officeItemCompressed-${oneCandidate.we_vote_id}-${externalUniqueId}`)}
+                    compactMode
+                    externalUniqueId={`CandidateOpinionsColumn-${oneCandidate.we_vote_id}`}
+                    hideEmptyOpinion={!isExpanded}
+                    noBottomMargin
+                    politicianWeVoteId={oneCandidate.politician_we_vote_id}
                   />
                 </Suspense>
-                )}
-              </IssuesColumn>
+              </OwnOpinionColumn>
 
-              {/* Support column */}
-              {hasSupport && (
-              <FlexColumn $hasIssues={this.state.hasIssues} data-modal-trigger style={{ flex: `0 0 ${endorsementColWidth}px`, maxWidth: endorsementColWidth }}>
-                <PositionRowListCompressed
-                  ballotItemWeVoteId={oneCandidate.we_vote_id}
-                  showSupport
-                  firstInstance={isFirstBallotItem}
-                  checkCandidateHasEndorsements={this.checkCandidateHasEndorsements}
-                />
-              </FlexColumn>
-              )}
+              <ColumnsRow id={this.candidateDetailsId} hidden={!isExpanded}>
+                <EndorsementColumns>
+                  {/* Left column: Issues */}
+                  <IssuesColumn $hasIssues={this.state.hasIssues}>
+                    {!hideCandidateDetails && (
+                    <Suspense fallback={<></>}>
+                      <IssuesByBallotItemDisplayList
+                        ballotItemDisplayName={oneCandidate.ballot_item_display_name}
+                        ballotItemWeVoteId={oneCandidate.we_vote_id}
+                        externalUniqueId={`officeItemCompressed-${oneCandidate.we_vote_id}-${externalUniqueId}`}
+                        handleContainerClick={(e) => this.handleContainerClick(e, oneCandidate.we_vote_id, `officeItemCompressed-${oneCandidate.we_vote_id}-${externalUniqueId}`)}
+                      />
+                    </Suspense>
+                    )}
+                  </IssuesColumn>
 
-              {/* Oppose column */}
-              {hasOppose && (
-              <FlexColumn $hasIssues={this.state.hasIssues} data-modal-trigger style={{ flex: `0 0 ${endorsementColWidth}px`, maxWidth: endorsementColWidth }}>
-                <PositionRowListCompressed
-                  ballotItemWeVoteId={oneCandidate.we_vote_id}
-                  showOppose
-                  firstInstance={isFirstBallotItem}
-                  checkCandidateHasEndorsements={this.checkCandidateHasEndorsements}
-                />
-              </FlexColumn>
-              )}
+                  {/* Support column */}
+                  {hasSupport && (
+                  <FlexColumn $hasIssues={this.state.hasIssues} data-modal-trigger style={{ flex: `0 0 ${endorsementColWidth}px`, maxWidth: endorsementColWidth }}>
+                    <PositionRowListCompressed
+                      ballotItemWeVoteId={oneCandidate.we_vote_id}
+                      showSupport
+                      firstInstance={isFirstBallotItem}
+                      checkCandidateHasEndorsements={this.checkCandidateHasEndorsements}
+                    />
+                  </FlexColumn>
+                  )}
 
-              {/* Right column: Opinions */}
-              <CandidateOpinionsColumnWrapper $hasContentBefore={hasContentBeforeOpinions}>
+                  {/* Oppose column */}
+                  {hasOppose && (
+                  <FlexColumn $hasIssues={this.state.hasIssues} data-modal-trigger style={{ flex: `0 0 ${endorsementColWidth}px`, maxWidth: endorsementColWidth }}>
+                    <PositionRowListCompressed
+                      ballotItemWeVoteId={oneCandidate.we_vote_id}
+                      showOppose
+                      firstInstance={isFirstBallotItem}
+                      checkCandidateHasEndorsements={this.checkCandidateHasEndorsements}
+                    />
+                  </FlexColumn>
+                  )}
+
+                </EndorsementColumns>
+                {/* Right column: Opinions */}
                 <Suspense fallback={<></>}>
                   <CandidateOpinionsColumn
                     candidateWeVoteId={oneCandidate.we_vote_id}
                     hasOtherColumns={hasContentBeforeOpinions}
-                    politicianWeVoteId={oneCandidate.politician_we_vote_id}
                   />
                 </Suspense>
-              </CandidateOpinionsColumnWrapper>
-            </ColumnsRow>
+              </ColumnsRow>
+            </CandidateContentLayout>
           </BallotHorizontallyScrollingContainer>
           {(candidateCount < limitNumberOfCandidatesShownToThisNumber) && (
           <div>
@@ -370,6 +405,7 @@ class BallotScrollingContainer extends Component {
                 commentButtonHide
                 externalUniqueId={`OfficeItemCompressed-ItemActionBar-${oneCandidate.we_vote_id}-${externalUniqueId}`}
                 hidePositionPublicToggle={!futureFeaturesDisabled && nextReleaseFeaturesEnabled}
+                hideStackedFooterDetails={!isExpanded}
                 politicianWeVoteId={oneCandidate.politician_we_vote_id}
                 positionPublicToggleWrapAllowed
                 shareButtonHide
@@ -395,7 +431,7 @@ BallotScrollingContainer.propTypes = {
 
 // Styles
 
-const CandidateCardWrapper = styled('div', {
+const CandidateCardWrapper = styled('div').withConfig({
   shouldForwardProp: (prop) => prop !== '$isChosen',
 })(({ $isChosen }) => `
   display: flex;
@@ -423,6 +459,27 @@ const CandidateNameRow = styled('div')`
   padding: 6px 8px 4px;
 `;
 
+const CandidateDetailsToggle = styled('button')`
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 4px;
+  margin: 4px 8px 0;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: ${DesignTokenColors.neutral600};
+  font-size: 12px;
+  line-height: 20px;
+  &:hover {
+    text-decoration: underline;
+  }
+  &:focus-visible {
+    outline: 2px solid ${DesignTokenColors.primary600};
+    outline-offset: 2px;
+  }
+`;
+
 const CandidateNameWithHeart = styled('div')`
   display: flex;
   align-items: center;
@@ -432,21 +489,44 @@ const CandidateNameWithHeart = styled('div')`
   }
 `;
 
-// CandidateTopSection has no dependencies
+const CandidateContentLayout = styled('div')`
+  display: grid;
+  grid-template-columns: ${({ $isExpanded }) => ($isExpanded ? `max-content ${OPINIONS_WIDTH}px` : 'max-content max-content')};
+  grid-template-areas: ${({ $isExpanded }) => ($isExpanded ? `
+    'identity identity'
+    'details opinions-heading'
+    'details own-opinion'
+    'details public-opinions'
+  ` : "'identity own-opinion'")};
+  column-gap: 16px;
+  ${({ $isExpanded }) => ($isExpanded ? '' : `
+    align-items: center;
+    ${CandidateNameAndPartyWrapper} {
+      max-width: none;
+    }
+  `)}
+`;
 
 const CandidateTopSection = styled('div')`
+  grid-area: identity;
   padding: 0 8px;
 `;
 
 const ColumnsRow = styled('div')`
+  display: contents;
+  &[hidden] {
+    display: none;
+  }
+`;
+
+const EndorsementColumns = styled('div')`
+  grid-area: details;
   display: flex;
-  flex-direction: row;
   gap: 16px;
-  align-items: stretch;
 `;
 
 const ISSUES_SPACER_WIDTH = 80;
-const IssuesColumn = styled('div', {
+const IssuesColumn = styled('div').withConfig({
   shouldForwardProp: (prop) => prop !== '$hasIssues',
 })(({ $hasIssues }) => `
   ${$hasIssues ? `
@@ -459,24 +539,24 @@ const IssuesColumn = styled('div', {
   `}
 `);
 
-const FlexColumn = styled('div', {
+const FlexColumn = styled('div').withConfig({
   shouldForwardProp: (prop) => prop !== '$hasIssues',
 })(({ $hasIssues }) => `
   border-left: ${$hasIssues ? '1px solid #ddd' : 'none'};
   padding-left: ${$hasIssues ? '16px' : '0'};
 `);
 
-const CandidateOpinionsColumnWrapper = styled('div', {
-  shouldForwardProp: (prop) => prop !== '$hasContentBefore',
-})(({ $hasContentBefore }) => `
-  overflow: hidden;
-  flex: 0 0 ${OPINIONS_WIDTH}px;
-  max-width: ${OPINIONS_WIDTH}px;
-  ${$hasContentBefore ? `
+const OwnOpinionColumn = styled('div')`
+  grid-area: own-opinion;
+  width: ${OPINIONS_WIDTH}px;
+  ${({ $isExpanded, $hasContentBefore }) => ($isExpanded && $hasContentBefore ? `
     border-left: 1px solid #ddd;
     padding-left: 16px;
-  ` : ''}
-`);
+  ` : '')}
+  &:empty {
+    display: none;
+  }
+`;
 
 const HeartFavoriteToggleLocalWrapper = styled('div')`
   margin-left: 18px;
