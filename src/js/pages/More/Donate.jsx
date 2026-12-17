@@ -845,7 +845,7 @@ const DonationImage = styled('img')`
 
 const DonationDescriptionContainer = styled('div')`
   padding: 0 20px;
-  margin-top: ${isMobileScreenSize() ? '' : '50px'};
+  margin-top: ${isMobileScreenSize() ? '60px' : '70px'};
 
   @media (max-width: 532px) {
     //margin-top: 30px;

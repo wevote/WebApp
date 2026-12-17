@@ -216,8 +216,8 @@ function AddBallotItemModal ({ show, toggleFunction }) {
 
             <StanceToggleButton
               type="button"
-              selected={stanceSelection === 'support'}
-              stanceType="support"
+              $selected={stanceSelection === 'support'}
+              $stanceType="support"
               onClick={() => setStanceSelection('support')}
             >
               <CheckIcon style={{ fontSize: 22, marginRight: 4 }} />
@@ -226,8 +226,8 @@ function AddBallotItemModal ({ show, toggleFunction }) {
 
             <StanceToggleButton
               type="button"
-              selected={stanceSelection === 'oppose'}
-              stanceType="oppose"
+              $selected={stanceSelection === 'oppose'}
+              $stanceType="oppose"
               onClick={() => setStanceSelection('oppose')}
             >
               <BlockIcon style={{ fontSize: 22, marginRight: 4 }} />
@@ -236,8 +236,8 @@ function AddBallotItemModal ({ show, toggleFunction }) {
 
             <StanceToggleButton
               type="button"
-              selected={stanceSelection === 'undecided'}
-              stanceType="undecided"
+              $selected={stanceSelection === 'undecided'}
+              $stanceType="undecided"
               onClick={() => setStanceSelection('undecided')}
             >
               Undecided
@@ -388,20 +388,20 @@ const stanceColor = (stanceType) => {
 
 const StanceToggleButton = styled('button')`
     align-items: center;
-    background-color: ${(props) => (props.selected ? stanceColor(props.stanceType) : DesignTokenColors.whiteUI)};
-    border: 2px solid ${(props) => (props.selected ? DesignTokenColors.info800 : DesignTokenColors.neutralUI300)};
+    background-color: ${(props) => (props.$selected ? stanceColor(props.$stanceType) : DesignTokenColors.whiteUI)};
+    border: 2px solid ${(props) => (props.$selected ? DesignTokenColors.info800 : DesignTokenColors.neutralUI300)};
     border-radius: 24px;
-    color: ${(props) => (props.selected ? DesignTokenColors.whiteUI : DesignTokenColors.neutral900)};
+    color: ${(props) => (props.$selected ? DesignTokenColors.whiteUI : DesignTokenColors.neutral900)};
     cursor: pointer;
     display: flex;
     font-size: 16px;
-    font-weight: ${(props) => (props.selected ? '600' : '400')};
+    font-weight: ${(props) => (props.$selected ? '600' : '400')};
     padding: 10px 24px;
 
     &:hover,
     &:focus-visible {
         border-color: ${DesignTokenColors.info800};
-        color: ${(props) => (props.selected ? DesignTokenColors.whiteUI : stanceColor(props.stanceType))};
+        color: ${(props) => (props.$selected ? DesignTokenColors.whiteUI : stanceColor(props.$stanceType))};
     }
 `;
 

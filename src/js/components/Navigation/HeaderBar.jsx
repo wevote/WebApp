@@ -383,7 +383,7 @@ class HeaderBar extends Component {
   }
 
   goToSettings () {
-    console.log('goToSettings IN HeaderBar setDrawerOpen');
+    // console.log('goToSettings IN HeaderBar setDrawerOpen');
     AppObservableStore.setDrawerOpen('headerProfileDrawerOpen', true);
   }
 
@@ -924,13 +924,13 @@ const styles = (theme) => {
       minWidth: 'auto',
       alignSelf: 'center',
       border: `2px solid ${DesignTokenColors.primary500}`,
-      borderRadius: 4,
+      borderRadius: 12,
       color: DesignTokenColors.primary500,
       marginLeft: 8,
       opacity: 1,
       '&.MuiTab-root': {
         minHeight: 36,
-        padding: '6px 6px',
+        padding: '4px 6px',
       },
       '&:hover': {
         backgroundColor: DesignTokenColors.primary500,

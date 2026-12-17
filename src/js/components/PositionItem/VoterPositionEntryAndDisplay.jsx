@@ -584,8 +584,8 @@ function VoterPositionEntryAndDisplay ({ ballotItemWeVoteId, classes, compactMod
             <StanceToggleRow>
               <StanceToggleButton
                 type="button"
-                selected={draftSelectedStance === 'SUPPORT'}
-                stanceType="support"
+                $selected={draftSelectedStance === 'SUPPORT'}
+                $stanceType="support"
                 onClick={() => setDraftSelectedStance('SUPPORT')}
               >
                 <CheckIcon style={{ fontSize: 18, marginRight: 4, color: DesignTokenColors.confirmation500 }} />
@@ -593,8 +593,8 @@ function VoterPositionEntryAndDisplay ({ ballotItemWeVoteId, classes, compactMod
               </StanceToggleButton>
               <StanceToggleButton
                 type="button"
-                selected={draftSelectedStance === 'OPPOSE'}
-                stanceType="oppose"
+                $selected={draftSelectedStance === 'OPPOSE'}
+                $stanceType="oppose"
                 onClick={() => setDraftSelectedStance('OPPOSE')}
               >
                 <BlockIcon style={{ fontSize: 18, marginRight: 4, color: DesignTokenColors.alert800 }} />
@@ -602,8 +602,8 @@ function VoterPositionEntryAndDisplay ({ ballotItemWeVoteId, classes, compactMod
               </StanceToggleButton>
               <StanceToggleButton
                 type="button"
-                selected={draftSelectedStance === 'INFO_ONLY'}
-                stanceType="undecided"
+                $selected={draftSelectedStance === 'INFO_ONLY'}
+                $stanceType="undecided"
                 onClick={() => setDraftSelectedStance('INFO_ONLY')}
               >
                 Undecided
@@ -625,7 +625,7 @@ function VoterPositionEntryAndDisplay ({ ballotItemWeVoteId, classes, compactMod
 
         {/* "Make SHOW_PUBLIC" prompt OR "Set as default" — cross-fade between them */}
         <VisibilityHintWrapper>
-          <VisibilityHintFade visible={visibilitySetting !== 'SHOW_PUBLIC'}>
+          <VisibilityHintFade $visible={visibilitySetting !== 'SHOW_PUBLIC'}>
             <MakePublicRow>
               <PublicIcon />
               <MakePublicLink
@@ -639,7 +639,7 @@ function VoterPositionEntryAndDisplay ({ ballotItemWeVoteId, classes, compactMod
             </MakePublicRow>
           </VisibilityHintFade>
           {nextReleaseFeaturesEnabled && (
-            <VisibilityHintFade visible={visibilitySetting === 'SHOW_PUBLIC'}>
+            <VisibilityHintFade $visible={visibilitySetting === 'SHOW_PUBLIC'}>
               <SetDefaultVisibilityRow>
                 <FormControlLabel
                   control={(
@@ -675,7 +675,7 @@ function VoterPositionEntryAndDisplay ({ ballotItemWeVoteId, classes, compactMod
           {showLearnMore ? <ExpandLessIcon style={{ fontSize: 20, marginRight: 4 }} /> : <ExpandMoreIcon style={{ fontSize: 20, marginRight: 4 }} />}
           Learn more about visibility
         </LearnMoreToggle>
-        <LearnMoreCollapsible expanded={showLearnMore}>
+        <LearnMoreCollapsible $expanded={showLearnMore}>
           <VisibilityExplainer fontSize={13} />
         </LearnMoreCollapsible>
 
@@ -914,8 +914,8 @@ const EditOpinionModalOverrides = createGlobalStyle`
 `;
 
 const LearnMoreCollapsible = styled('div')`
-  max-height: ${(props) => (props.expanded ? '200px' : '0')};
-  opacity: ${(props) => (props.expanded ? '1' : '0')};
+  max-height: ${(props) => (props.$expanded ? '200px' : '0')};
+  opacity: ${(props) => (props.$expanded ? '1' : '0')};
   overflow: hidden;
   transition: max-height 0.3s ease, opacity 0.25s ease;
 `;
@@ -1011,18 +1011,18 @@ const SetDefaultVisibilityRow = styled('div')`
 const StanceToggleButton = styled('button')`
   align-items: center;
   background-color: ${DesignTokenColors.whiteUI};
-  border: 2px solid ${(props) => (props.selected ? DesignTokenColors.info800 : DesignTokenColors.neutralUI300)};
+  border: 2px solid ${(props) => (props.$selected ? DesignTokenColors.info800 : DesignTokenColors.neutralUI300)};
   border-radius: 20px;
   color: ${(props) => {
-    if (!props.selected) return DesignTokenColors.neutral900;
-    if (props.stanceType === 'support') return DesignTokenColors.confirmation800;
-    if (props.stanceType === 'oppose') return DesignTokenColors.alert800;
+    if (!props.$selected) return DesignTokenColors.neutral900;
+    if (props.$stanceType === 'support') return DesignTokenColors.confirmation800;
+    if (props.$stanceType === 'oppose') return DesignTokenColors.alert800;
     return DesignTokenColors.info800;
   }};
   cursor: pointer;
   display: flex;
   font-size: 14px;
-  font-weight: ${(props) => (props.selected ? '600' : '400')};
+  font-weight: ${(props) => (props.$selected ? '600' : '400')};
   margin-right: 8px;
   padding: 4px 16px;
 
@@ -1039,10 +1039,10 @@ const StanceToggleRow = styled('div')`
 const VisibilityHintFade = styled('div')`
   align-self: center;
   grid-area: 1 / 1;
-  opacity: ${(props) => (props.visible ? '1' : '0')};
-  pointer-events: ${(props) => (props.visible ? 'auto' : 'none')};
+  opacity: ${(props) => (props.$visible ? '1' : '0')};
+  pointer-events: ${(props) => (props.$visible ? 'auto' : 'none')};
   transition: opacity 0.25s ease;
-  visibility: ${(props) => (props.visible ? 'visible' : 'hidden')};
+  visibility: ${(props) => (props.$visible ? 'visible' : 'hidden')};
 `;
 
 const VisibilityHintWrapper = styled('div')`

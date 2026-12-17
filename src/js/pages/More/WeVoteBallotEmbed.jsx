@@ -1,5 +1,5 @@
 import React from 'react';
-import ReactIframeResizer from 'iframe-resizer-react';
+import ReactIframeResizer from '../../common/components/IframeResizer';
 
 export default function WeVoteBallotEmbed () {
   // return <ReactIframeResizer iframeResizerOptions={{ checkOrigin: false, heightCalculationMethod: 'max' }} id="myballot-embed-iframe" src="https://wevote.us/ballot?we_vote_branding_off=1&hide_intro_modal=1" />;

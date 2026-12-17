@@ -179,7 +179,7 @@ const List = styled.ul`
 
 const SearchBox = styled.div`
   background: ${DesignTokenColors.primary50};
-  width: 608px;
+  // width: 608px;
   height: 185px;
   border-radius: 20px;
   border: 1px solid ${DesignTokenColors.neutralUI100};

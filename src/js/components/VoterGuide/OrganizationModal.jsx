@@ -61,7 +61,7 @@ class OrganizationModal extends Component {
     super(props);
     this.state = {
       allCachedPositionsForThisBallotItem: [],
-      modalOpen: this.props.modalOpen,
+      modalOpen: false,
       politicianWeVoteId: '',
       positionListFromFriendsHasBeenRetrievedOnce: {},
       positionListHasBeenRetrievedOnce: {},
@@ -77,6 +77,7 @@ class OrganizationModal extends Component {
   // Ids: options, friends
 
   componentDidMount () {
+    this.setState({ modalOpen: this.props.modalOpen });
     // console.log('OrganizationModal componentDidMount');
     this.appStateSubscription = messageService.getMessage().subscribe(() => this.onAppObservableStoreChange());
     this.candidateStoreListener = CandidateStore.addListener(this.onCandidateStoreChange.bind(this));
@@ -399,6 +400,7 @@ class OrganizationModal extends Component {
         classes={{ paper: classes.drawer }}
         direction="left"
         id="organization-modal"
+        ModalProps={{ keepMounted: true }}
         onClose={this.closeOrganizationModal}
         open={modalOpen}
       >
