@@ -93,11 +93,6 @@ class SettingsSectionFooter extends Component {
           </OneRow>
         )}
         <OneRow centered={centered}>
-          <span className="u-cursor--pointer u-link-color-on-hover" onClick={() => this.reviewImmediately('SETTINGS')}>
-            Review this app!
-          </span>
-        </OneRow>
-        <OneRow centered={centered}>
           <span className="u-cursor--pointer u-link-color-on-hover" onClick={this.openHowItWorksModal}><TermsAndPrivacyText id="footerLinkHowItWorks">How&nbsp;It&nbsp;Works</TermsAndPrivacyText></span>
           <span style={{ paddingLeft: 15 }} />
           <Link to="/more/faq" onClick={this.closeDrawerHandler}><TermsAndPrivacyText id="footerLinkAbout&FAQ">About&nbsp;&amp;&nbsp;FAQ</TermsAndPrivacyText></Link>

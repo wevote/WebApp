@@ -7,6 +7,7 @@ import styled from 'styled-components';
 import DesignTokenColors from '../../common/components/Style/DesignTokenColors';
 import AppObservableStore, { messageService } from '../../common/stores/AppObservableStore';
 import { hasCordovaNotch, heightOfCordovaSpacer, isIPadSmallerThan13, isIPhoneMiniOrSmaller } from '../../common/utils/cordovaUtils';
+import { isCordova } from '../../common/utils/isCordovaOrWebApp';
 import { renderLog } from '../../common/utils/logging';
 import VoterStore from '../../stores/VoterStore';
 import ReviewAppModal from '../ReviewApps/ReviewAppModal';
@@ -74,7 +75,7 @@ function DrawerTemplateHeaderProfile (props) {
 
   useEffect(() => {
     const appStateSubscription = messageService.getMessage().subscribe(onAppObservableStoreChange);
-    onAppObservableStoreChange();
+    onAppObservableStoreChange('');
     return () => {
       appStateSubscription.unsubscribe();
     };
@@ -90,12 +91,6 @@ function DrawerTemplateHeaderProfile (props) {
       }
     }, 100);
   }, []);
-
-  const element = document.getElementById('feedback-form');
-  const showingNegativeFeedbackModal = element ? element.checkVisibility({
-    opacityProperty: true,
-    visibilityProperty: true
-  }) : false;
 
   const initialEmail = VoterStore.getVoterEmail();
 
@@ -138,7 +133,7 @@ function DrawerTemplateHeaderProfile (props) {
       <DrawerTemplateHeaderProfileWrapper>
         {mainContentJsx}
       </DrawerTemplateHeaderProfileWrapper>
-      {showNegativeModal && !showingNegativeFeedbackModal && (
+      {isCordova() && (
         <ReviewAppModal initialEmail={initialEmail} />
       )}
     </Drawer>
