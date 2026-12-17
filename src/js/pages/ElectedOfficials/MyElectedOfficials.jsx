@@ -365,7 +365,7 @@ function MyElectedOfficials ({ classes, location, match }) {
 
         <PageContentContainer>
           <div className="container-fluid">
-            <MyElectedOfficialsWrapper padTop={paddingTop} padBottom={padBallotWindowBottomForCordova} id="ballotWrapper">
+            <MyElectedOfficialsWrapper $padTop={paddingTop} $padBottom={padBallotWindowBottomForCordova} id="ballotWrapper">
               {/* eslint-disable-next-line no-nested-ternary */}
               <MyElectedOfficialsWrapperBody id="MyElectedOfficialsWrapperBody" style={ballotWrapperBodyStyles()}>
                 <div className="col-12">
@@ -625,11 +625,9 @@ const MyElectedOfficialsOverflowWrapper = styled('div')`
   overflow-x: hidden;
 `;
 
-const MyElectedOfficialsWrapper = styled('div', {
-  shouldForwardProp: (prop) => !['padTop', 'padBottom'].includes(prop),
-})(({ padTop, padBottom }) => (`
-  padding-top: ${padTop};
-  padding-bottom: ${padBottom};
+const MyElectedOfficialsWrapper = styled('div')(({ $padTop, $padBottom }) => (`
+  padding-top: ${$padTop};
+  padding-bottom: ${$padBottom};
 `));
 
 export const MyElectedOfficialsWrapperBody = styled('div')`

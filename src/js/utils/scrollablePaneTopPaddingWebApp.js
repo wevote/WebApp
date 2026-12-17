@@ -17,7 +17,7 @@ export default function scrollablePaneTopPaddingWebApp (pageEnumerationOverride 
     case CordovaPageConstants.ballotLgHdrWild:       return showBallotDecisionsTabs() ? '180px' : '64px'; // 32/0: Added ~80px
     // Without showBallotDecisionsTabs
     case CordovaPageConstants.ballotSmHdrWild:       return '96px';
-    case CordovaPageConstants.candidateWild:         return '44px';
+    case CordovaPageConstants.candidateWild:         return '62px';
     case CordovaPageConstants.friends:               return '102px';
     case CordovaPageConstants.friendsCurrent:        return '102px';
     case CordovaPageConstants.friendsSentRequest:    return '102px';

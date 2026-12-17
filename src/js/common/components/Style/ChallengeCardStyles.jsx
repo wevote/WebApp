@@ -132,7 +132,7 @@ export const OneChallengeOuterWrapper = styled('div').withConfig({
 `));
 
 export const OneChallengePhotoDesktopColumn = styled('div').withConfig({
-  shouldForwardProp: (prop) => !['limitCardWidth', 'profileImageBackgroundColor', 'useVerticalCard'].includes(prop),
+  shouldForwardProp: (prop) => !['hideCardMargins', 'limitCardWidth', 'profileImageBackgroundColor', 'useVerticalCard'].includes(prop),
 })(({ hideCardMargins, limitCardWidth, profileImageBackgroundColor, useVerticalCard }) => (`
   align-items: center;
   ${profileImageBackgroundColor ? `background-color: ${profileImageBackgroundColor};` : 'background-color: #fff;'}

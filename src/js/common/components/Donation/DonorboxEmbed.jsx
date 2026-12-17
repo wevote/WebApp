@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import ReactIframeResizer from 'iframe-resizer-react';
+import ReactIframeResizer from '../IframeResizer';
 // import useDonorboxScript from '../../hooks/useDonorboxScript';
 // <script src="https://donorbox.org/widget.js" paypalExpress="true"></script>
 // <iframe src="https://donorbox.org/embed/we-vote-tax-deductible?default_interval=m&amount=7" name="donorbox" allowpaymentrequest="allowpaymentrequest" seamless="seamless" frameBorder="0" scrolling="no" height="900px" width="100%" style="max-width: 500px; min-width: 250px; max-height:none!important"></iframe>

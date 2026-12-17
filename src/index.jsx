@@ -37,9 +37,19 @@ function redirectToStandardizedWeVoteUrl () {
   }
 }
 
+let root = module.hot && module.hot.data && module.hot.data.root;
+
+if (module.hot) {
+  module.hot.dispose((data) => {
+    Object.assign(data, { root });
+  });
+}
+
 function startReact () {
   const container = document.getElementById('app');
-  const root = createRoot(container);
+  if (!root) {
+    root = createRoot(container);
+  }
   root.render(
     <ErrorBoundary>
       <WeVoteRouter>

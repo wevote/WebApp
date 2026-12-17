@@ -199,7 +199,7 @@ export const PageContentContainer = styled('div')(({ theme }) => (`
   padding-top: ${getPaddingTop()};
   padding-bottom: ${getPaddingBottom()};
   position: relative;
-  z-index: 0;
+  z-index: 1;
   ${theme.breakpoints.down('sm')} {
     min-height: ${isWebApp() ? '10px' : `${window.innerHeight}px`};
     margin: ${getOuterContainerMargins()};
@@ -247,7 +247,7 @@ export const DualHeaderContainer = styled('div').withConfig({
   ${scrolledDown ? 'border-bottom: 1px solid #aaa' : ''};
   ${scrolledDown ? `box_shadow: ${standardBoxShadow('wide')}` : ''};
   overflow: hidden;
-  z-index: 1;
+  z-index: 2;
   left: 0;
 `));
 
@@ -261,7 +261,7 @@ export const HeadroomWrapper = styled('div')`
   left: 0;
   width: 100%;
   background: white;
-  z-index: 2;
+  z-index: 4;
 `;
 
 export const SearchResultsFoundInExplanation = styled('div')`

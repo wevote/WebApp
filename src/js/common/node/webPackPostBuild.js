@@ -1,16 +1,16 @@
 const fs = require('fs');
+const path = require('path');
 const { glob } = require('glob');
 
 // builds a tiny html file, that contains the name of the main.hash.js chunk which is
 // consumed by the WeVote API Server.  When the Server is queried by Fastly to generate an index.html
 // for customized domains (and for the WebApp including the wevote.us intance), the API server loads
 // the main.name.html which contains the name of the main.[hash].js file.
-glob('./build/main.*.js', (err, files) => {
+glob('./build/main.*.js').then((files) => {
   if (files.length) {
     const file0 = files[0];
     // create the main.name.html file
-    const pieces = file0.split('/');
-    const html = `<!DOCTYPE html><html><body>/${pieces[2]}</body></html>`;
+    const html = `<!DOCTYPE html><html><body>/${path.basename(file0)}</body></html>`;
     fs.writeFile('./build/main.name.html', html, () => console.log('webPackPostBuild:  ./build/main.name.html has been created'));
 
     // Feb 2022, Sidelined approach for renaming the main.[hash].js file to remove the hash
@@ -31,5 +31,8 @@ glob('./build/main.*.js', (err, files) => {
     //       });
     //     });
   }
+}).catch((err) => {
+  console.error('webPackPostBuild:', err);
+  process.exitCode = 1;
 });
 

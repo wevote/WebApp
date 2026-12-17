@@ -596,7 +596,7 @@ class VoterEmailAddressEntry extends Component {
                 tabIndex={0}
                 title={isExpanded ? 'Click to collapse' : voterEmailAddressFromList.normalized_email_address}
               >
-                <EmailAddressText isExpanded={isExpanded}>
+                <EmailAddressText $isExpanded={isExpanded}>
                   {voterEmailAddressFromList.normalized_email_address}
                 </EmailAddressText>
               </EmailAddressWrapper>
@@ -675,7 +675,7 @@ class VoterEmailAddressEntry extends Component {
                 tabIndex={0}
                 title={isExpanded ? 'Click to collapse' : voterEmailAddressFromList.normalized_email_address}
               >
-                <EmailAddressText isExpanded={isExpanded}>
+                <EmailAddressText $isExpanded={isExpanded}>
                   {voterEmailAddressFromList.normalized_email_address}
                 </EmailAddressText>
               </EmailAddressWrapper>
@@ -836,12 +836,10 @@ const EmailAddressWrapper = styled('div')`
   outline: none;
 `;
 
-const EmailAddressText = styled('span', {
-  shouldForwardProp: (prop) => !['isExpanded'].includes(prop),
-})(({ isExpanded }) => (`
+const EmailAddressText = styled('span')(({ $isExpanded }) => (`
   cursor: pointer;
   display: block;
-  ${isExpanded ? `
+  ${$isExpanded ? `
     white-space: normal;
     word-break: break-all;
   ` : `
