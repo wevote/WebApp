@@ -79,8 +79,6 @@ class SettingsVerifySecretCode extends Component {
       VoterActions.clearSecretCodeVerificationStatus();
     }, delayBeforeClearingVerificationStatus);
 
-    window.addEventListener('paste', this.onPaste);
-
     const { dataLayerFired } = this.state;
     if (!dataLayerFired) {
       if (VoterStore.voterFirstRetrieveCompleted()) {
@@ -131,7 +129,6 @@ class SettingsVerifySecretCode extends Component {
     if (this.clearSecretCodeVerificationStatusTimer) {
       clearTimeout(this.clearSecretCodeVerificationStatusTimer);
     }
-    window.removeEventListener('paste', this.onPaste);
     this.closeVerifyModalLocal();
     const { initialDisplay = 'unset' } = this.state;
     if (isCordova()) {
@@ -247,9 +244,7 @@ class SettingsVerifySecretCode extends Component {
     const regex2 = /^[0-9]{7}$/;
     const digit = e.target.value;
 
-    // Handle iOS verification code "From Messages" auto fill
-    if (isCordova() && digit.length === 6) {
-      this.onPaste(e);
+    if (this.applySecretCode(digit)) {
       return;
     }
 
@@ -284,6 +279,10 @@ class SettingsVerifySecretCode extends Component {
     const regex2 = /^[0-9]{7}$/;
     const digit = e.target.value;
 
+    if (this.applySecretCode(digit)) {
+      return;
+    }
+
     if (regex2.test(digit)) { // change is fired on paste, resulting in multiple digits
       return;
     }
@@ -313,6 +312,10 @@ class SettingsVerifySecretCode extends Component {
     const regex = /^[0-9]$/;
     const regex2 = /^[0-9]{7}$/;
     const digit = e.target.value;
+
+    if (this.applySecretCode(digit)) {
+      return;
+    }
 
     if (regex2.test(digit)) { // change is fired on paste, resulting in multiple digits
       return;
@@ -344,6 +347,10 @@ class SettingsVerifySecretCode extends Component {
     const regex2 = /^[0-9]{7}$/;
     const digit = e.target.value;
 
+    if (this.applySecretCode(digit)) {
+      return;
+    }
+
     if (regex2.test(digit)) { // change is fired on paste, resulting in multiple digits
       return;
     }
@@ -373,6 +380,10 @@ class SettingsVerifySecretCode extends Component {
     const regex = /^[0-9]$/;
     const regex2 = /^[0-9]{7}$/;
     const digit = e.target.value;
+
+    if (this.applySecretCode(digit)) {
+      return;
+    }
 
     if (regex2.test(digit)) { // change is fired on paste, resulting in multiple digits
       return;
@@ -404,6 +415,10 @@ class SettingsVerifySecretCode extends Component {
     const regex2 = /^[0-9]{7}$/;
     const digit = e.target.value;
 
+    if (this.applySecretCode(digit)) {
+      return;
+    }
+
     if (regex2.test(digit)) { // change is fired on paste, resulting in multiple digits
       return;
     }
@@ -427,42 +442,10 @@ class SettingsVerifySecretCode extends Component {
 
   // eslint-disable-next-line react/sort-comp
   onPaste (e) {
-    let secretCode = '';
-    if (isIOS() && e.target.value) {   // "From Messages" in iOS (once upon a time)
-      // console.log('onPaste clipboard data ios data: ', e.target.value);
-      secretCode = e.target.value;
-    } else if (e.clipboardData) {  // Paste
-      // console.log('onPaste clipboard data NOT ios data: ', e.clipboardData.getData('Text'));
-      secretCode = e.clipboardData.getData('Text');
-    }
-    const charInputArray = secretCode.split('');
-    // console.log('onPaste charInputArray: ', charInputArray);
+    e.preventDefault();
+    const secretCode = e.clipboardData.getData('text');
 
-    const regex = /^[0-9]$/;
-    const allDigits = charInputArray.filter((digit) => regex.test(digit));
-
-    // Pasted in from messages, or from clipboard in desktop/mobile
-    // if all 6 digits are numeric and there are 6 of them
-    if (allDigits && secretCode.length === 6) {
-      // console.log('onPaste allDigits data', allDigits);
-      this.setState({
-        digit1: allDigits[0],
-        digit2: allDigits[1],
-        digit3: allDigits[2],
-        digit4: allDigits[3],
-        digit5: allDigits[4],
-        digit6: allDigits[5],
-        errorToDisplay: false,
-        errorMessageToDisplay: '',
-      });
-      const { voterPhoneNumber } = this.props;
-      const codeSentToSMSPhoneNumber = !!voterPhoneNumber;
-
-      // If all digits were pasted in, do not require a 'Verify' button keystroke
-      // console.log('onPaste all digits were pasted in, do not require a \'Verify\' button keystroke');
-      VoterActions.voterVerifySecretCode(secretCode, codeSentToSMSPhoneNumber);
-      this.setState({ voterVerifySecretCodeSubmitted: true });
-    } else {
+    if (!this.applySecretCode(secretCode)) {
       document.getElementById('digit1').blur(); // prevents change from firing on chrome
       document.getElementById('digit2').blur(); // prevents change from firing on chrome
       document.getElementById('digit3').blur(); // prevents change from firing on chrome
@@ -481,6 +464,27 @@ class SettingsVerifySecretCode extends Component {
       });
     }
   }
+
+  applySecretCode = (secretCode) => {
+    if (!/^[0-9]{6}$/.test(secretCode)) return false;
+
+    if (!this.state.voterVerifySecretCodeSubmitted) {
+      this.setState({
+        digit1: secretCode[0],
+        digit2: secretCode[1],
+        digit3: secretCode[2],
+        digit4: secretCode[3],
+        digit5: secretCode[4],
+        digit6: secretCode[5],
+        errorToDisplay: false,
+        errorMessageToDisplay: '',
+        voterVerifySecretCodeSubmitted: true,
+      });
+      const { voterPhoneNumber } = this.props;
+      VoterActions.voterVerifySecretCode(secretCode, !!voterPhoneNumber);
+    }
+    return true;
+  };
 
   voterVerifySecretCode = () => {
     const { digit1, digit2, digit3, digit4, digit5, digit6, voterPhoneNumber, voterVerifySecretCodeSubmitted } = this.state;
@@ -601,6 +605,7 @@ class SettingsVerifySecretCode extends Component {
             )}
             <InputContainer condensed={condensed}>
               <OutlinedInput
+                autoComplete="one-time-code"
                 classes={{ root: classes.inputBase, input: classes.input }}
                 disabled={(this.state.numberOfTriesRemaining === 0) || voterVerifySecretCodeSubmitted}
                 error={errorToDisplay}
@@ -611,12 +616,13 @@ class SettingsVerifySecretCode extends Component {
                 onBlur={this.handleBlur}
                 onFocus={this.handleFocus}
                 onChange={this.onDigit1Change}
-                onPaste={() => this.onPaste}
+                onPaste={this.onPaste}
                 type="tel"
                 value={this.state.digit1}
                 autoFocus
               />
               <OutlinedInput
+                autoComplete="one-time-code"
                 classes={{ root: classes.inputBase, input: classes.input }}
                 disabled={(this.state.numberOfTriesRemaining === 0) || voterVerifySecretCodeSubmitted}
                 error={errorToDisplay}
@@ -626,12 +632,13 @@ class SettingsVerifySecretCode extends Component {
                 onBlur={this.handleBlur}
                 onFocus={this.handleFocus}
                 onChange={this.onDigit2Change}
-                onPaste={() => this.onPaste}
+                onPaste={this.onPaste}
                 onKeyDown={this.handleKeyDown2}
                 type="tel"
                 value={this.state.digit2}
               />
               <OutlinedInput
+                autoComplete="one-time-code"
                 classes={{ root: classes.inputBase, input: classes.input }}
                 disabled={(this.state.numberOfTriesRemaining === 0) || voterVerifySecretCodeSubmitted}
                 error={errorToDisplay}
@@ -641,12 +648,13 @@ class SettingsVerifySecretCode extends Component {
                 onBlur={this.handleBlur}
                 onFocus={this.handleFocus}
                 onChange={this.onDigit3Change}
-                onPaste={() => this.onPaste}
+                onPaste={this.onPaste}
                 onKeyDown={this.handleKeyDown3}
                 type="tel"
                 value={this.state.digit3}
               />
               <OutlinedInput
+                autoComplete="one-time-code"
                 classes={{ root: classes.inputBase, input: classes.input }}
                 disabled={(this.state.numberOfTriesRemaining === 0) || voterVerifySecretCodeSubmitted}
                 error={errorToDisplay}
@@ -656,12 +664,13 @@ class SettingsVerifySecretCode extends Component {
                 onBlur={this.handleBlur}
                 onFocus={this.handleFocus}
                 onChange={this.onDigit4Change}
-                onPaste={() => this.onPaste}
+                onPaste={this.onPaste}
                 onKeyDown={this.handleKeyDown4}
                 type="tel"
                 value={this.state.digit4}
               />
               <OutlinedInput
+                autoComplete="one-time-code"
                 classes={{ root: classes.inputBase, input: classes.input }}
                 disabled={(this.state.numberOfTriesRemaining === 0) || voterVerifySecretCodeSubmitted}
                 error={errorToDisplay}
@@ -671,12 +680,13 @@ class SettingsVerifySecretCode extends Component {
                 onBlur={this.handleBlur}
                 onFocus={this.handleFocus}
                 onChange={this.onDigit5Change}
-                onPaste={() => this.onPaste}
+                onPaste={this.onPaste}
                 onKeyDown={this.handleKeyDown5}
                 type="tel"
                 value={this.state.digit5}
               />
               <OutlinedInput
+                autoComplete="one-time-code"
                 classes={{ root: classes.inputBase, input: classes.input }}
                 disabled={(this.state.numberOfTriesRemaining === 0) || voterVerifySecretCodeSubmitted}
                 error={errorToDisplay}
@@ -687,7 +697,7 @@ class SettingsVerifySecretCode extends Component {
                 onFocus={this.handleFocus}
                 // This is a fix for WV-328. Changes handleDigit6Blur to handleBlur.
                 onBlur={this.handleBlur}
-                onPaste={() => this.onPaste}
+                onPaste={this.onPaste}
                 onKeyDown={this.handleKeyDown6}
                 type="tel"
                 value={this.state.digit6}
