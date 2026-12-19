@@ -1,11 +1,10 @@
 import { browser, driver, expect } from '@wdio/globals';
 import { Key } from 'webdriverio';
+import { beforeEach, describe, it } from 'mocha';
 import ReadyPage from '../page_objects/ready.browser';
 import SignIn from '../page_objects/signin.browser';
-import { describe, it } from 'mocha';
 
 
-// eslint-disable-next-line no-undef
 beforeEach(async () => {
   await ReadyPage.load();
   // await driver.pause(waitTime);
@@ -23,6 +22,119 @@ const testEmails = [
 
 
 describe('SignIn', () => {
+  describe('Verification code entry', () => {
+    const secretCode = '012345';
+
+    beforeEach(async () => {
+      await browser.waitUntil(() => browser.execute(() => Boolean(window.$?.ajaxTransport)));
+      await browser.execute(() => {
+        window.verificationCodeRequests = [];
+        window.$.ajaxTransport('+*', (options) => {
+          const url = new URL(options.url, window.location.origin);
+          const endpoint = url.pathname.split('/').filter(Boolean).pop();
+          if (endpoint !== 'voterEmailAddressSave' && endpoint !== 'voterVerifySecretCode') return undefined;
+
+          let responseTimer;
+          return {
+            send: (headers, complete) => {
+              if (endpoint === 'voterEmailAddressSave') {
+                responseTimer = setTimeout(() => complete(200, 'OK', {
+                  json: {
+                    success: true,
+                    sign_in_code_email_sent: true,
+                    email_address_list: [],
+                  },
+                }), 0);
+              } else {
+                window.verificationCodeRequests.push({
+                  secret_code: url.searchParams.get('secret_code'),
+                  code_sent_to_sms_phone_number: url.searchParams.get('code_sent_to_sms_phone_number'),
+                });
+                // Keep the response pending until the filled inputs have been checked.
+                window.completeVerificationCode = () => complete(200, 'OK', {
+                  json: { success: true, secret_code_verified: true },
+                });
+              }
+            },
+            abort: () => clearTimeout(responseTimer),
+          };
+        });
+      });
+      await SignIn.emailFieldElement.setValue('autofill@example.test');
+      await SignIn.sendVerificationEmailBttnElement.click();
+      await expect(ReadyPage.getCodeVerificationDigit1Element).toBeDisplayed();
+    });
+
+    const pasteVerificationCode = async (text) => {
+      await browser.execute((value) => {
+        const clipboardData = new DataTransfer();
+        clipboardData.setData('text/plain', value);
+        document.getElementById('digit1').dispatchEvent(new ClipboardEvent('paste', {
+          bubbles: true,
+          cancelable: true,
+          clipboardData,
+        }));
+      }, text);
+    };
+
+    const expectCodeSubmitted = async () => {
+      await Promise.all(secretCode.split('').map((digit, index) => (
+        expect(ReadyPage[`getCodeVerificationDigit${index + 1}Element`]).toHaveValue(digit)
+      )));
+      expect(await browser.execute(() => window.verificationCodeRequests)).toEqual([
+        { secret_code: secretCode, code_sent_to_sms_phone_number: 'false' },
+      ]);
+      await browser.execute(() => window.completeVerificationCode());
+      await expect(ReadyPage.getCodeVerificationDigit1Element).not.toBeDisplayed();
+    };
+
+    [1, 6].forEach((digitNumber) => {
+      it(`verifyCompleteCodeEntryFromDigit${digitNumber}`, async () => {
+        await expect(ReadyPage[`getCodeVerificationDigit${digitNumber}Element`]).toHaveAttribute('autocomplete', 'one-time-code');
+        await browser.execute((number, value) => {
+          const input = document.getElementById(`digit${number}`);
+          // Deliver the complete value in one event, as AutoFill can do.
+          const { set } = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+          set.call(input, value);
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        }, digitNumber, secretCode);
+        await expectCodeSubmitted();
+      });
+    });
+
+    it('verifyPastedCodeReplacesPartialEntry', async () => {
+      await ReadyPage.getCodeVerificationDigit1Element.setValue('9');
+      await pasteVerificationCode(secretCode);
+      await expectCodeSubmitted();
+    });
+
+    ['12345', '12a456'].forEach((invalidCode) => {
+      it(`validateInvalidPastedCode${invalidCode}AndRetry`, async () => {
+        await ReadyPage.getCodeVerificationDigit1Element.setValue('9');
+        await pasteVerificationCode(invalidCode);
+        await expect(browser.$('#codeVerificationDialog')).toHaveText(expect.stringContaining('Please enter a six-digit code'));
+        await Promise.all(Array.from({ length: 6 }, (_, index) => (
+          expect(ReadyPage[`getCodeVerificationDigit${index + 1}Element`]).toHaveValue('')
+        )));
+        expect(await browser.execute(() => window.verificationCodeRequests)).toEqual([]);
+
+        await pasteVerificationCode(secretCode);
+        await expect(browser.$('#codeVerificationDialog')).not.toHaveText(expect.stringContaining('Please enter a six-digit code'));
+        await expectCodeSubmitted();
+      });
+    });
+
+    it('verifyManualCodeEntryAndVerifyBttn', async () => {
+      for (let index = 0; index < secretCode.length; index++) {
+        // eslint-disable-next-line no-await-in-loop
+        await ReadyPage[`getCodeVerificationDigit${index + 1}Element`].setValue(secretCode[index]);
+      }
+      expect(await browser.execute(() => window.verificationCodeRequests)).toEqual([]);
+      await ReadyPage.getVerifyButtonElement.click();
+      await expectCodeSubmitted();
+    });
+  });
+
   // SignIn_001
   it('verifySignInPage @BVT', async () => {
     await expect(await SignIn.signInElement).toHaveText(expect.stringContaining('Sign in'));
