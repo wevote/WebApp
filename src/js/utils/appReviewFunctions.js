@@ -30,7 +30,7 @@ function checkForAppReview (source) {
             }
           }
           console.log('Cordova:   checkForNeedToReviewApp: true, source: ', source);
-          AppObservableStore.setNegativeFeedbackPage(source);
+          AppObservableStore.setShowNegativeFeedbackModal(true);
           return true;
         }
       }
@@ -84,11 +84,12 @@ function handlePositiveAppReview (appReviewVersion, appReviewPlatform) {
 }
 
 function possibleAppReview (tag) {
+  // console.log(`promptForRatings appReviewFunctions 1 called with tag ${tag}`);
   if (window?.AppRate) {
     const doReview = checkForAppReview(tag);
     const { AppRate: { promptForRating } } = window;
     if (doReview) {
-      console.log(`promptForRatings appReviewFunctions with tag ${tag}`);
+      // console.log(`promptForRatings appReviewFunctions 2 with tag ${tag}`);
       promptForRating();
     }
   }
@@ -98,7 +99,7 @@ function appReviewImmediately () {
   // console.log('appReviewImmediately entry');
   if (window?.AppRate) {
     const { AppRate: { promptForRating } } = window;
-    // console.log('appReviewImmediately calling promptForRating');
+    console.log('appReviewImmediately calling promptForRating');
     promptForRating(true);
   } else {
     console.log('appReviewImmediately could not find window.AppRate');

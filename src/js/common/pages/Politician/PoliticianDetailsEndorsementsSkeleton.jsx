@@ -10,7 +10,7 @@ import { renderLog } from '../../utils/logging';
 const ENDORSEMENT_SKELETON_CARD_COUNT = 5;
 
 //  Reserve vertical space so the loaded endorsements area (title + composer + up to five endorsements)
-//  is less likely to be shorter than this placeholder, reducing CLS when real content mounts. 
+//  is less likely to be shorter than this placeholder, reducing CLS when real content mounts.
 const EndorsementsSkeletonRoot = styled('div')(({ theme }) => ({
   minHeight: '480px',
   [theme.breakpoints.up('md')]: {
@@ -147,7 +147,7 @@ function FeedSkeletonList () {
 //  Loading placeholders for "What people are saying", opinion composer, endorsements feed.
 //  variant "full": title + composer + feed (before politician id is available).
 //  variant "feedOnly": endorsement cards only (positions hydrating or lazy chunk loading).
- 
+
 export default function PoliticianDetailsEndorsementsSkeleton ({ variant = 'full' }) {
   renderLog('PoliticianDetailsEndorsementsSkeleton');
 

@@ -1,6 +1,6 @@
 import { Close, ContentCopy, ExpandMore, FileDownloadOutlined, Launch, Search } from '@mui/icons-material';
 import { IconButton, InputAdornment } from '@mui/material';
-import React, { Suspense, useCallback, useEffect, useRef, useState, } from 'react';
+import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLocation, useParams } from 'react-router-dom';
 import CandidateActions from '../../actions/CandidateActions';
@@ -20,7 +20,7 @@ import copyAndToast from './copyAndToast';
 import CopyChip from './CopyChip';
 import formatDateLong from './dateHelpers';
 import ElectionFinderHeader from './ElectionFinderHeader';
-import { AbsenceOfShowMoreButtonSpacer, ActionDivider, CandidateInfo, CandidateList, CandidateName, CandidateParty, CandidateRow, DarkTooltip, ElectionCountForLink, ElectionCountForLinkNoData, ElectionDateText, ElectionLink, ElectionList, ElectionRow, ElectionRowActions, ElectionRowText, FilterTab, FilterTabsRow, InlineSearchField, NoResults, OfficeName, OfficeSection, SearchIconButton, SectionTitle, SectionTitleRow, ShowMoreButton, StateSelectCaret, StateSelectLabel, StateSelectNative, StateSelectWrapper, } from './electionFinderStyles';
+import { AbsenceOfShowMoreButtonSpacer, ActionDivider, CandidateInfo, CandidateList, CandidateName, CandidateParty, CandidateRow, DarkTooltip, ElectionCountForLink, ElectionCountForLinkNoData, ElectionDateText, ElectionLink, ElectionList, ElectionRow, ElectionRowActions, ElectionRowText, FilterTab, FilterTabsRow, InlineSearchField, NoResults, OfficeName, OfficeSection, SearchIconButton, SectionTitle, SectionTitleRow, ShowMoreButton, StateSelectCaret, StateSelectLabel, StateSelectNative, StateSelectWrapper } from './electionFinderStyles';
 import highlightMatch from './highlightMatch';
 import matchesStateCode from './matchesStateCode';
 import RowKebabMenu from './RowKebabMenu';

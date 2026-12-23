@@ -38,13 +38,13 @@ class Credits extends Component {
             WeVote uses
             {!isAndroid() && (
               <>
-              , and the list of
-              {' '}
-              <Link to="/election-data" id="election-data" className="u-link-color">
-                official government websites
-              </Link>
-              {' '}
-              where we get ballot data.
+                , and the list of
+                {' '}
+                <Link to="/election-data" id="election-data" className="u-link-color">
+                  official government websites
+                </Link>
+                {' '}
+                where we get ballot data.
               </>
             )}
           </span>

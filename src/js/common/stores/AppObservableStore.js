@@ -106,12 +106,8 @@ const nonFluxState = {
 
   // Asynchronous negative feedback modal state:
   askedVoterToReviewApp: false,
-  negativeFeedbackPage: 'NONE',
-  showingNegativeFeedbackModal: false,
-  showNegativeFeedbackModal: 'NONE',
+  showNegativeFeedbackModal: false,
 };
-
-const negativeFeedbackPages = ['ADDFRIEND', 'CAMPAIGN',  'ITEM', 'POLITICAL', 'POSITION', 'SETTINGS', 'NONE'];
 
 export default {
   blockCampaignXRedirectOnSignIn () {
@@ -202,10 +198,6 @@ export default {
     return nonFluxState.politicianWeVoteIdBeingViewed;
   },
 
-  getShowingNegativeFeedbackModal () {
-    return nonFluxState.showingNegativeFeedbackModal;
-  },
-
   getShowClaimProfileWithEmailModal () {
     return nonFluxState.showClaimProfileWithEmailModal;
   },
@@ -292,10 +284,6 @@ export default {
 
   getHostname () {
     return nonFluxState.hostname || '';
-  },
-
-  getNegativeFeedbackPage () {
-    return nonFluxState.negativeFeedbackPage;
   },
 
   getOrganizationModalBallotItemWeVoteId () {
@@ -520,11 +508,6 @@ export default {
     messageService.sendMessage('state updated politicianWeVoteIdBeingViewed');
   },
 
-  setShowingNegativeFeedbackModal (show) {
-    nonFluxState.showingNegativeFeedbackModal = show;
-    // messageService.sendMessage('state updated showingNegativeFeedbackModal');
-  },
-
   setShowClaimProfileWithEmailModal (show) {
     nonFluxState.showClaimProfileWithEmailModal = show;
     messageService.sendMessage('state updated showClaimProfileWithEmailModal');
@@ -719,14 +702,6 @@ export default {
   setShowNegativeFeedbackModal (show) {
     nonFluxState.showNegativeFeedbackModal = show;
     messageService.sendMessage(`state updated showNegativeFeedbackModal on ${show}`);
-  },
-
-  setNegativeFeedbackPage (source) {
-    if (!negativeFeedbackPages.includes(source)) {
-      throw new TypeError('Invalid value for negativeFeedbackPage');
-    }
-    nonFluxState.negativeFeedbackPage = source;
-    // to stop a message cascade, removed: messageService.sendMessage(`state updated negativeFeedbackPage for page ${source}`);
   },
 
   setShowChallengeThanksForJoining (show) {

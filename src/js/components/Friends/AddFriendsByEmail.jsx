@@ -4,9 +4,9 @@ import PropTypes from 'prop-types';
 import React, { Component, Suspense } from 'react';
 import styled from 'styled-components';
 import FriendActions from '../../actions/FriendActions';
-import AppObservableStore, { messageService } from '../../common/stores/AppObservableStore';
 import apiCalming from '../../common/utils/apiCalming';
 import { blurTextFieldAndroid, focusTextFieldAndroid } from '../../common/utils/cordovaUtils';
+import { isCordova } from '../../common/utils/isCordovaOrWebApp';
 import isMobileScreenSize from '../../common/utils/isMobileScreenSize';
 import { renderLog } from '../../common/utils/logging';
 import FriendStore from '../../stores/FriendStore';
@@ -39,7 +39,6 @@ class AddFriendsByEmail extends Component {
       onFriendInvitationsSentStep: false,
       senderEmailAddress: '',
       senderEmailAddressError: false,
-      showNegativeModal: false,
       voterIsSignedIn: false,
     };
     this.emailInputRef = React.createRef();
@@ -54,7 +53,6 @@ class AddFriendsByEmail extends Component {
     });
     this.friendStoreListener = FriendStore.addListener(this.onFriendStoreChange.bind(this));
     this.voterStoreListener = VoterStore.addListener(this.onVoterStoreChange.bind(this));
-    this.appStateSubscription = messageService.getMessage().subscribe((token) => this.onAppObservableStoreChange(token));
     if (apiCalming('friendListsAll', 30000)) {
       FriendActions.friendListsAll();
       FriendActions.friendListInvitationsWaitingForVerification();
@@ -107,18 +105,6 @@ class AddFriendsByEmail extends Component {
       voterIsSignedIn,
       loading: false,
     });
-  }
-
-  onAppObservableStoreChange (token) {
-    const tokenText = token ? token.text : '';
-    const showNegativeModalFromMessage = tokenText.includes('showNegativeFeedbackModal') && tokenText.includes('ADDFRIEND');
-    const showingNegativeFeedbackModal = AppObservableStore.getShowingNegativeFeedbackModal();
-    const { showNegativeModal } = this.state;
-    if (!showNegativeModal && !showingNegativeFeedbackModal && showNegativeModalFromMessage) {
-      this.setState({
-        showNegativeModal: true,
-      });
-    }
   }
 
   cacheAddFriendsByEmailMessage = (e) => {
@@ -267,10 +253,9 @@ class AddFriendsByEmail extends Component {
       incomingEmailsOrPhonesString, invitationEmailsAlreadyScheduledStepFromApi, loading,
       messageToFriend,
       numberOfMessagesSent, onEnterEmailAddressesStep, onFriendInvitationsSentStep,
-      senderEmailAddressError, showNegativeModal, successMessageToShowVoter, voterIsSignedIn,
+      senderEmailAddressError, successMessageToShowVoter, voterIsSignedIn,   // showNegativeModal,
     } = this.state;
     const initialEmail = VoterStore.getVoterEmail();
-    const showingNegativeFeedbackModal = AppObservableStore.getShowingNegativeFeedbackModal();
 
     if (loading) {
       return (
@@ -295,7 +280,7 @@ class AddFriendsByEmail extends Component {
             {successMessageToShowVoter}
           </Alert>
         )}
-        {showNegativeModal && !showingNegativeFeedbackModal && (
+        {isCordova() && (
           <ReviewAppModal initialEmail={initialEmail} />
         )}
 

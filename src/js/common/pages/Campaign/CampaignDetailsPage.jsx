@@ -11,12 +11,7 @@ import VoterStore from '../../../stores/VoterStore';
 import CampaignSupporterActions from '../../actions/CampaignSupporterActions';
 import CampaignOwnersList from '../../components/CampaignSupport/CampaignOwnersList';
 import CampaignTopNavigation from '../../components/Navigation/CampaignTopNavigation';
-import { CampaignDescription, CampaignDescriptionDesktop, CampaignDescriptionDesktopWrapper, CampaignDescriptionWrapper,
-  CampaignImage, CampaignImageDesktop, CampaignImageDesktopWrapper, CampaignImageMobileWrapper, CampaignImagePlaceholder,
-  CampaignImagePlaceholderText, CampaignOwnersDesktopWrapper, CampaignOwnersWrapper, CampaignPoliticianImageDesktop,
-  CampaignSubSectionSeeAll, CampaignSubSectionTitle, CampaignSubSectionTitleWrapper, CampaignTitleAndScoreBar,
-  CampaignTitleDesktop, CampaignTitleMobile, CommentsListWrapper, DetailsSectionDesktopTablet, DetailsSectionMobile,
-  SupportButtonFooterWrapper, SupportButtonPanel } from '../../components/Style/CampaignDetailsStyles';
+import { CampaignDescription, CampaignDescriptionDesktop, CampaignDescriptionDesktopWrapper, CampaignDescriptionWrapper, CampaignImage, CampaignImageDesktop, CampaignImageDesktopWrapper, CampaignImageMobileWrapper, CampaignImagePlaceholder, CampaignImagePlaceholderText, CampaignOwnersDesktopWrapper, CampaignOwnersWrapper, CampaignPoliticianImageDesktop, CampaignSubSectionSeeAll, CampaignSubSectionTitle, CampaignSubSectionTitleWrapper, CampaignTitleAndScoreBar, CampaignTitleDesktop, CampaignTitleMobile, CommentsListWrapper, DetailsSectionDesktopTablet, DetailsSectionMobile, SupportButtonFooterWrapper, SupportButtonPanel } from '../../components/Style/CampaignDetailsStyles';
 import { BlockedIndicator, BlockedReason, DraftModeIndicator, EditIndicator, ElectionInPast, IndicatorButtonWrapper, IndicatorRow } from '../../components/Style/CampaignIndicatorStyles';
 import { PageWrapper } from '../../components/Style/stepDisplayStyles';
 import DelayedLoad from '../../components/Widgets/DelayedLoad';
@@ -26,6 +21,7 @@ import CampaignSupporterStore from '../../stores/CampaignSupporterStore';
 import { getCampaignXValuesFromIdentifiers, retrieveCampaignXFromIdentifiersIfNeeded } from '../../utils/campaignUtils';
 import historyPush from '../../utils/historyPush';
 import initializejQuery from '../../utils/initializejQuery';
+import { isCordova } from '../../utils/isCordovaOrWebApp';
 import keepHelpingDestination from '../../utils/keepHelpingDestination';
 import { renderLog } from '../../utils/logging';
 import returnFirstXWords from '../../utils/returnFirstXWords';
@@ -58,7 +54,6 @@ class CampaignDetailsPage extends Component {
       payToPromoteStepCompleted: false,
       payToPromoteStepTurnedOn: false,
       sharingStepCompleted: false,
-      showNegativeModal: false,
       step2Completed: false,
       voterCanEditThisCampaign: false,
       weVoteHostedProfileImageUrlLarge: '',
@@ -106,23 +101,16 @@ class CampaignDetailsPage extends Component {
     this.campaignSupporterStoreListener.remove();
   }
 
-  onAppObservableStoreChange (token) {
-    const tokenText = token ? token.text : '';
-    const showNegativeModal = tokenText.includes('showNegativeFeedbackModal') && tokenText.includes('CAMPAIGN');
-    if (showNegativeModal) {
-      console.log(`Cordova:   CampaignDetailsPage negativeFeedbackPage: ${tokenText} `);
-      this.setState({ showNegativeModal });
-    } else {
-      const chosenWebsiteName = AppObservableStore.getChosenWebsiteName();
-      const inPrivateLabelMode = AppObservableStore.inPrivateLabelMode();
-      // For now, we assume that paid sites with chosenSiteLogoUrl will turn off "Chip in"
-      const payToPromoteStepTurnedOn = !inPrivateLabelMode && webAppConfig.ENABLE_PAY_TO_PROMOTE;
-      this.setState({
-        chosenWebsiteName,
-        inPrivateLabelMode,
-        payToPromoteStepTurnedOn,
-      });
-    }
+  onAppObservableStoreChange () {
+    const chosenWebsiteName = AppObservableStore.getChosenWebsiteName();
+    const inPrivateLabelMode = AppObservableStore.inPrivateLabelMode();
+    // For now, we assume that paid sites with chosenSiteLogoUrl will turn off "Chip in"
+    const payToPromoteStepTurnedOn = !inPrivateLabelMode && webAppConfig.ENABLE_PAY_TO_PROMOTE;
+    this.setState({
+      chosenWebsiteName,
+      inPrivateLabelMode,
+      payToPromoteStepTurnedOn,
+    });
   }
 
   onCampaignStoreChange () {
@@ -258,7 +246,7 @@ class CampaignDetailsPage extends Component {
       campaignSEOFriendlyPath, campaignTitle, campaignXWeVoteId,
       chosenWebsiteName, inPrivateLabelMode, isBlockedByWeVote, isBlockedByWeVoteReason,
       finalElectionDateInPast, isSupportersCountMinimumExceeded, linkedPoliticianWeVoteId,
-      showNegativeModal, voterCanEditThisCampaign, voterSupportsThisCampaign,
+      voterCanEditThisCampaign, voterSupportsThisCampaign,
       weVoteHostedProfileImageUrlLarge,
     } = this.state;
     // console.log('render campaignPhotoLargeUrl: ', campaignPhotoLargeUrl, ', weVoteHostedProfileImageUrlLarge: ', weVoteHostedProfileImageUrlLarge);
@@ -338,7 +326,7 @@ class CampaignDetailsPage extends Component {
               )}
             </BlockedReason>
           )}
-          {showNegativeModal && (
+          {isCordova() && (
             <ReviewAppModal initialEmail={initialEmail} />
           )}
           <CampaignTopNavigation

@@ -20,6 +20,7 @@ import AppObservableStore, { messageService } from '../../../common/stores/AppOb
 import CampaignStore from '../../../common/stores/CampaignStore';
 import PoliticianStore from '../../../common/stores/PoliticianStore';
 import convertToInteger from '../../../common/utils/convertToInteger';
+import { isCordova } from '../../../common/utils/isCordovaOrWebApp';
 import isMobileScreenSize from '../../../common/utils/isMobileScreenSize';
 import Cookies from '../../../common/utils/js-cookie/Cookies';
 import { renderLog } from '../../../common/utils/logging';
@@ -32,8 +33,7 @@ import OrganizationStore from '../../../stores/OrganizationStore';
 import SupportStore from '../../../stores/SupportStore';
 import VoterStore from '../../../stores/VoterStore';
 import { possibleAppReview } from '../../../utils/appReviewFunctions';
-import lookupPageNameAndPageTypeDict, { getPageDetails } from '../../../utils/lookupPageNameAndPageTypeDict';
-// import PositionPublicToggle from '../../PositionItem/PositionPublicToggle';
+import { getPageDetails } from '../../../utils/lookupPageNameAndPageTypeDict';
 import ReviewAppModal from '../../ReviewApps/ReviewAppModal';
 import PositionStatementModal from '../PositionStatementModal'; // eslint-disable-line import/no-cycle
 import ShareButtonDropDown from '../ShareButtonDropdown';
@@ -60,7 +60,6 @@ class ItemActionBar extends PureComponent {
       isSupportLocalState: undefined,
       numberOfOpposePositionsForScore: 0,
       numberOfSupportPositionsForScore: 0,
-      showNegativeModal: false,
       transitioning: false,
       visibilityRowOpen: false,
       voterTextStatement: undefined,
@@ -286,16 +285,6 @@ class ItemActionBar extends PureComponent {
     }
   }
 
-  onAppObservableStoreChange (token) {
-    const tokenText = token ? token.text : '';
-    const showNegativeModalFromMessage = tokenText.includes('showNegativeFeedbackModal') && tokenText.includes('ITEM');
-    const showingNegativeFeedbackModal = AppObservableStore.getShowingNegativeFeedbackModal();
-    const { showNegativeModal } = this.state;
-    if (!showNegativeModal && !showingNegativeFeedbackModal && showNegativeModalFromMessage) {
-      this.setState({ showNegativeModal: true });
-    }
-  }
-
   updateCandidateFooterLayout = () => {
     const row = this.actionBarRowRef.current;
     if (!this.props.hideStackedFooterDetails || !this.props.showCandidateStaffAndChat || !row) return;
@@ -324,7 +313,7 @@ class ItemActionBar extends PureComponent {
     const { politicianWeVoteId } = this.props;
     const { ballotItemWeVoteId } = this.state;
     const { location: { pathname: currentPathname } } = window;
-    const currentPage = lookupPageNameAndPageTypeDict(currentPathname);
+    // const currentPage = lookupPageNameAndPageTypeDict(currentPathname);
 
     const dataLayerObject = {
       actionDetails: {
@@ -705,9 +694,9 @@ class ItemActionBar extends PureComponent {
     }
   }
 
-  isAnyEndorsementCalculated () {
-    return this.isOpposeCalculated() || this.isSupportCalculated() || this.state.voterTextStatement || this.state.voterTextStatementOpened;
-  }
+  // isAnyEndorsementCalculated () {
+  //   return this.isOpposeCalculated() || this.isSupportCalculated() || this.state.voterTextStatement || this.state.voterTextStatementOpened;
+  // }
 
   voterHeartIsCleanSlate () {
     // WV-2664: true when the voter has no heart yet for this politician (neither following nor
@@ -751,7 +740,7 @@ class ItemActionBar extends PureComponent {
 
   supportItem (buttonId) {
     const { politicianWeVoteId } = this.props;
-    const { ballotItemType, ballotItemWeVoteId, transitioning } = this.state;
+    const { ballotItemType, ballotItemWeVoteId } = this.state;
     if (this.props.supportOrOpposeHasBeenClicked) {
       this.props.supportOrOpposeHasBeenClicked();
     }
@@ -806,7 +795,7 @@ class ItemActionBar extends PureComponent {
 
   opposeItem (buttonId) {
     const { politicianWeVoteId } = this.props;
-    const { ballotItemType, ballotItemWeVoteId, transitioning } = this.state;
+    const { ballotItemType, ballotItemWeVoteId } = this.state;
     if (this.props.supportOrOpposeHasBeenClicked) {
       this.props.supportOrOpposeHasBeenClicked();
     }
@@ -863,7 +852,7 @@ class ItemActionBar extends PureComponent {
     } = this.props;
     const {
       ballotItemType, ballotItemWeVoteId, helpWinOrDefeatModalOpen, isOpposeAPIState, isSupportAPIState,
-      numberOfOpposePositionsForScore, numberOfSupportPositionsForScore, showNegativeModal,
+      numberOfOpposePositionsForScore, numberOfSupportPositionsForScore,
       voterPositionIsPublic, voterTextStatement, voterTextStatementOpened, visibilityRowOpen,
     } = this.state;
     const measureHasOpinion = ballotItemType === 'MEASURE' && (!!voterTextStatement || isSupportAPIState || isOpposeAPIState);
@@ -1007,10 +996,7 @@ class ItemActionBar extends PureComponent {
     );
 
     // console.log('ItemActionBar buttonsOnly:', buttonsOnly);
-    const showPositionPublicToggle = !this.props.hidePositionPublicToggle && this.isAnyEndorsementCalculated();
-    // console.log('showPositionPublicToggle:', showPositionPublicToggle);
     const initialEmail = VoterStore.getVoterEmail();
-    const showingNegativeFeedbackModal = AppObservableStore.getShowingNegativeFeedbackModal();
 
     return (
       <ItemActionBarWrapper
@@ -1021,7 +1007,7 @@ class ItemActionBar extends PureComponent {
         onBlur={handleLeaveHoverLocalArea}
         positionPublicToggleWrapAllowed={this.props.positionPublicToggleWrapAllowed}
       >
-        {showNegativeModal && !showingNegativeFeedbackModal && (
+        {isCordova() && (
           <ReviewAppModal initialEmail={initialEmail} />
         )}
 

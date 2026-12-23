@@ -1,6 +1,6 @@
 import { Edit as EditIcon } from '@mui/icons-material';
-import CheckIcon from '@mui/icons-material/Check';
 import BlockIcon from '@mui/icons-material/Block';
+import CheckIcon from '@mui/icons-material/Check';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import PublicIcon from '@mui/icons-material/Public';
@@ -16,14 +16,15 @@ import VoterPositionEditTripleDot from '../../common/components/Position/VoterPo
 import DesignTokenColors from '../../common/components/Style/DesignTokenColors';
 import { CompactSecondaryText, CompactStatementText, SpeakerName, SpeakerStatement, SpeakerStatementWrapper } from '../../common/components/Style/PositionDisplayStyles';
 import AppObservableStore, { messageService } from '../../common/stores/AppObservableStore';
-import CandidateStore from '../../stores/CandidateStore';
-import MeasureStore from '../../stores/MeasureStore';
 import PoliticianStore from '../../common/stores/PoliticianStore';
 import { prepareForCordovaKeyboard, restoreStylesAfterCordovaKeyboard } from '../../common/utils/cordovaUtils';
-import { isAndroid } from '../../common/utils/isCordovaOrWebApp';
+import { isAndroid, isCordova } from '../../common/utils/isCordovaOrWebApp';
 import isMobileScreenSize from '../../common/utils/isMobileScreenSize';
 import { renderLog } from '../../common/utils/logging';
 import stringContains from '../../common/utils/stringContains';
+import webAppConfig from '../../config';
+import CandidateStore from '../../stores/CandidateStore';
+import MeasureStore from '../../stores/MeasureStore';
 import SupportStore from '../../stores/SupportStore';
 import VoterStore from '../../stores/VoterStore';
 import { avatarGeneric } from '../../utils/applicationUtils';
@@ -32,10 +33,9 @@ import { getPageDetails } from '../../utils/lookupPageNameAndPageTypeDict';
 import ReviewAppModal from '../ReviewApps/ReviewAppModal';
 import VisibilityExplainer from '../Settings/VisibilityExplainer';
 import VisibilityToggleBar from '../Settings/VisibilityToggleBar';
+import LiteVideoEmbedList from '../Widgets/LiteVideoEmbedList';
 import ModalDisplayTemplateB, { CommentContainer, InputBox, templateBStyles, TextFieldForm, TextFieldWrapper, UserInfoText, UserName } from '../Widgets/ModalDisplayTemplateB';
 import VoterPositionEditNameAndPhotoModal from './VoterPositionEditNameAndPhotoModal';
-import webAppConfig from '../../config';
-import LiteVideoEmbedList from '../Widgets/LiteVideoEmbedList';
 
 /* global $ */
 
@@ -198,7 +198,6 @@ function VoterPositionEntryAndDisplay ({ ballotItemWeVoteId, classes, compactMod
   const [showDeleteConfirmationModal, setShowDeleteConfirmationModal] = useState(false);
   const [showEditPositionModal, setShowEditPositionModal] = useState(false);
   const [showLearnMore, setShowLearnMore] = useState(false);
-  const [showNegativeModal, setShowNegativeModal] = useState(false);
   const [statementText, setStatementText] = useState('');
   const [supportOrOpposeStanceExists, setSupportOrOpposeStanceExists] = useState(false);
   const [visibilityOnly, setVisibilityOnly] = useState(false);
@@ -287,12 +286,6 @@ function VoterPositionEntryAndDisplay ({ ballotItemWeVoteId, classes, compactMod
 
   const onAppObservableStoreChange = useCallback((token) => {
     const tokenText = token ? token.text : '';
-    // console.log('onAppObservableStoreChange, tokenText:', tokenText);
-    const showNegativeModalFromMessage = tokenText.includes('showNegativeFeedbackModal') && tokenText.includes('POSITION');
-    const showingNegativeFeedbackModal = AppObservableStore.getShowingNegativeFeedbackModal();
-    if (!showingNegativeFeedbackModal && showNegativeModalFromMessage) {
-      setShowNegativeModal(true);
-    }
     // Listen for "Make public" from ItemActionBar opening this modal
     if (tokenText.includes('showEditPositionModal')) {
       const modalWeVoteId = AppObservableStore.getEditPositionModalPoliticianWeVoteId();
@@ -735,10 +728,9 @@ function VoterPositionEntryAndDisplay ({ ballotItemWeVoteId, classes, compactMod
   );
 
   const initialEmail = VoterStore.getVoterEmail();
-  const showingNegativeFeedbackModal = AppObservableStore.getShowingNegativeFeedbackModal();
   return (
     <>
-      {showNegativeModal && !showingNegativeFeedbackModal && (
+      {isCordova() && (
         <ReviewAppModal initialEmail={initialEmail} />
       )}
       {showEditPositionModal && <EditOpinionModalOverrides />}
