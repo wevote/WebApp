@@ -72,6 +72,7 @@ VoterAvatarBlock.propTypes = {
   voterLastName: PropTypes.string,
 };
 
+/* eslint-disable react/jsx-closing-bracket-location, react/jsx-one-expression-per-line */ // For Cordova
 function VoterPositionBlockComponent ({
   ballotItemWeVoteId, classes, compactMode, externalUniqueId,
   handleEditPositionModalOpen, handleEditProfileModalOpen, noBottomMargin, openDeleteConfirmationModal,
