@@ -70,7 +70,7 @@ export default class OpenExternalWebSite extends Component {
       } else if (externalUrl.startsWith('https://wevote.us/')) {
         route = externalUrl.slice('https://wevote.us/'.length - 1);
       } else if (externalUrl.startsWith('https://quality.wevote.us/')) {
-        route = externalUrl.slice('https://quality.wevote.us/'.length  -1);
+        route = externalUrl.slice('https://quality.wevote.us/'.length - 1);
       }
       AppObservableStore.setAllOpenDrawersAsClosed();
       if (AppObservableStore.showOrganizationModal()) {

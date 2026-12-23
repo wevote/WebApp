@@ -1,12 +1,12 @@
-import React, { Suspense, useState, useEffect } from 'react';
-import styled from 'styled-components';
-import PropTypes from 'prop-types';
 import { withStyles } from '@mui/styles';
-import ChallengeParticipantList from './ChallengeParticipantList';
+import PropTypes from 'prop-types';
+import React, { Suspense, useState } from 'react';
+import styled from 'styled-components';
 import AppObservableStore, { messageService } from '../../stores/AppObservableStore';
 import ChallengeParticipantStore from '../../stores/ChallengeParticipantStore';
-import FirstChallengeParticipantListController from './FirstChallengeParticipantListController';
 import ChallengeStore from '../../stores/ChallengeStore';
+import ChallengeParticipantList from './ChallengeParticipantList';
+import FirstChallengeParticipantListController from './FirstChallengeParticipantListController';
 
 // const FirstChallengeParticipantListController = React.lazy(() => import(/* webpackChunkName: 'FirstChallengeParticipantListController' */ './FirstChallengeParticipantListController'));
 
