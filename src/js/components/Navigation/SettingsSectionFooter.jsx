@@ -70,8 +70,7 @@ class SettingsSectionFooter extends Component {
   }
 
   reviewImmediately (page) {
-    console.log(' reviewImmediately before setNegativeFeedbackPage page: ', page);
-    AppObservableStore.setNegativeFeedbackPage(page);
+    console.log('reviewImmediately before appReviewImmediately on page: ', page);
     appReviewImmediately();
   }
 

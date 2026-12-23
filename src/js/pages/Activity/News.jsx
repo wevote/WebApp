@@ -326,7 +326,7 @@ class News extends Component {
     return (
       <Suspense fallback={<LoadingWheelComp />}>
         <PageContentContainer>
-          <div className="container-fluid" style={isCordova() && isMobileScreenSize() ? {padding: 0} : {}}>
+          <div className="container-fluid" style={isCordova() && isMobileScreenSize() ? { padding: 0 } : {}}>
             <Helmet title="Discuss - WeVote" />
             <BrowserPushMessage incomingProps={this.props} />
             <div className="row" style={unsetSomeRowStylesIfCordova}>

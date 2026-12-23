@@ -80,7 +80,7 @@ class FriendInvitationVoterLinkDisplayForList extends Component {
 
     if (invitationsSentByMe) {
       return (
-        <FriendButtonsWrapper specialCase={specialCaseSuppressIfCordovaWide} id="fivldfl-fbw2">
+        <FriendButtonsWrapper $specialCase={specialCaseSuppressIfCordovaWide.toString()} id="fivldfl-fbw2">
           <SentByMeResendButtonWrapper>
             {otherVoterWeVoteId ? (
               <SuggestedFriendToggle inviteAgain otherVoterWeVoteId={otherVoterWeVoteId} />

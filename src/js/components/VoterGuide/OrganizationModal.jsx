@@ -394,6 +394,7 @@ class OrganizationModal extends Component {
     } = this.state;
     const avatarBackgroundImage = normalizedImagePath('../img/global/svg-icons/avatar-generic.svg');
     const avatarCompressed = 'card-main__avatar-compressed';
+    /* eslint-disable react/jsx-closing-bracket-location, react/jsx-one-expression-per-line */ // For Cordova
     return (
       <Drawer
         anchor="right"

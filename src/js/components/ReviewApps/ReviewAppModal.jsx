@@ -27,17 +27,23 @@ export default function ReviewAppModal (props) {
   useEffect(() => {
     // console.log('Cordova:   ReviewAppModal useEffect with no params');
     emailInputRef.current = props.initialEmail;
-    const isShowing = AppObservableStore.getShowingNegativeFeedbackModal();
-    if (isShowing) {
-      return undefined;
-    }
-    AppObservableStore.setShowingNegativeFeedbackModal(true);
     return () => {
-      console.log('ReviewAppModal on unmounting in useEffect, clearing everything.');
-      AppObservableStore.setNegativeFeedbackPage('NONE');  // Needed? 12/2026
-      AppObservableStore.setShowingNegativeFeedbackModal(false);  // Needed? 12/2026
-      AppObservableStore.setShowNegativeFeedbackModal('NONE');
+      // console.log('ReviewAppModal on unmounting in useEffect');
     };
+  }, []);
+
+  const onAppObservableStoreChange = useCallback((token) => {
+    const tokenText = token ? token.text : '';
+    // console.log(`ReviewAppModal onAppObservableStoreChange, tokenText: '${tokenText}'`);
+    if (tokenText.includes('showNegativeFeedbackModal')) {
+      if (tokenText.includes('on true')) {
+        setOpen(true);
+        // console.log('ReviewAppModal onAppObservableStoreChange, setOpen(true)');
+      } else {
+        setOpen(false);
+        // console.log('ReviewAppModal onAppObservableStoreChange, setOpen(false)');
+      }
+    }
   }, []);
 
   useEffect(() => {
@@ -48,23 +54,9 @@ export default function ReviewAppModal (props) {
     };
   }, [onAppObservableStoreChange]);
 
-  const onAppObservableStoreChange = useCallback((token) => {
-    const tokenText = token ? token.text : '';
-    console.log(`ReviewAppModal onAppObservableStoreChange, tokenText: '${tokenText}'`);
-    if (tokenText.includes('showNegativeFeedbackModal')) {
-      if (tokenText.includes('SETTINGS')) {
-        setOpen(true);
-        console.log('ReviewAppModal onAppObservableStoreChange, setOpen(true)');
-      } else {
-        setOpen(false);
-        console.log('ReviewAppModal onAppObservableStoreChange, setOpen(false)');
-      }
-    }
-  }, []);
-
   const handleClose = () => {
-    // console.log('ReviewAppModal handleClose() called');
-    AppObservableStore.setShowNegativeFeedbackModal('NONE');
+    console.log('ReviewAppModal handleClose() called');
+    AppObservableStore.setShowNegativeFeedbackModal(false);
   };
 
   const clickedSend = () => {
@@ -76,7 +68,7 @@ export default function ReviewAppModal (props) {
     const appReviewEmail = okToSend ?  emailInputRef.current : '';
     const appReviewPathname = window.location.hash;
     handleNegativeAppReview(appReviewVersion, appReviewPlatform, appReviewPathname, appReviewBodyNegativeBypass, appReviewEmail);
-    AppObservableStore.setShowNegativeFeedbackModal('NONE');
+    AppObservableStore.setShowNegativeFeedbackModal(false);
   };
 
   renderLog('ReviewAppModal');  // Set LOG_RENDER_EVENTS to log all renders

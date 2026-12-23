@@ -81,6 +81,7 @@ function CardForListBody (props) {
   const nameFromUrl = urlDetails.name;
   const displayName = ballotItemDisplayName || namePreviewText || nameFromUrl;
 
+  /* eslint-disable react/jsx-closing-bracket-location, react/jsx-one-expression-per-line */ // For Cordova
   // /////////////////////// START OF DISPLAY
   return (
     <CandidateCardForListWrapper id={`cardForListBodyWrapper-${candidateWeVoteId || politicianWeVoteId}`} limitCardWidth={limitCardWidth}>

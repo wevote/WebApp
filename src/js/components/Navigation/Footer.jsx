@@ -158,6 +158,7 @@ const styles = () => ({
 });
 
 const FooterBarWrapperFooter = styled('div')`
+    z-index: 2000;    // Suddenly needed on Dec 23, 2026, no idea what changed
 `;
 
 const FooterMainWrapper = styled('div')`

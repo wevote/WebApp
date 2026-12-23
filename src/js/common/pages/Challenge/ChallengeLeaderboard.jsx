@@ -1,12 +1,11 @@
+import { Button } from '@mui/material';
+import { withStyles } from '@mui/styles';
+import PropTypes from 'prop-types';
 import React from 'react';
 import styled from 'styled-components';
-import { Button } from '@mui/material';
-import PropTypes from 'prop-types';
-import { withStyles } from '@mui/styles';
-import SearchBar2024 from '../../components/Search/SearchBar2024';
-import ChallengeParticipantList from '../../components/ChallengeParticipantListRoot/ChallengeParticipantList';
-import AppObservableStore from '../../stores/AppObservableStore';
 import YourRankOutOf from '../../components/Challenge/YourRankOutOf';
+import ChallengeParticipantList from '../../components/ChallengeParticipantListRoot/ChallengeParticipantList';
+import SearchBar2024 from '../../components/Search/SearchBar2024';
 
 
 function ChallengeLeaderboard ({ classes, challengeWeVoteId, clearSearchFunction, searchFunction }) {
@@ -14,15 +13,13 @@ function ChallengeLeaderboard ({ classes, challengeWeVoteId, clearSearchFunction
   const [rankOfVoter, setRankOfVoter] = React.useState(0);
   const [participantsCount, setParticipantsCount] = useState(0);
 
-  const onAppObservableStoreChange = () => {
-    setRankOfVoter(AppObservableStore.getChallengeParticipantRankOfVoterByChallengeWeVoteId(challengeWeVoteId));
-  };
 
-  const onChallengeParticipantStoreChange = () => {
-    const sortedParticipantsWithRank = ChallengeParticipantStore.getChallengeParticipantList(challengeWeVoteId);
-    setParticipantList(sortedParticipantsWithRank);
-    setParticipantsCount(sortedParticipantsWithRank.length);
-  };
+  // const onChallengeParticipantStoreChange = () => {
+  //   const sortedParticipantsWithRank = ChallengeParticipantStore.getChallengeParticipantList(challengeWeVoteId);
+  //   setParticipantList(sortedParticipantsWithRank);
+  //   setParticipantsCount(sortedParticipantsWithRank.length);
+  // };
+
   return (
     <LeaderboardContainer>
       <TopSection>
@@ -108,7 +105,7 @@ const TopSection = styled.div`
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  padding: 0px 16px;
+  padding: 0 16px;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
   z-index: 1;
   position: sticky;

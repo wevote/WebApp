@@ -157,9 +157,8 @@ function initializeCordovaPluginAppRate () {
     callbacks: {
       handleNegativeFeedback: () => {
         console.log('Cordova:   CordovaPluginAppRate handleNegativeFeedback callback');
-        const page = AppObservableStore.getNegativeFeedbackPage();
-        AppObservableStore.setShowNegativeFeedbackModal(page);
-        console.log(`Cordova:   handleNegativeFeedback callback entry, AppObservableStore.setShowNegativeFeedbackModal(${page})`);
+        AppObservableStore.setShowNegativeFeedbackModal(true);
+        console.log('Cordova:   handleNegativeFeedback callback entry, AppObservableStore.setShowNegativeFeedbackModal(true)');
       },
       onRateDialogShow: (callback) => {
         console.log('Cordova:   CordovaPluginAppRate onRateDialogShow callback');

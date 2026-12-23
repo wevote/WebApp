@@ -17,12 +17,8 @@ function DrawerTemplateHeaderProfile (props) {
   const { classes, drawerId, drawerOpenGlobalVariableName, headerFixedJsx, headerTitleJsx, mainContentJsx, onDrawerClose } = props;
   renderLog(`DrawerTemplateHeaderProfile (${drawerId})`);  // Set LOG_RENDER_EVENTS to log all renders
 
-  // const campaignXWeVoteIdRef = useRef('');
   const [drawerOpen, setDrawerOpen] = useState(false);
-  // eslint-disable-next-line no-unused-vars
   const [scrolledDown, setScrolledDown] = useState(false);
-  // const drawerOpen = getAppContextValue(drawerOpenGlobalVariableName) || false;
-  const [showNegativeModal, setShowNegativeModal] = useState(false);
 
   const handleScrolledDownDrawer = (evt) => {
     const { scrollTop } = evt.target;
@@ -36,17 +32,7 @@ function DrawerTemplateHeaderProfile (props) {
     }
   };
 
-  const onAppObservableStoreChange = useCallback((token) => {
-    const tokenText = token ? token.text : '';
-    // console.log('DrawerTemplateHeaderProfile onAppObservableStoreChange, tokenText:', tokenText);
-    const showNegativeModalFromMessage = tokenText.includes('showNegativeFeedbackModal') && tokenText.includes('SETTINGS');
-    if (showNegativeModalFromMessage) {
-      const showingNegativeFeedbackModal = AppObservableStore.getShowingNegativeFeedbackModal();
-      if (!showingNegativeFeedbackModal && showNegativeModalFromMessage) {
-        // console.log('DrawerTemplateHeaderProfile onAppObservableStoreChange, setShowNegativeModal(true)');
-        setShowNegativeModal(true);
-      }
-    }
+  const onAppObservableStoreChange = useCallback(() => {
     const set = AppObservableStore.getDrawerOpen(drawerOpenGlobalVariableName);
     if (set) {
       setDrawerOpen(true);
@@ -75,13 +61,13 @@ function DrawerTemplateHeaderProfile (props) {
 
   useEffect(() => {
     const appStateSubscription = messageService.getMessage().subscribe(onAppObservableStoreChange);
-    onAppObservableStoreChange('');
+    onAppObservableStoreChange();
     return () => {
       appStateSubscription.unsubscribe();
     };
   }, [onAppObservableStoreChange]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     setTimeout(() => {
       const drawer = document.querySelector('.MuiDrawer-paper');
       if (drawer) {
