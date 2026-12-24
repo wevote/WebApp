@@ -97,7 +97,7 @@ function MoreMenuOverlay ({ anchorRef, classes, friendInvitationsSentToMeCount, 
           <MenuItem id="FooterBarElectedOfficials" $active={isElectedOfficials} onClick={() => { onClose(); historyPush('/my-elected-officials'); }}>
             <img
               alt=""
-              src={isManage ? '/img/global/svg-icons/representative-selected.svg' : '/img/global/svg-icons/representative.svg'}
+              src={isElectedOfficials ? '/img/global/svg-icons/representative-selected.svg' : '/img/global/svg-icons/representative.svg'}
               style={{ width: 40, height: 40, marginBottom: 6 }}
             />
             Elected officials

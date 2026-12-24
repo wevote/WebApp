@@ -1,5 +1,5 @@
 import { Close } from '@mui/icons-material';
-import { Dialog, DialogContent, DialogTitle, Divider, IconButton, Button } from '@mui/material';
+import { Dialog, DialogContent, DialogTitle, Divider, IconButton } from '@mui/material';
 import withStyles from '@mui/styles/withStyles';
 import withTheme from '@mui/styles/withTheme';
 import PropTypes from 'prop-types';
@@ -268,19 +268,6 @@ const DialogTitleInnerWrapper = styled('div')`
   }
 `;
 
-export const horizontalEllipsis = '\u2026';
-
-export const TextFieldDiv = styled('div')`
-  align-items: flex-start;
-  font-size: 16px;
-  border: 1px solid ${DesignTokenColors.primary600};
-  border-radius: 16px;
-  display: flex;
-  line-height: 21.82px;
-  margin-bottom: 0;
-  padding: ${isAndroidSizeWide() ? '12px 12px 0 12px' : '12px'};
-`;
-
 export const TextFieldForm = styled('form')`
   height: 95%;
   display: flex;
@@ -312,61 +299,6 @@ const Title = styled('div')`
   @media (min-width: 960px) {
     font-size: 20px;
     line-height: 28px;
-  }
-`;
-export const VoterAvatarImg = styled('img')`
-  border-radius: 50%;
-  width: 43px;
-  height: 43px;
-  display: block;
-  @media (max-width: 600px) {
-  margin-left: 0px;
-  }
-`;
-
-export const UserInfoText = styled('div')`
-  padding-left: 16px;
-  `;
-export const UserName = styled('div')`
-  color: DesignTokenColors.neutralUI900;
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 25px;
-`;
-
-export const VisibilityText = styled('div')`
-  color: DesignTokenColors.neutral900;
-  font-size: 13px;
-  line-height: 20px;
-  margin-top: 4px;
-`;
-
-export const OpinionButtonsWrapper = styled('div')`
-  display: flex;
-  justify-content: space-around;
-  padding: 12px 0;
-`;
-
-export const OpinionButton = styled(Button)`
-  border-radius: 16px;
-  flex: 1;
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 22px;
-  margin: 0 4px;
-  text-transform: capitalize;
-
-  @media (max-width: 600px) {
-    font-size: 14px;
-    line-height: 20px;
-  }
-
-  color: ${(props) => (props.selected ? DesignTokenColors.whiteUI : DesignTokenColors.primary600)};
-  background-color: ${(props) => (props.selected ? DesignTokenColors.primary600 : 'transparent')};
-
-  &:hover {
-  background-color: ${(props) => (props.selected ? DesignTokenColors.primary600 : 'transparent')};
-    background-color: ${(props) => (props.selected ? DesignTokenColors.primary600 : DesignTokenColors.primary50)};
   }
 `;
 
