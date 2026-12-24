@@ -57,6 +57,25 @@ export default {
     });
   },
 
+  voterBallotItemCrowdsourcedSave (incomingDictionary) {
+    const {
+      candidateName, candidateWeVoteId, measureName, measureWeVoteId,
+      officeName, officeWeVoteId, googleCivicElectionId,
+      stateCode, textForMapSearch,
+    } = incomingDictionary;
+    Dispatcher.loadEndpoint('voterBallotItemCrowdsourcedSave', {
+      google_civic_election_id: googleCivicElectionId,
+      candidate_name: candidateName,
+      candidate_we_vote_id: candidateWeVoteId,
+      measure_name: measureName,
+      measure_we_vote_id: measureWeVoteId,
+      office_name: officeName,
+      office_we_vote_id: officeWeVoteId,
+      state_code: stateCode,
+      text_for_map_search: textForMapSearch,
+    });
+  },
+
   voterBallotItemsRetrieve (googleCivicElectionId = 0, ballotReturnedWeVoteId = '', ballotLocationShortcut = '') {
     // 2022-04-30 We want to allow this API to be called more than once per session
     // if (googleCivicElectionId === 0 && voterBallotItemRetrievedWithZeroCivicId) {

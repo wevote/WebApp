@@ -34,7 +34,7 @@ import ReviewAppModal from '../ReviewApps/ReviewAppModal';
 import VisibilityExplainer from '../Settings/VisibilityExplainer';
 import VisibilityToggleBar from '../Settings/VisibilityToggleBar';
 import LiteVideoEmbedList from '../Widgets/LiteVideoEmbedList';
-import ModalDisplayTemplateB, { CommentContainer, InputBox, templateBStyles, TextFieldForm, TextFieldWrapper, UserInfoText, UserName } from '../Widgets/ModalDisplayTemplateB';
+import ModalDisplayTemplateB, { CommentContainer, InputBox, templateBStyles, TextFieldForm, TextFieldWrapper } from '../Widgets/ModalDisplayTemplateB';
 import VoterPositionEditNameAndPhotoModal from './VoterPositionEditNameAndPhotoModal';
 
 /* global $ */
@@ -1027,6 +1027,17 @@ const StanceToggleButton = styled('button')`
 const StanceToggleRow = styled('div')`
   display: flex;
   margin-bottom: 6px;
+`;
+
+const UserInfoText = styled('div')`
+  padding-left: 16px;
+`;
+
+const UserName = styled('div')`
+  color: ${DesignTokenColors.neutralUI900};
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 25px;
 `;
 
 const VisibilityHintFade = styled('div')`

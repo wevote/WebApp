@@ -14,7 +14,7 @@ import AppObservableStore, { messageService } from '../../common/stores/AppObser
 import PoliticianStore from '../../common/stores/PoliticianStore';
 import SignInJoinText from '../SignIn/SignInJoinText';
 
-const AddBallotItemModal = React.lazy(() => import(/* webpackChunkName: 'AddBallotItemModal' */ '../BallotItem/AddBallotItemModal'));
+const AddBallotItemModal = React.lazy(() => import(/* webpackChunkName: 'AddBallotItemModal' */ '../BallotItemAdd/AddBallotItemModal'));
 const AdviserIntroModal = React.lazy(() => import(/* webpackChunkName: 'AdviserIntroModal' */ '../CompleteYourProfile/AdviserIntroModal'));
 const AskFriendsModal = React.lazy(() => import(/* webpackChunkName: 'AskFriendsModal' */ '../Friends/AskFriendsModal'));
 const BallotChoicesAndSettingsModal = React.lazy(() => import(/* webpackChunkName: 'BallotChoicesAndSettingsModal' */ '../CompleteYourProfile/BallotChoicesAndSettingsModal'));

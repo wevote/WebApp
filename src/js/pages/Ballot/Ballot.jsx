@@ -63,6 +63,7 @@ import mapCategoryFilterType from '../../utils/map-category-filter-type';
 import showBallotDecisionsTabs from '../../utilsApi/showBallotDecisionsTabs';
 import { checkShouldUpdate, formatVoterBallotList } from './utils/ballotUtils';
 
+const AddItemsToBallot = React.lazy(() => import(/* webpackChunkName: 'AddItemsToBallot' */ '../../components/BallotItemAdd/AddItemsToBallot'));
 const CompleteYourProfileOnBallot = React.lazy(() => import(/* webpackChunkName: 'CompleteYourProfile' */ '../../components/CompleteYourProfile/CompleteYourProfileOnBallot'));
 const DelayedLoad = React.lazy(() => import(/* webpackChunkName: 'DelayedLoad' */ '../../common/components/Widgets/DelayedLoad'));
 const DisplayWhileRetrievingBallot = React.lazy(() => import(/* webpackChunkName: 'DisplayWhileRetrievingBallot' */ '../../components/Ballot/DisplayWhileRetrievingBallot'));
@@ -1159,6 +1160,7 @@ class Ballot extends Component {
     // console.log('window.innerWidth:', window.innerWidth);
     const textForMapSearch = VoterStore.getTextForMapSearch();
     // console.log('Ballot VoterStore.getTextForMapSearch(): ', textForMapSearch);
+    const futureFeaturesDisabled = true;
 
     if (showLoadingBallotMessage) {
       return (
@@ -1355,6 +1357,11 @@ class Ballot extends Component {
                     <Suspense fallback={<></>}>
                       <DisplayWhileRetrievingBallot ballotWithAllItems={ballotWithAllItems} />
                     </Suspense>
+                    {!futureFeaturesDisabled && (
+                      <Suspense fallback={<></>}>
+                        <AddItemsToBallot />
+                      </Suspense>
+                    )}
                   </div>
                   {ballotWithItemsFromCompletionFilterType.length > 0 ? (
                     <BallotStatusMessage

@@ -277,11 +277,11 @@ function OneOfficeCandidateList ({ candidates, goToCandidateLink, useHelpDefeatO
         const isSupported = SupportStore.getVoterSupportsByBallotItemWeVoteId(candidate.we_vote_id); // Get support status from SupportStore
         return (
           <BallotScrollingContainer
-          key={`candidatePreview-${candidate.we_vote_id}`}
-          oneCandidate={candidate}
-          goToCandidateLink={goToCandidateLink}
-          isSupported={isSupported} // Pass the support status as a prop
-          useHelpDefeatOrHelpWin={useHelpDefeatOrHelpWin}
+            key={`candidatePreview-${candidate.we_vote_id}`}
+            oneCandidate={candidate}
+            goToCandidateLink={goToCandidateLink}
+            isSupported={isSupported}
+            useHelpDefeatOrHelpWin={useHelpDefeatOrHelpWin}
           />
         );
       })}

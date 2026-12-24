@@ -98,7 +98,7 @@ const ManageMyCandidatesLanding = React.lazy(() => import(/* webpackChunkName: '
 const Measure = React.lazy(() => import(/* webpackChunkName: 'Measure' */ './js/pages/Ballot/Measure'));
 const MyElectedOfficials = React.lazy(() => import(/* webpackChunkName: 'MyElectedOfficials' */ './js/pages/ElectedOfficials/MyElectedOfficials'));
 const News = React.lazy(() => import(/* webpackChunkName: 'News' */ './js/pages/Activity/News'));
-const NoCandidatesClaimed = React.lazy(() => import(/* webpackChunkName: 'NoClaimedCandidates' */ './js/pages/ManageMyCandidates/NoCandidatesClaimed'));
+const NoCandidateClaimed = React.lazy(() => import(/* webpackChunkName: 'NoCandidateClaimed' */ './js/pages/ManageMyCandidates/NoCandidateClaimed'));
 const Office = React.lazy(() => import(/* webpackChunkName: 'Office' */ './js/pages/Ballot/Office'));
 const Opinions2020 = React.lazy(() => import(/* webpackChunkName: 'Opinions2020' */ './js/pages/Opinions2020'));
 const OpinionsFollowed = React.lazy(() => import(/* webpackChunkName: 'OpinionsFollowed' */ './js/pages/OpinionsFollowed'));
@@ -639,7 +639,7 @@ class App extends Component {
                   <Route path="/news" exact component={News} />
                   <Route path="/news/a/" exact component={News} />
                   <Route path="/news/a/:activity_tidbit_we_vote_id" exact component={News} />
-                  <Route path="/no-candidates-claimed" component={NoCandidatesClaimed} />
+                  <Route path="/no-candidates-claimed" component={NoCandidateClaimed} />
                   <Route path="/office/:office_we_vote_id/b/:back_to_variable" exact component={Office} />
                   <Route path="/office/:office_we_vote_id/b/:back_to_variable/" exact component={Office} />
                   <Route path="/office/:office_we_vote_id/b/:back_to_variable/modal/:modal_to_show" component={Office} />

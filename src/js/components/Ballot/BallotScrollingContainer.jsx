@@ -59,13 +59,14 @@ class BallotScrollingContainer extends Component {
     this.candidateDetailsId = `candidateDetails-${Math.random().toString(36).slice(2, 11)}`;
     this.scrollElement = React.createRef();
     this.resizeObserver = null;
+    const isChosen = SupportStore.getVoterSupportsByBallotItemWeVoteId(props.oneCandidate.we_vote_id);
     this.state = {
       hideLeftArrow: true,
       hideRightArrow: true,
       hasEndorsements: false,
       hasIssues: BallotScrollingContainer.computeHasIssues(props.oneCandidate.we_vote_id),
-      isChosen: SupportStore.getVoterSupportsByBallotItemWeVoteId(props.oneCandidate.we_vote_id),
-      isExpanded: true,
+      isChosen,
+      isExpanded: !isChosen,
     };
 
     this.onClickShowOrganizationModalWithBallotItemInfo = this.onClickShowOrganizationModalWithBallotItemInfo.bind(this);
@@ -108,9 +109,14 @@ class BallotScrollingContainer extends Component {
 
   onSupportStoreChange = () => {
     const { oneCandidate } = this.props;
-    this.setState({
-      isChosen: SupportStore.getVoterSupportsByBallotItemWeVoteId(oneCandidate.we_vote_id),
-    });
+    const { isChosenPrevious: isChosen } = this.state;
+    const isChosenNew = SupportStore.getVoterSupportsByBallotItemWeVoteId(oneCandidate.we_vote_id);
+    if (isChosen !== isChosenNew) {
+      this.setState({
+        isChosen: isChosenNew,
+        isExpanded: !isChosenNew,
+      });
+    }
   };
 
   onClickShowOrganizationModalWithBallotItemInfo (candidateWeVoteId) {
