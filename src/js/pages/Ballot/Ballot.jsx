@@ -1160,7 +1160,7 @@ class Ballot extends Component {
     // console.log('window.innerWidth:', window.innerWidth);
     const textForMapSearch = VoterStore.getTextForMapSearch();
     // console.log('Ballot VoterStore.getTextForMapSearch(): ', textForMapSearch);
-    const futureFeaturesDisabled = true;
+    const futureFeaturesDisabled = false;
 
     if (showLoadingBallotMessage) {
       return (

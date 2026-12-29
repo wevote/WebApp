@@ -1,31 +1,74 @@
 import CloseIcon from '@mui/icons-material/Close';
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import { Button, CircularProgress, IconButton, Popper } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import PropTypes from 'prop-types';
 import React, { useEffect, useRef, useState } from 'react';
 import DesignTokenColors from '../../common/components/Style/DesignTokenColors';
 import { renderLog } from '../../common/utils/logging';
+import BallotItemPopover from './BallotItemPopover';
 
 export default function  AddBallotItemVerificationDropdown (props) {
   renderLog('AddBallotItemVerificationDropdown  functional component');
-  const { anchorEl, ballotItemChoiceHandler, display, onClose, possibleCandidateList, possibleMeasureList, possibleOfficeList, stateCode } = props;
+  const { anchorEl, ballotItemChoiceHandler, ballotItemChoiceTimeoutHandler, display, onClose, possibleCandidateList, possibleMeasureList, possibleOfficeList, stateCode } = props;
   const dialog = anchorEl?.closest('[role="dialog"]');
   const candidateListExists = possibleCandidateList && possibleCandidateList.length > 0;
   const measureListExists = possibleMeasureList && possibleMeasureList.length > 0;
   const officeListExists = possibleOfficeList && possibleOfficeList.length > 0;
+  const sameState = (candidate) => Boolean(stateCode && candidate.state_code &&
+    candidate.state_code.toLowerCase() === stateCode.toLowerCase());
+  const otherState = (candidate) => Boolean(stateCode && candidate.state_code && !sameState(candidate));
+  const candidatesFromOtherStatesToFollow = (possibleCandidateList || []).filter((candidate) => otherState(candidate) && candidate.is_candidate === true);
+  const politiciansFromOtherStatesToAdd = (possibleCandidateList || []).filter((candidate) => otherState(candidate) && candidate.is_politician === true);
+  const politiciansFromYourStateToAdd = (possibleCandidateList || []).filter((candidate) => sameState(candidate) && candidate.is_politician === true);
+  const personFromYourStateToAdd = (possibleCandidateList || []).filter((candidate) => sameState(candidate) && candidate.is_politician_to_add === true);
+  const remainingCandidates = (possibleCandidateList || []).filter((candidate) => (
+    !candidatesFromOtherStatesToFollow.includes(candidate) && !politiciansFromOtherStatesToAdd.includes(candidate) && !politiciansFromYourStateToAdd.includes(candidate) && !personFromYourStateToAdd.includes(candidate)
+  ));
+  const candidateGroups = [
+    { title: 'Candidates from other states to follow', candidates: candidatesFromOtherStatesToFollow, key: 'candidatesOtherState-' },
+    { title: 'Politicians from other states to add', candidates: politiciansFromOtherStatesToAdd, key: 'politiciansOtherState-' },
+    { title: 'Politicians from your state to add', candidates: politiciansFromYourStateToAdd, key: 'politiciansYourState-' },
+    { title: 'Matching candidates', candidates: remainingCandidates, key: 'matchingCandidates-' },
+    { title: 'Politician not found', candidates: personFromYourStateToAdd, key: 'politiciansNotFound-' },
+  ];
   const [noResults, setNoResults] = useState(false);
+  const [viewedItem, setViewedItem] = useState(null);
+  const [viewAnchor, setViewAnchor] = useState(null);
+  const openItem = (event, item) => {
+    setViewAnchor(event.currentTarget);
+    setViewedItem(item);
+  };
+  const closeItem = () => {
+    setViewAnchor(null);
+    setViewedItem(null);
+  };
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  const timeoutHandlerRef = useRef(ballotItemChoiceTimeoutHandler);
+  timeoutHandlerRef.current = ballotItemChoiceTimeoutHandler;
+
+  useEffect(() => {
+    if (!display) closeItem();
+  }, [display]);
 
   useEffect(() => {
     setNoResults(false);
     if (!display || !anchorEl || candidateListExists || measureListExists || officeListExists) return undefined;
 
     let closeTimer;
+    const waitBeforeCloseDuration = 2000;
+    const searchDuration = 3000;
     const searchTimer = setTimeout(() => {
       setNoResults(true);
-      closeTimer = setTimeout(() => onCloseRef.current(), 2000);
-    }, 3000);
+      closeTimer = setTimeout(() => {
+        if (timeoutHandlerRef.current) {
+          console.log('AddBallotItemVerificationDropdown ballotItemChoiceTimeoutFunction called');
+          timeoutHandlerRef.current();
+        }
+        onCloseRef.current();
+      }, waitBeforeCloseDuration);
+    }, searchDuration);
     return () => {
       clearTimeout(searchTimer);
       clearTimeout(closeTimer);
@@ -61,47 +104,99 @@ export default function  AddBallotItemVerificationDropdown (props) {
           {officeListExists && (
             <nav aria-label="Item suggestions">
               <SuggestionsTitle>
-                Matching offices (
+                Possible offices (
                 {possibleOfficeList.length}
                 )
               </SuggestionsTitle>
               <SuggestionList>
                 {possibleOfficeList.map((possibleOffice, index) => (
-                  <SuggestionRow key={possibleOffice.office_we_vote_id || `${possibleOffice.item_name}-${possibleOffice.office_name}-${index}`}>
-                    <SuggestionName>{possibleOffice.item_name}</SuggestionName>
-                    <SuggestionDetails>
-                      {[possibleOffice.office_name, stateCode].filter(Boolean).join(' - ')}
-                    </SuggestionDetails>
-                    <SelectButton variant="outlined" onClick={() => ballotItemChoiceHandler(possibleOffice)}>
-                      Select
-                    </SelectButton>
-                  </SuggestionRow>
+                  <React.Fragment key={possibleOffice.office_we_vote_id || `officeKey-${possibleOffice.item_name}-${possibleOffice.office_name}-${index}`}>
+                    {possibleOffice.is_office_to_add ? (
+                      <SuggestionRow>
+                        <SuggestionName>{possibleOffice.item_name}</SuggestionName>
+                        <SuggestionDetails>
+                          {stateCode}
+                        </SuggestionDetails>
+                        <ViewButton startIcon={<VisibilityOutlinedIcon />} onClick={(event) => openItem(event, possibleOffice)}>View</ViewButton>
+                        <SelectButton variant="outlined" onClick={() => ballotItemChoiceHandler(possibleOffice)}>
+                          + New office
+                        </SelectButton>
+                      </SuggestionRow>
+                    ) : (
+                      <SuggestionRow>
+                        <SuggestionName>{possibleOffice.item_name}</SuggestionName>
+                        <SuggestionDetails>
+                          {stateCode}
+                        </SuggestionDetails>
+                        <ViewButton startIcon={<VisibilityOutlinedIcon />} onClick={(event) => openItem(event, possibleOffice)}>View</ViewButton>
+                        <SelectButton variant="outlined" onClick={() => ballotItemChoiceHandler(possibleOffice)}>
+                          + Select
+                        </SelectButton>
+                      </SuggestionRow>
+                    )}
+                  </React.Fragment>
                 ))}
               </SuggestionList>
             </nav>
           )}
-          {candidateListExists && (
-            <nav aria-label="Item suggestions">
+          {candidateGroups.filter((group) => group.candidates.length > 0).map((group) => (
+            <nav aria-label="Item suggestions" key={group.title}>
               <SuggestionsTitle>
-                Matching candidates (
-                {possibleCandidateList.length}
+                {group.title}
+                {' ('}
+                {group.candidates.length}
                 )
               </SuggestionsTitle>
               <SuggestionList>
-                {possibleCandidateList.map((possibleCandidate, index) => (
-                  <SuggestionRow key={possibleCandidate.candidate_we_vote_id || `${possibleCandidate.item_name}-${possibleCandidate.office_name}-${index}`}>
+                {group.candidates.map((possibleCandidate, index) => (
+                  <SuggestionRow key={possibleCandidate.candidate_we_vote_id || `${group.key}${possibleCandidate.item_name}-${possibleCandidate.office_name}-${index}`}>
                     <SuggestionName>{possibleCandidate.item_name}</SuggestionName>
                     <SuggestionDetails>
-                      {[possibleCandidate.office_name, stateCode].filter(Boolean).join(' - ')}
+                      {[possibleCandidate.office_name, possibleCandidate.state_code].filter(Boolean).join(' - ')}
                     </SuggestionDetails>
-                    <SelectButton variant="outlined" onClick={() => ballotItemChoiceHandler(possibleCandidate)}>
-                      Select
-                    </SelectButton>
+                    <ViewButton startIcon={<VisibilityOutlinedIcon />} onClick={(event) => openItem(event, possibleCandidate)}>View</ViewButton>
+                    {possibleCandidate.is_politician ? (
+                      <>
+                        {sameState(possibleCandidate) ? (
+                          <SelectButton variant="outlined" onClick={() => ballotItemChoiceHandler(possibleCandidate)}>
+                            + Create new candidacy
+                          </SelectButton>
+                        ) : (
+                          <SelectButton variant="outlined" onClick={() => ballotItemChoiceHandler(possibleCandidate)}>
+                            + Create new candidacy in
+                            {' '}
+                            {possibleCandidate.state_code}
+                          </SelectButton>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        {possibleCandidate.is_politician_to_add ? (
+                          <>
+                            <SelectButton variant="outlined" onClick={() => ballotItemChoiceHandler(possibleCandidate)}>
+                              + Add politician
+                            </SelectButton>
+                          </>
+                        ) : (
+                          <>
+                            {sameState(possibleCandidate) ? (
+                              <SelectButton variant="outlined" onClick={() => ballotItemChoiceHandler(possibleCandidate)}>
+                                + Follow (same state)
+                              </SelectButton>
+                            ) : (
+                              <SelectButton variant="outlined" onClick={() => ballotItemChoiceHandler(possibleCandidate)}>
+                                + Follow (other state)
+                              </SelectButton>
+                            )}
+                          </>
+                        )}
+                      </>
+                    )}
                   </SuggestionRow>
                 ))}
               </SuggestionList>
             </nav>
-          )}
+          ))}
           {measureListExists && (
             <nav aria-label="Item suggestions">
               <SuggestionsTitle>
@@ -111,11 +206,12 @@ export default function  AddBallotItemVerificationDropdown (props) {
               </SuggestionsTitle>
               <SuggestionList>
                 {possibleMeasureList.map((possibleMeasure, index) => (
-                  <SuggestionRow key={possibleMeasure.measure_we_vote_id || `${possibleMeasure.item_name}-${possibleMeasure.office_name}-${index}`}>
+                  <SuggestionRow key={possibleMeasure.measure_we_vote_id || `measureKey-${possibleMeasure.item_name}-${possibleMeasure.office_name}-${index}`}>
                     <SuggestionName>{possibleMeasure.item_name}</SuggestionName>
                     <SuggestionDetails>
                       {[possibleMeasure.office_name, stateCode].filter(Boolean).join(' - ')}
                     </SuggestionDetails>
+                    <ViewButton startIcon={<VisibilityOutlinedIcon />} onClick={(event) => openItem(event, possibleMeasure)}>View</ViewButton>
                     <SelectButton variant="outlined" onClick={() => ballotItemChoiceHandler(possibleMeasure)}>
                       Select
                     </SelectButton>
@@ -135,12 +231,14 @@ export default function  AddBallotItemVerificationDropdown (props) {
           </IconButton>
         </SearchingBox>
       )}
+      <BallotItemPopover anchorEl={viewAnchor} item={viewedItem} onClose={closeItem} />
     </Popper>
   );
 }
 AddBallotItemVerificationDropdown.propTypes = {
   anchorEl: PropTypes.object,
   ballotItemChoiceHandler: PropTypes.func.isRequired,
+  ballotItemChoiceTimeoutHandler: PropTypes.func,
   display: PropTypes.bool.isRequired,
   onClose: PropTypes.func.isRequired,
   possibleCandidateList: PropTypes.array,
@@ -232,10 +330,19 @@ const SuggestionDetails = styled('span')`
 `;
 
 const SelectButton = styled(Button)`
+  background-color: ${DesignTokenColors.whiteUI};
   border-radius: 20px;
   line-height: 1.2;
   margin-left: auto;
   min-width: 0;
   padding: 4px 12px;
   text-transform: none;
+`;
+
+const ViewButton = styled(Button)`
+  min-width: 0;
+  padding: 4px 0;
+  text-transform: none;
+  white-space: nowrap;
+  & .MuiButton-startIcon { margin-right: 4px; }
 `;

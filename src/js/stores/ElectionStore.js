@@ -20,6 +20,10 @@ class ElectionStore extends ReduceStore {
     return {};
   }
 
+  getElectionsUpcomingList () {
+    return (this.getState().electionList || []).filter((election) => election.election_is_upcoming);
+  }
+
   getBallotLocationsForElection (googleCivicElectionId) {
     const election = this.getElectionByGoogleCivicElectionId(googleCivicElectionId);
     if (election) return election.ballot_location_list;

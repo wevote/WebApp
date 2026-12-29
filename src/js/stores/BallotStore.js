@@ -224,6 +224,10 @@ class BallotStore extends ReduceStore {
     });
   }
 
+  getBallotItemCrowdsourcedList () {
+    return this.getState().ballotItemCrowdsourcedList || [];
+  }
+
   getBallotItemsStatusCounts () {
     const ballotItemsStatusCounts = {
       allCandidatesAllCompleted: false,
@@ -726,6 +730,18 @@ class BallotStore extends ReduceStore {
       case 'voterAddressOnlyRetrieve':
         // voterAddressRetrieve causes a cascade of other actions, rather than untangle the cascade...
         return state;
+
+      case 'voterBallotItemCrowdsourcedSave':
+        // console.log('BallotStore voterBallotItemCrowdsourcedSave action.type:', action.type);
+        // Exit if we don't have a successful response
+        if (!action.res || !action.res.success) return state;
+        tempBallotItemList = action.res.ballot_item_list;
+
+        revisedState = state;
+        revisedState = { ...revisedState,
+          ballotItemCrowdsourcedList: tempBallotItemList,
+        };
+        return revisedState;
 
       case 'voterAddressSave':
       case 'voterBallotItemsRetrieve':
