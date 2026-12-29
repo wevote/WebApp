@@ -1,40 +1,65 @@
 import styled, { createGlobalStyle } from 'styled-components';
 import PropTypes from 'prop-types';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import withStyles from '@mui/styles/withStyles';
 import withTheme from '@mui/styles/withTheme';
 import CloseIcon from '@mui/icons-material/Close';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
-import { Button, IconButton, InputAdornment, TextField } from '@mui/material';
+import {
+  Button, FormControl, IconButton, InputAdornment, MenuItem, Select, TextField,
+  Typography,
+} from '@mui/material';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import DesignTokenColors from '../../common/components/Style/DesignTokenColors';
 import ModalDisplayTemplateA, { templateAStyles } from '../Widgets/ModalDisplayTemplateA';
 import { renderLog } from '../../common/utils/logging';
 import BallotActions from '../../actions/BallotActions';
+import ElectionActions from '../../actions/ElectionActions';
+import BallotStore from '../../stores/BallotStore';
+import ElectionStore from '../../stores/ElectionStore';
 import VoterStore from '../../stores/VoterStore';
 import $ajax from '../../utils/service';
 import AddBallotItemVerificationDropdown from './AddBallotItemVerificationDropdown';
+import BallotItemsCrowdsourcedToBeAdded from './BallotItemsCrowdsourcedToBeAdded';
 import initializejQuery from '../../common/utils/initializejQuery';
+import apiCalming from '../../common/utils/apiCalming';
+
+const BallotItemOtherLocation = React.lazy(() => import(/* webpackChunkName: 'BallotItemOtherLocation' */ './BallotItemOtherLocation'));
 
 
 function AddBallotItemModal ({ show, toggleFunction }) {
   renderLog('AddBallotItemModal');  // Set LOG_RENDER_EVENTS to log all renders
 
   const [activeStep, setActiveStep] = useState(1);
+  const [ballotItemList, setBallotItemList] = useState([]);
+  const [candidateCrowdsourcedId, setCandidateCrowdsourcedId] = useState(0);
   const [candidateName, setCandidateName] = useState('');
   const [candidateNameAnchor, setCandidateNameAnchor] = useState(null);
+  const [candidateWarnings, setCandidateWarnings] = useState([]);
   const [candidateWeVoteId, setCandidateWeVoteId] = useState('');
+  const [currentCandidateDict, setCurrentCandidateDict] = useState({});
+  const [currentOfficeDict, setCurrentOfficeDict] = useState({});
   const [displayCandidateVerificationDropdown, setDisplayCandidateVerificationDropdown] = useState(false);
   const [displayMeasureVerificationDropdown, setDisplayMeasureVerificationDropdown] = useState(false);
   const [displayOfficeVerificationDropdown, setDisplayOfficeVerificationDropdown] = useState(false);
   const [displayVerificationDropdown, setDisplayVerificationDropdown] = useState(false);
-  const [googleCivicElectionId, setGoogleCivicElectionId] = useState(0);
+  const [electionChosen, setElectionChosen] = useState({});
+  const [electionDateForDisplay, setElectionDateForDisplay] = useState('');
+  const [googleCivicElectionId, setGoogleCivicElectionId] = useState(VoterStore.electionId());
+  const [itemCanBeSaved, setItemCanBeSaved] = useState(false);
   const [itemName, setItemName] = useState('');
   const [itemNameAnchor, setItemNameAnchor] = useState(null);
+  const [itemNameIsMostLikelyType, setItemNameIsMostLikelyType] = useState('');
+  const [locationChoice, setLocationChoice] = useState('ballot');
+  const [locationType, setLocationType] = useState('default');
+  const [measureCrowdsourcedId, setMeasureCrowdsourcedId] = useState(0);
   const [measureName, setMeasureName] = useState('');
   const [measureNameAnchor, setMeasureNameAnchor] = useState(null);
   const [measureWeVoteId, setMeasureWeVoteId] = useState('');
+  const [officeCrowdsourcedId, setOfficeCrowdsourcedId] = useState(0);
   const [officeName, setOfficeName] = useState('');
   const [officeNameAnchor, setOfficeNameAnchor] = useState(null);
+  const [officeWarnings, setOfficeWarnings] = useState([]);
   const [officeWeVoteId, setOfficeWeVoteId] = useState('');
   const [otherPartyText, setOtherPartyText] = useState('');
   const [politicalParty, setPoliticalParty] = useState('');
@@ -42,10 +67,12 @@ function AddBallotItemModal ({ show, toggleFunction }) {
   const [possibleCandidateList, setPossibleCandidateList] = useState([]);
   const [possibleMeasureList, setPossibleMeasureList] = useState([]);
   const [possibleOfficeList, setPossibleOfficeList] = useState([]);
+  const [showBallotItemOtherLocationModal, setShowBallotItemOtherLocationModal] = useState(false);
   const [showCandidateOfficeFields, setShowCandidateOfficeFields] = useState(false);
   const [showItemNameOnly, setShowItemNameOnly] = useState(true);
   const [showMeasureFields, setShowMeasureFields] = useState(false);
-  const [stateCode, setStateCode] = useState(VoterStore.getStateCode() || VoterStore.getStateCodeFromIPAddress());
+  const [specificLocation, setSpecificLocation] = useState('');
+  const [stateCode, setStateCode] = useState(VoterStore.getStateCodeFromTextForMapSearch() || VoterStore.getStateCodeFromIPAddress());
   const [textForMapSearch, setTextForMapSearch] = useState(VoterStore.getTextForMapSearch());
   const searchTimer = useRef(null);
 
@@ -69,6 +96,26 @@ function AddBallotItemModal ({ show, toggleFunction }) {
       </InputAdornment>
     ) : null,
   });
+
+  const figureOutItemNameIsMostLikelyType = (response) => {
+    const onlyOneIsTrue = [
+      response.is_most_likely_measure,
+      response.is_most_likely_office,
+      response.is_most_likely_person,
+    ].filter((value) => value === true).length === 1;
+    // console.log('figureOutItemNameIsMostLikelyType response:', response, ', onlyOneIsTrue:', onlyOneIsTrue);
+    if (onlyOneIsTrue) {
+      if (response.is_most_likely_measure) {
+        setItemNameIsMostLikelyType('measure');
+      } else if (response.is_most_likely_office) {
+        setItemNameIsMostLikelyType('office');
+      } else if (response.is_most_likely_person) {
+        setItemNameIsMostLikelyType('candidate');
+      }
+    } else {
+      setItemNameIsMostLikelyType('');
+    }
+  };
 
   const handleCandidateNameChange = (event) => {
     const { value } = event.target;
@@ -121,6 +168,8 @@ function AddBallotItemModal ({ show, toggleFunction }) {
           setPossibleCandidateList(resp.possible_candidate_list);
           setPossibleMeasureList(resp.possible_measure_list);
           setPossibleOfficeList(resp.possible_office_list);
+          // Add calculate here
+          figureOutItemNameIsMostLikelyType(resp);
         },
       });
     }), delayWhileTyping);
@@ -198,44 +247,121 @@ function AddBallotItemModal ({ show, toggleFunction }) {
     }
   };
 
+  const submitOtherLocationChoices = (incomingLocationType, incomingGoogleCivicElectionId, incomingStateCode, incomingSpecificLocation) => {
+    console.log('AddBallotItemModal submitOtherLocationChoices incomingLocationType:', incomingLocationType, ', incomingGoogleCivicElectionId:', incomingGoogleCivicElectionId, ', incomingStateCode:', incomingStateCode, ', incomingSpecificLocation:', incomingSpecificLocation);
+    setGoogleCivicElectionId(incomingGoogleCivicElectionId || 0);
+    if (incomingLocationType === 'default') {
+      setLocationChoice('ballot');
+    } else if (incomingLocationType === 'specific') {
+      setLocationChoice('specific');
+    }
+    setStateCode(incomingStateCode || '');
+    setSpecificLocation(incomingSpecificLocation || '');
+  };
+
+  const onBallotStoreChange = () => {
+    console.log('AddBallotItemModal onBallotStoreChange');
+    setBallotItemList(BallotStore.getBallotItemCrowdsourcedList());
+  };
+
   const onVoterStoreChange = () => {
     // console.log('AddBallotItemModal onVoterStoreChange');
     setGoogleCivicElectionId(VoterStore.electionId());
-    setStateCode(VoterStore.getStateCode() || VoterStore.getStateCodeFromIPAddress());
+    setStateCode(VoterStore.getStateCodeFromTextForMapSearch() || VoterStore.getStateCodeFromIPAddress());
     setTextForMapSearch(VoterStore.getTextForMapSearch());
   };
 
+  const calculateCandidateWarnings = (selectedDict) => {
+    const candidateWarningTemp = [];
+    if (Object.keys(selectedDict).length === 0) {
+      candidateWarningTemp.push('Candidate is required');
+    }
+    const chooseElectionInState = electionChosen && electionChosen.state_code && selectedDict.state_code && selectedDict.state_code.toUpperCase() !== electionChosen.state_code.toUpperCase();
+    const chooseLocationInState = selectedDict.state_code && stateCode && selectedDict.state_code.toUpperCase() !== stateCode.toUpperCase();
+    if (chooseElectionInState && chooseLocationInState) {
+      candidateWarningTemp.push(`Choose location and election in ${selectedDict.state_code.toUpperCase()}`);
+    } else {
+      if (chooseLocationInState) {
+        candidateWarningTemp.push(`Choose location in ${selectedDict.state_code.toUpperCase()}`);
+      }
+      if (chooseElectionInState) {
+        candidateWarningTemp.push(`Choose election in ${selectedDict.state_code.toUpperCase()}`);
+      }
+    }
+    setCandidateWarnings(candidateWarningTemp);
+  };
+
+  const calculateOfficeWarnings = (selectedDict) => {
+    const officeWarningTemp = [];
+    if (Object.keys(selectedDict).length === 0) {
+      officeWarningTemp.push('Office is required');
+    }
+    setOfficeWarnings(officeWarningTemp);
+  };
+
+  const calculateIfNewItemCanBeSaved = () => {
+    // Count the number of items in candidateWarnings
+    let numberOfWarnings = candidateWarnings.length || 0;
+    numberOfWarnings += officeWarnings.length || 0;
+    setItemCanBeSaved(numberOfWarnings === 0);
+  };
+
   const ballotItemChoiceFunction = (selectedDict) => {
+    // TODO: Consider adding
+    // setLocationType
+    // setSpecificLocation
     // setCandidateWeVoteId(selectedDict.office_name || '');
-    if (selectedDict.is_candidate) {
+    if (selectedDict.is_candidate || selectedDict.is_candidate_to_add || selectedDict.is_politician || selectedDict.is_politician_to_add) {
+      setCandidateCrowdsourcedId(selectedDict.candidate_crowdsourced_id || 0);
       setCandidateName(selectedDict.candidate_name || '');
+      setMeasureCrowdsourcedId(0);
       setMeasureName('');
       if (selectedDict.office_name) {
+        setOfficeCrowdsourcedId(selectedDict.office_crowdsourced_id || 0);
         setOfficeName(selectedDict.office_name || '');
       }
       setShowCandidateOfficeFields(true);
       setShowItemNameOnly(false);
       setShowMeasureFields(false);
-    } else if (selectedDict.is_office) {
+      // Analysis of whether we can save or not
+      setCurrentCandidateDict(selectedDict);
+      calculateCandidateWarnings(selectedDict);
+      calculateOfficeWarnings(currentOfficeDict);
+      calculateIfNewItemCanBeSaved();
+    } else if (selectedDict.is_office || selectedDict.is_office_to_add) {
       if (selectedDict.candidate_name) {
+        setCandidateCrowdsourcedId(selectedDict.candidate_crowdsourced_id || 0);
         setCandidateName(selectedDict.candidate_name || '');
       }
-      setMeasureName('');
+      setOfficeCrowdsourcedId(selectedDict.office_crowdsourced_id || 0);
       setOfficeName(selectedDict.office_name || '');
+      setMeasureCrowdsourcedId(0);
+      setMeasureName('');
       setShowCandidateOfficeFields(true);
       setShowItemNameOnly(false);
       setShowMeasureFields(false);
+      // Analysis of whether we can save or not
+      setCurrentOfficeDict(selectedDict);
+      calculateCandidateWarnings(currentCandidateDict);
+      calculateOfficeWarnings(selectedDict);
+      calculateIfNewItemCanBeSaved();
     } else if (selectedDict.is_measure) {
+      setCandidateCrowdsourcedId(0);
       setCandidateName('');
+      setMeasureCrowdsourcedId(selectedDict.measure_crowdsourced_id || 0);
       setMeasureName(selectedDict.measure_name || '');
+      setOfficeCrowdsourcedId(0);
       setOfficeName('');
       setShowCandidateOfficeFields(false);
       setShowItemNameOnly(false);
       setShowMeasureFields(true);
     } else {
       setItemName(selectedDict.item_name || '');
+      setCandidateCrowdsourcedId(0);
       setCandidateName('');
+      setMeasureCrowdsourcedId(0);
       setMeasureName('');
+      setOfficeCrowdsourcedId(0);
       setOfficeName('');
       setShowCandidateOfficeFields(false);
       setShowItemNameOnly(true);
@@ -248,6 +374,61 @@ function AddBallotItemModal ({ show, toggleFunction }) {
     setDisplayMeasureVerificationDropdown(false);
     setDisplayOfficeVerificationDropdown(false);
     setDisplayVerificationDropdown(false);
+  };
+
+  const ballotItemChoiceTimeoutFunction = () => {
+    console.log('ballotItemChoiceTimeoutFunction itemNameIsMostLikelyType:', itemNameIsMostLikelyType);
+    // If you search for a ballot item, but don't find any results, switch to the most likely form based on the name
+    // console.log('ballotItemChoiceTimeoutFunction itemNameIsMostLikelyType:', itemNameIsMostLikelyType);
+    if (itemNameIsMostLikelyType === 'candidate') {
+      setCandidateName(itemName || '');
+      setMeasureName('');
+      setShowCandidateOfficeFields(true);
+      setShowItemNameOnly(false);
+      setShowMeasureFields(false);
+      setItemName('');
+      // Analysis of whether we can save or not TODO TEST
+      setCurrentCandidateDict({});
+      calculateCandidateWarnings({});
+      calculateOfficeWarnings(currentOfficeDict);
+      calculateIfNewItemCanBeSaved();
+    } else if (itemNameIsMostLikelyType === 'office') {
+      setCandidateName('');
+      setMeasureName('');
+      setOfficeName(itemName);
+      setShowCandidateOfficeFields(true);
+      setShowItemNameOnly(false);
+      setShowMeasureFields(false);
+      setItemName('');
+      // Analysis of whether we can save or not TODO TEST
+      setCurrentOfficeDict({});
+      calculateCandidateWarnings(currentCandidateDict);
+      calculateOfficeWarnings({});
+      calculateIfNewItemCanBeSaved();
+    } else if (itemNameIsMostLikelyType === 'measure') {
+      setCandidateName('');
+      setMeasureName(itemName);
+      setOfficeName('');
+      setShowCandidateOfficeFields(false);
+      setShowItemNameOnly(false);
+      setShowMeasureFields(true);
+      setItemName('');
+    } else {
+      // Remain as uncategorized itemName
+      setCandidateName('');
+      setMeasureName('');
+      setOfficeName('');
+      setShowCandidateOfficeFields(false);
+      setShowItemNameOnly(true);
+      setShowMeasureFields(false);
+    }
+    setDisplayCandidateVerificationDropdown(false);
+    setDisplayMeasureVerificationDropdown(false);
+    setDisplayOfficeVerificationDropdown(false);
+    setDisplayVerificationDropdown(false);
+    setPossibleCandidateList([]);
+    setPossibleOfficeList([]);
+    setPossibleMeasureList([]);
   };
 
   const resetAddBallotItemVerificationDropdown = () => {
@@ -281,10 +462,13 @@ function AddBallotItemModal ({ show, toggleFunction }) {
 
   const saveDraftItem = () => {
     const valuesDictionary = {
+      candidateCrowdsourcedId,
       candidateName,
       candidateWeVoteId,
+      measureCrowdsourcedId,
       measureName,
       measureWeVoteId,
+      officeCrowdsourcedId,
       officeName,
       officeWeVoteId,
       googleCivicElectionId,
@@ -296,6 +480,25 @@ function AddBallotItemModal ({ show, toggleFunction }) {
   };
 
   useEffect(() => {
+    const tempElection = ElectionStore.getElectionByGoogleCivicElectionId(googleCivicElectionId);
+    setElectionDateForDisplay(tempElection.election_day_text || '');
+    setElectionChosen(tempElection);
+  }, [googleCivicElectionId]);
+
+  useEffect(() => {
+    const showIt = locationChoice === 'other';
+    setShowBallotItemOtherLocationModal(showIt);
+  }, [locationChoice]);
+
+  useEffect(() => {
+    const ballotStoreListener = BallotStore.addListener(onBallotStoreChange);
+    onBallotStoreChange();
+    return () => {
+      ballotStoreListener.remove();
+    };
+  }, []);
+
+  useEffect(() => {
     const voterStoreListener = VoterStore.addListener(onVoterStoreChange);
     onVoterStoreChange();
     return () => {
@@ -304,8 +507,18 @@ function AddBallotItemModal ({ show, toggleFunction }) {
   }, []);
 
   useEffect(() => {
-    if (!show) setDisplayVerificationDropdown(false);
+    if (!show) {
+      setDisplayVerificationDropdown(false);
+      setLocationChoice('ballot');
+    }
   }, [show]);
+
+  useEffect(() => {
+    BallotActions.voterBallotItemsCrowdsourcedRetrieved();
+    if (apiCalming('electionsRetrieve', 10000)) {
+      ElectionActions.electionsRetrieve();
+    }
+  }, []);
 
   if (!show) {
     return null;
@@ -327,13 +540,43 @@ function AddBallotItemModal ({ show, toggleFunction }) {
         </StepButton>
         <VisibilityInfo>
           <InfoOutlinedIcon sx={{ fontSize: 18 }} aria-hidden="true" />
-          <span>When will my item(s) be visible to the public?</span>
+          <span className="u-show-mobile">When visible to the public?</span>
+          <span className="u-show-desktop-tablet">When will my item(s) be visible to the public?</span>
         </VisibilityInfo>
       </Step1Step2Switcher>
       {activeStep === 1 ? (
         <AddBallotItemModalWrapper>
           <EnterAndSaveNewItem>
             <EnterAndSaveNewItemTitle>Enter and save new item</EnterAndSaveNewItemTitle>
+            <TextFieldOuterWrapper>
+              <ItemNameContainer>
+                <LocationLabel id="addLocationSettingLabel">Location &amp; election</LocationLabel>
+                <FormControl fullWidth>
+                  <LocationSelect
+                    id="addLocationSettingInput"
+                    labelId="addLocationSettingLabel"
+                    onChange={(event) => setLocationChoice(event.target.value)}
+                    value={locationChoice}
+                    MenuProps={{ slotProps: { paper: { sx: { mt: 0.5 } } } }}
+                  >
+                    <LocationMenuItem value="ballot">
+                      {`Your ballot${textForMapSearch ? ` | ${textForMapSearch}` : ''}`}
+                      {electionDateForDisplay && ` | ${electionDateForDisplay}`}
+                    </LocationMenuItem>
+                    {specificLocation && (
+                      <LocationMenuItem value="specific">
+                        {`Other location${specificLocation ? ` | ${specificLocation}` : ''}`}
+                        {electionDateForDisplay && ` | ${electionDateForDisplay}`}
+                      </LocationMenuItem>
+                    )}
+                    <LocationMenuItem value="other">
+                      Choose other location
+                      <ChevronRightIcon fontSize="small" />
+                    </LocationMenuItem>
+                  </LocationSelect>
+                </FormControl>
+              </ItemNameContainer>
+            </TextFieldOuterWrapper>
             {showItemNameOnly && (
               <TextFieldOuterWrapper>
                 <ItemNameContainer ref={setItemNameAnchor}>
@@ -353,6 +596,7 @@ function AddBallotItemModal ({ show, toggleFunction }) {
                 <AddBallotItemVerificationDropdown
                   anchorEl={itemNameAnchor}
                   ballotItemChoiceHandler={ballotItemChoiceFunction}
+                  ballotItemChoiceTimeoutHandler={ballotItemChoiceTimeoutFunction}
                   display={displayVerificationDropdown}
                   onClose={resetAddBallotItemVerificationDropdown}
                   possibleCandidateList={possibleCandidateList}
@@ -381,12 +625,19 @@ function AddBallotItemModal ({ show, toggleFunction }) {
                   </ItemNameContainer>
                   <AddBallotItemVerificationDropdown
                     anchorEl={officeNameAnchor}
+                    ballotItemChoiceHandler={ballotItemChoiceFunction}
                     display={displayOfficeVerificationDropdown}
                     onClose={resetAddBallotItemVerificationDropdown}
                     possibleOfficeList={possibleOfficeList}
-                    ballotItemChoiceHandler={ballotItemChoiceFunction}
                     stateCode={stateCode}
                   />
+                  {officeWarnings && officeWarnings.length > 0 && (
+                    <TypographyStyled component="ul" variant="body2" color="error">
+                      {officeWarnings.map((warning) => (
+                        <li key={warning}>{warning}</li>
+                      ))}
+                    </TypographyStyled>
+                  )}
                 </TextFieldOuterWrapper>
                 <TextFieldOuterWrapper>
                   <ItemNameContainer ref={setCandidateNameAnchor}>
@@ -411,6 +662,13 @@ function AddBallotItemModal ({ show, toggleFunction }) {
                     possibleCandidateList={possibleCandidateList}
                     stateCode={stateCode}
                   />
+                  {candidateWarnings && candidateWarnings.length > 0 && (
+                    <TypographyStyled component="ul" variant="body2" color="error">
+                      {candidateWarnings.map((warning) => (
+                        <li key={warning}>{warning}</li>
+                      ))}
+                    </TypographyStyled>
+                  )}
                 </TextFieldOuterWrapper>
               </>
             )}
@@ -443,7 +701,7 @@ function AddBallotItemModal ({ show, toggleFunction }) {
               <SaveItemButton
                 variant="outlined"
                 color="secondary"
-                disabled={showItemNameOnly}
+                disabled={itemCanBeSaved}
                 onClick={saveDraftItem}
               >
                 Save item
@@ -456,7 +714,11 @@ function AddBallotItemModal ({ show, toggleFunction }) {
             </SaveOrReset>
           </EnterAndSaveNewItem>
           <ItemsToBeAddedTitle>Review items to be added</ItemsToBeAddedTitle>
-          <div>No items saved.</div>
+          {(ballotItemList && ballotItemList.length > 0) ? (
+            <BallotItemsCrowdsourcedToBeAdded ballotItemList={ballotItemList} />
+          ) : (
+            <div>No items saved.</div>
+          )}
           <br />
 
           <SubmitActionsWrapper>
@@ -483,14 +745,29 @@ function AddBallotItemModal ({ show, toggleFunction }) {
     </>
   );
 
+  // console.log('AddBallotItemModal render VoterStore.getStateCode():', VoterStore.getStateCode(), ', VoterStore.getStateCodeFromIPAddress():', VoterStore.getStateCodeFromIPAddress(), ', VoterStore.getStateCodeFromTextForMapSearch():', VoterStore.getStateCodeFromTextForMapSearch());
   return (
-    <ModalDisplayTemplateA
-      show={show}
-      toggleModal={toggleFunction}
-      dialogTitleJSX={<>{dialogTitleText}</>}
-      textFieldJSX={textFieldJSX}
-      tallMode
-    />
+    <>
+      <ModalDisplayTemplateA
+        show={show}
+        toggleModal={toggleFunction}
+        dialogTitleJSX={<>{dialogTitleText}</>}
+        textFieldJSX={textFieldJSX}
+        tallMode
+      />
+      <Suspense fallback={<div>&nbsp;</div>}>
+        <BallotItemOtherLocation
+          locationTypeIncoming={locationType}
+          selectedElectionIncoming={googleCivicElectionId == null || googleCivicElectionId === '' ? undefined : Number(googleCivicElectionId)}
+          show={showBallotItemOtherLocationModal}
+          specificLocationIncoming={specificLocation || ''}
+          stateCode={stateCode || ''}
+          submitChoices={submitOtherLocationChoices}
+          textForMapSearch={textForMapSearch || ''}
+          toggleFunction={() => setShowBallotItemOtherLocationModal(false)}
+        />
+      </Suspense>
+    </>
   );
 }
 AddBallotItemModal.propTypes = {
@@ -534,6 +811,34 @@ const ItemsToBeAddedTitle = styled('div')`
   margin-bottom: 15px;
   margin-top: 24px;
   text-transform: uppercase;
+`;
+
+const LocationLabel = styled('div')`
+  color: #666;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 4px;
+`;
+
+const LocationSelect = styled(Select)`
+  background-color: ${DesignTokenColors.whiteUI};
+  border-radius: 10px;
+  font-size: 14px;
+
+  & .MuiSelect-select {
+    padding: 9px 14px;
+  }
+`;
+
+const LocationMenuItem = styled(MenuItem)`
+  border-radius: 20px;
+  font-size: 14px;
+  margin: 0 8px;
+  min-height: 34px;
+
+  &.Mui-selected, &.Mui-selected:hover {
+    background-color: #e2f1ff;
+  }
 `;
 
 const ModalTitleBackground = createGlobalStyle`
@@ -606,16 +911,6 @@ const StepConnector = styled('div')`
   margin: 10px 10px 0;
 `;
 
-const VisibilityInfo = styled('div')`
-  align-items: flex-start;
-  border-left: 1px solid #ccc;
-  display: flex;
-  flex: 1 1 220px;
-  gap: 8px;
-  margin-left: 24px;
-  padding-left: 24px;
-`;
-
 const SubmitActionsWrapper = styled('div')`
     display: flex;
     justify-content: center;
@@ -647,6 +942,22 @@ const TextFieldStyled = styled(TextField)`
   & .MuiOutlinedInput-root fieldset {
     border-radius: 10px;
   }
+`;
+
+const TypographyStyled = styled(Typography)`
+  font-size: 16px;
+  margin-bottom: 8px;
+  margin-top: 4px;
+`;
+
+const VisibilityInfo = styled('div')`
+  align-items: flex-start;
+  border-left: 1px solid #ccc;
+  display: flex;
+  flex: 1 1 220px;
+  gap: 8px;
+  margin-left: 24px;
+  padding-left: 24px;
 `;
 
 export default withTheme(withStyles(templateAStyles)(AddBallotItemModal));

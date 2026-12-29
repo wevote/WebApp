@@ -7,6 +7,7 @@ import VoterActions from '../actions/VoterActions'; // eslint-disable-line impor
 import VoterGuideActions from '../actions/VoterGuideActions';
 import Dispatcher from '../common/dispatcher/Dispatcher';
 import AppObservableStore from '../common/stores/AppObservableStore'; // eslint-disable-line import/no-cycle
+import { isValidStateCode } from '../common/utils/addressFunctions';
 import apiCalming from '../common/utils/apiCalming';
 import Cookies from '../common/utils/js-cookie/Cookies';
 import stringContains from '../common/utils/stringContains';
@@ -293,6 +294,15 @@ class VoterStore extends ReduceStore {
     } else {
       return '';
     }
+  }
+
+  // See also getVoterStateCode
+  getStateCodeFromTextForMapSearch () {
+    const textForMapSearch = this.getTextForMapSearch();
+    if (typeof textForMapSearch !== 'string') return '';
+    const match = textForMapSearch.match(/(?:^|,)\s*([a-z]{2})(?:\s+\d{5}(?:-\d{4})?)?\s*(?:,\s*(?:USA|US|United States))?\s*$/i);
+    const stateCode = match ? match[1].toUpperCase() : '';
+    return stateCode !== 'NA' && isValidStateCode(stateCode) ? stateCode : '';
   }
 
   getTextForMapSearch () {

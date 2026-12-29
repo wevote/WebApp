@@ -16,7 +16,7 @@ import VoterActions from '../../../actions/VoterActions';
 import CampaignActions from '../../../common/actions/CampaignActions';
 import DesignTokenColors from '../../../common/components/Style/DesignTokenColors';
 import { openSnackbar } from '../../../common/components/Widgets/SnackNotifier';
-import AppObservableStore, { messageService } from '../../../common/stores/AppObservableStore';
+import AppObservableStore from '../../../common/stores/AppObservableStore';
 import CampaignStore from '../../../common/stores/CampaignStore';
 import PoliticianStore from '../../../common/stores/PoliticianStore';
 import convertToInteger from '../../../common/utils/convertToInteger';
@@ -60,7 +60,6 @@ class ItemActionBar extends PureComponent {
       isSupportLocalState: undefined,
       numberOfOpposePositionsForScore: 0,
       numberOfSupportPositionsForScore: 0,
-      transitioning: false,
       visibilityRowOpen: false,
       voterTextStatement: undefined,
       voterTextStatementOpened: false, // TODO Setting this to true crashes the app
@@ -81,7 +80,6 @@ class ItemActionBar extends PureComponent {
   componentDidMount () {
     // console.log('ItemActionBar, NEW componentDidMount');
     const { ballotItemWeVoteId, politicianWeVoteId } = this.props;
-    this.appStateSubscription = messageService.getMessage().subscribe((token) => this.onAppObservableStoreChange(token));
     // console.log('ItemActionBar, NEW componentDidMount ballotItemWeVoteId:', ballotItemWeVoteId);
     if (ballotItemWeVoteId || politicianWeVoteId) {
       const isCandidate = stringContains('cand', ballotItemWeVoteId); // isCandidate = the default
@@ -166,7 +164,6 @@ class ItemActionBar extends PureComponent {
   componentWillUnmount () {
     // window.removeEventListener('scroll', this.onScroll);
     this.supportStoreListener.remove();
-    this.appStateSubscription.unsubscribe();
     if (this.footerResizeObserver) {
       this.footerResizeObserver.disconnect();
       window.removeEventListener('resize', this.updateCandidateFooterLayout);
@@ -239,7 +236,6 @@ class ItemActionBar extends PureComponent {
             this.setState({
               isOpposeAPIState: voterOpposesBallotItem,
               isOpposeLocalState: undefined,
-              transitioning: false,
             });
           }
         } else if (voterOpposesBallotItem !== undefined && voterOpposesBallotItem !== isOpposeAPIState) {
@@ -248,7 +244,6 @@ class ItemActionBar extends PureComponent {
           this.setState({
             isOpposeAPIState: voterOpposesBallotItem,
             isOpposeLocalState: undefined,
-            transitioning: false,
           });
         }
         if (localSupportStateLocked) {
@@ -258,7 +253,6 @@ class ItemActionBar extends PureComponent {
             this.setState({
               isSupportAPIState: voterSupportsBallotItem,
               isSupportLocalState: undefined,
-              transitioning: false,
             });
           }
         } else if (voterSupportsBallotItem !== undefined && voterSupportsBallotItem !== isSupportAPIState) {
@@ -267,7 +261,6 @@ class ItemActionBar extends PureComponent {
           this.setState({
             isSupportAPIState: voterSupportsBallotItem,
             isSupportLocalState: undefined,
-            transitioning: false,
           });
         }
         const newVoterTextStatement = voterTextStatement || '';
@@ -777,7 +770,6 @@ class ItemActionBar extends PureComponent {
 
     SupportActions.voterSupportingSave(ballotItemWeVoteId, ballotItemType, politicianWeVoteId);
     this.optimisticallyUpdateCounts('support', wasCleanSlateHeart);
-    this.setState({ transitioning: true });
     openSnackbar({ message: 'Support added!' });
   }
 
@@ -789,7 +781,6 @@ class ItemActionBar extends PureComponent {
     possibleAppReview('ITEM');
     SupportActions.voterStopSupportingSave(ballotItemWeVoteId, ballotItemType, politicianWeVoteId);
     this.optimisticallyUpdateCounts('stopSupporting');
-    this.setState({ transitioning: true });
     openSnackbar({ message: 'Support removed!' });
   }
 
@@ -813,7 +804,6 @@ class ItemActionBar extends PureComponent {
     possibleAppReview('ITEM');
     SupportActions.voterOpposingSave(ballotItemWeVoteId, ballotItemType, politicianWeVoteId);
     this.optimisticallyUpdateCounts('oppose', wasCleanSlateHeart);
-    this.setState({ transitioning: true });
     openSnackbar({ message: 'Opposition added!', severity: 'error' });
   }
 
@@ -825,7 +815,6 @@ class ItemActionBar extends PureComponent {
     possibleAppReview('ITEM');
     SupportActions.voterStopOpposingSave(ballotItemWeVoteId, ballotItemType, politicianWeVoteId);
     this.optimisticallyUpdateCounts('stopOpposing');
-    this.setState({ transitioning: true });
     openSnackbar({ message: 'Opposition removed!', severity: 'error' });
   }
 
@@ -1174,7 +1163,7 @@ class ItemActionBar extends PureComponent {
 
               {/* Mobile: full-width visibility row wraps below buttons */}
               {measureHasOpinion && (
-                <VisibilityInlineWrapperMobile className="u-show-mobile-tablet">
+                <VisibilityInlineWrapperMobile className="u-show-mobile">
                   <MakePublicVisibilityRow
                     isPublic={voterPositionIsPublic}
                     onMakePublic={this.onClickMakePublic}
@@ -1198,7 +1187,7 @@ class ItemActionBar extends PureComponent {
                 <Comment style={{ fontSize: 22, color: '#1976d2' }} />
               </ChatBubbleButton>
               {visibilityRowOpen && (
-                <VisibilityInlineWrapperDesktop className="u-show-desktop" data-candidate-footer-detail="visibility">
+                <VisibilityInlineWrapperDesktop className="u-show-desktop-tablet" data-candidate-footer-detail="visibility">
                   <VisibilityDivider />
                   <MakePublicVisibilityRow
                     isPublic={voterPositionIsPublic}
@@ -1208,31 +1197,23 @@ class ItemActionBar extends PureComponent {
                 </VisibilityInlineWrapperDesktop>
               )}
 
-              {!this.props.inModal && (
+              {(!this.props.inModal && !this.isSupportCalculated()) && (
                 <>
-                  {/* Desktop: standalone divider + candidate staff */}
-                  <CandidateStaffDivider className="u-show-desktop" data-candidate-footer-detail="divider" />
-                  <CandidateStaffWrapper className="u-show-desktop" data-candidate-footer-detail="staff" visibilityRowOpen={visibilityRowOpen}>
+                  {/* Desktop & Tablet: standalone divider + candidate staff */}
+                  <CandidateStaffDivider className="u-show-desktop-tablet" data-candidate-footer-detail="divider" />
+                  <CandidateStaffWrapper className="u-show-desktop-tablet" data-candidate-footer-detail="staff" visibilityRowOpen={visibilityRowOpen}>
                     <CandidateStaffText>For candidate staff:</CandidateStaffText>
                     <CandidateStaffLink as="button" onClick={this.onClickClaimProfile}>
                       <EditOutlined style={{ fontSize: 14, verticalAlign: 'middle', marginRight: 2 }} />
                       Claim &amp; edit profile
                     </CandidateStaffLink>
                   </CandidateStaffWrapper>
-                  {/* Mobile & tablet: show without divider */}
-                  <CandidateStaffWrapperMobile className="u-show-mobile-tablet" data-candidate-footer-detail="staff" visibilityRowOpen={visibilityRowOpen}>
-                    <CandidateStaffText>For candidate staff:</CandidateStaffText>
-                    <CandidateStaffLink as="button" onClick={this.onClickClaimProfile}>
-                      <EditOutlined style={{ fontSize: 14, verticalAlign: 'middle', marginRight: 2 }} />
-                      Claim &amp; edit profile
-                    </CandidateStaffLink>
-                  </CandidateStaffWrapperMobile>
                 </>
               )}
 
               {/* Mobile: full-width visibility row wraps below buttons + candidate staff */}
               {visibilityRowOpen && (
-                <VisibilityInlineWrapperMobile className="u-show-mobile-tablet" data-candidate-footer-detail="visibility">
+                <VisibilityInlineWrapperMobile className="u-show-mobile" data-candidate-footer-detail="visibility">
                   <MakePublicVisibilityRow
                     isPublic={voterPositionIsPublic}
                     onMakePublic={this.onClickMakePublic}
